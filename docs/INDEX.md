@@ -85,9 +85,9 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Local audio path](voice.md#local-audio-path) | 3–16 | Keep the always-on path small, private and independently controllable. |
-| [Resource preferences](voice.md#resource-preferences) | 18–33 | Choose how long local recognition and synthesis models stay loaded between turns. |
-| [Speech benchmark](voice.md#speech-benchmark) | 35–46 | Choose recognition and synthesis engines on the target Windows PC before accepting local voice. |
-| [Wake qualification](voice.md#wake-qualification) | 48–56 | Reproducible manual trials with proposed go or no-go thresholds. |
-| [Cloud dialogue](voice.md#cloud-dialogue) | 58–68 | Natural interruption with one conversation and one work owner. |
-| [Spend boundary](voice.md#spend-boundary) | 70–75 | Prevent idle billing and keep paid routes opt-in. |
+| [Local audio path](voice.md#local-audio-path) | 3–18 | Keep the always-on path small, private and independently controllable. |
+| [Resource preferences](voice.md#resource-preferences) | 20–35 | Choose how long local recognition and synthesis models stay loaded between turns. |
+| [Speech benchmark](voice.md#speech-benchmark) | 37–48 | Choose recognition and synthesis engines on the target Windows PC before accepting local voice. |
+| [Wake qualification](voice.md#wake-qualification) | 50–58 | Reproducible manual trials with proposed go or no-go thresholds. |
+| [Cloud dialogue](voice.md#cloud-dialogue) | 60–70 | Natural interruption with one conversation and one work owner. |
+| [Spend boundary](voice.md#spend-boundary) | 72–77 | Prevent idle billing and keep paid routes opt-in. |

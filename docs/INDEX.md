@@ -59,18 +59,19 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | Section | Lines | Purpose |
 |---|---:|---|
 | [Ownership](runtime.md#ownership) | 3–15 | One assistant authority and a separate projection of what the user sees. |
-| [Workspace protocol](runtime.md#workspace-protocol) | 17–30 | Keep requested layout, actual rendering and execution receipts distinct. |
-| [Execution and recovery](runtime.md#execution-and-recovery) | 32–41 | Recover the original operation through retries, interruption and process loss. |
-| [Activity and delegation](runtime.md#activity-and-delegation) | 43–52 | Normalize observable work and distinguish board creation from a running worker. |
+| [Desktop lifecycle](runtime.md#desktop-lifecycle) | 17–32 | Attach automatically and preserve work across window closure, full exit and reconnection. |
+| [Workspace protocol](runtime.md#workspace-protocol) | 34–47 | Keep requested layout, actual rendering and execution receipts distinct. |
+| [Execution and recovery](runtime.md#execution-and-recovery) | 49–58 | Recover the original operation through retries, interruption and process loss. |
+| [Activity and delegation](runtime.md#activity-and-delegation) | 60–69 | Normalize observable work and distinguish board creation from a running worker. |
 
 ## Setup, profiles and sessions
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Guided first run](setup.md#guided-first-run) | 3–9 | Reach a working local conversation with explicit recovery paths. |
-| [Identity packages](setup.md#identity-packages) | 11–20 | Keep presentation, personality and profile authority independently replaceable. |
-| [Routes and connections](setup.md#routes-and-connections) | 22–33 | Discover capabilities without treating configuration as authorization. |
-| [Composer and continuity](setup.md#composer-and-continuity) | 35–50 | Preserve native commands, attachments and deliberate context boundaries. |
+| [Guided first run](setup.md#guided-first-run) | 3–10 | Automate discovery, approved provisioning and attachment without requiring a terminal. |
+| [Identity packages](setup.md#identity-packages) | 12–21 | Keep presentation, personality and profile authority independently replaceable. |
+| [Routes and connections](setup.md#routes-and-connections) | 23–34 | Discover capabilities without treating configuration as authorization. |
+| [Composer and continuity](setup.md#composer-and-continuity) | 36–51 | Preserve native commands, attachments and deliberate context boundaries. |
 
 ## Statistics
 

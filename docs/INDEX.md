@@ -43,9 +43,9 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Owner decisions](plan.md#owner-decisions) | 3–16 | Approved choices and open questions for the next slice. |
-| [Usable slices](plan.md#usable-slices) | 18–30 | User-visible exits and the critical path to Windows and Mac. |
-| [Review scenarios](plan.md#review-scenarios) | 32–37 | Functional demonstrations that distinguish useful work from simulation. |
+| [Owner decisions](plan.md#owner-decisions) | 3–18 | Approved choices and open questions for the next slice. |
+| [Usable slices](plan.md#usable-slices) | 20–32 | User-visible exits and the critical path to Windows and Mac. |
+| [Review scenarios](plan.md#review-scenarios) | 34–39 | Functional demonstrations that distinguish useful work from simulation. |
 
 ## Selective reuse
 
@@ -86,6 +86,8 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | Section | Lines | Purpose |
 |---|---:|---|
 | [Local audio path](voice.md#local-audio-path) | 3–16 | Keep the always-on path small, private and independently controllable. |
-| [Wake qualification](voice.md#wake-qualification) | 18–26 | Reproducible manual trials with proposed go or no-go thresholds. |
-| [Cloud dialogue](voice.md#cloud-dialogue) | 28–38 | Natural interruption with one conversation and one work owner. |
-| [Spend boundary](voice.md#spend-boundary) | 40–45 | Prevent idle billing and keep paid routes opt-in. |
+| [Resource preferences](voice.md#resource-preferences) | 18–33 | Choose how long local recognition and synthesis models stay loaded between turns. |
+| [Speech benchmark](voice.md#speech-benchmark) | 35–46 | Choose recognition and synthesis engines on the target Windows PC before accepting local voice. |
+| [Wake qualification](voice.md#wake-qualification) | 48–56 | Reproducible manual trials with proposed go or no-go thresholds. |
+| [Cloud dialogue](voice.md#cloud-dialogue) | 58–68 | Natural interruption with one conversation and one work owner. |
+| [Spend boundary](voice.md#spend-boundary) | 70–75 | Prevent idle billing and keep paid routes opt-in. |

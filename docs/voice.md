@@ -13,7 +13,37 @@ Default to text and manual activation. Offer push-to-talk, a clickable emblem an
 
 For a difficult name prefer a distinctive two-word phrase. Offer short guided calibration with five examples plus near misses kept outside the test set. Preview the selected phrase and let the user reset it. Never authorize work from a wake. Preserve manual activation even when detection is disabled.
 
-After activation compare local CPU Parakeet with quantized [whisper.cpp](https://github.com/ggml-org/whisper.cpp) for command accuracy, proper names, language, startup and game impact. Compare [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) with installed OS speech for intelligibility, latency and eligible voice distribution. Lazy-load, bound the warm interval and release resources. Keep text and captions usable during failures. Optional Vox can advertise synthesis, generated voices, independently controlled pitch, prosody and supported expression cues. Do not infer private emotions or intent. Voice selection and narration remain in Atrium.
+Local voice includes microphone selection, manual activation, speech detection, editable captions, synthesis, interruption and text fallback. Speech engine selection awaits the [speech benchmark](#speech-benchmark). Keep text and captions usable during failures. Optional Vox can advertise synthesis, generated voices, independently controlled pitch, prosody and supported expression cues. Do not infer private emotions or intent. Voice selection and narration remain in Atrium.
+
+## Resource preferences
+*Choose how long local recognition and synthesis models stay loaded between turns.*
+
+In **Settings → Voice → Resource use**, offer the three approved preferences below. Store the choice and last valid Balanced timeout locally per device. Keep them separate from assistant personality modes and voice selection. Show the effective state of each engine, including loading, ready, in use, released or unavailable.
+
+| Preference | When to load | When to release |
+|---|---|---|
+| Efficient | Load the needed engine on demand. | Release each engine as soon as its last active operation finishes. |
+| Balanced (default) | Load on first use and reuse during conversation. | Release idle speech models after the configured inactivity interval. |
+| Responsive | Prepare selected local engines when local voice is enabled. | Keep ready between turns until voice is disabled, the engine changes or Atrium exits. Show the measured memory cost. |
+
+**Balanced timeout.** Accept a positive duration in seconds or minutes with validation and a reset control. Two minutes is a proposed starting value for testing. Start the monotonic timer after the last active local capture, transcription, synthesis or playback finishes. A new deliberate voice interaction cancels the pending release and starts a fresh interval after it finishes. Passive detection, ambient noise, text input and worker events never extend it. A long-running Hermes task can finish after release. Reload on demand if a spoken result is requested.
+
+Recalculate from the last activity when the timeout changes. If already overdue, release only idle engines. Retain the setting across preference switches and restarts. Apply mode or engine changes at safe boundaries. Prevent an expired timer from unloading a new or busy instance. On resume, check elapsed inactivity before reuse. When a release fails, show the actual state and a recovery action. Never claim memory was reclaimed based on the timer alone.
+
+Keeping weights ready grants no microphone access. In all three preferences preserve mute and device controls, keep optional wake detection independent, and prohibit continuous idle transcription, generation, GPU inference or paid connections. Release desktop-owned resources on exit without interrupting Hermes. A local timeout cannot extend a [cloud session](#spend-boundary).
+
+## Speech benchmark
+*Choose recognition and synthesis engines on the target Windows PC before accepting local voice.*
+
+Run manually in milestone 2 on the owner's actual PC with a release build. Keep speech samples, raw traces and machine identifiers private. Use consented, local-only recordings or live repetitions. Never use a cloud provider for scoring. Record model revision, weights, quantization, engine build, threads, acceleration, device, model load state and sample count. Record unavailable combinations explicitly.
+
+1. **Recognition.** Compare CPU Parakeet against a quantized Whisper model via [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Start with identical audio for each engine. Use 30 labeled utterances split evenly across short commands, names and numbers, and conversational requests. Repeat under quiet and game-audio conditions. Report word error rate, exact command and name accuracy, clipped starts and time from speech end to final transcript. Verify the selected microphone live as a separate step.
+2. **Synthesis.** Compare [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) with an installed offline Windows voice on the same ten short and long replies. Hold the output device and volume fixed. Measure first audible sample, generation time per second of audio, interruption delay and glitches. Record listener preference and mispronunciations separately from timing.
+3. **Residency.** For every candidate exercise Efficient, Balanced and Responsive. Record cold launch, first request and repeated requests separately, including preload costs. For Balanced try 30 seconds, two minutes and five minutes. Check just before and after each expiry, pause during an active turn and resume after sleep. Observe actual unload, memory reclaimed and next-turn delay. Compare equal pauses in the other modes. Identify OS-managed caching separately.
+4. **Game impact.** Apply the [whole-process protocol](delivery.md#measurement-plan) to each candidate and the combined finalists. Compare voice disabled, idle, active and post-release with the same game scene. Record CPU, private memory, GPU, VRAM and game frame-time impact. Keep the wake detector off for the baseline, then measure its increment separately when qualified. Use fixed local reply text to exclude backend latency.
+5. **Selection.** Report cold samples individually and warm median and p95 over at least 30 trials per measured latency, with failed trials listed. Eliminate routes with privacy, compatibility, licensing or resource failures. Compare accuracy and listener quality before trading memory against responsiveness. Document the selected engines, timeout recommendation and regressions for owner review. Keep Balanced the default. Do not infer a winner from another product's results.
+
+Use deterministic unit tests with fake clocks and engine doubles for timer races and persistence. Real microphone, audio quality, resource recovery and gameplay require manual evidence on this PC.
 
 ## Wake qualification
 *Reproducible manual trials with proposed go or no-go thresholds.*

@@ -43,7 +43,7 @@ Capture all app descendants, webview helpers, audio processes and separately ide
 | 60 Hz transition | p95 frame interval ≤20 ms, no first-use stall over 50 ms, restored state on interruption |
 | Game with background assistant | ≤3% reduction in median repeated 1% low FPS versus matched baseline, include uncertainty and repeat if within noise |
 
-Show the whole enabled configuration even when its components meet individual targets. Measure cold and warm speech separately. If background cost fails, suspend unused views, reduce idle cadence, unload optional models and remeasure before enabling. Never claim machine acceptance from another product's traces.
+Show the whole enabled configuration even when its components meet individual targets. Use the [milestone 2 speech benchmark](voice.md#speech-benchmark) as the baseline for all three resource preferences. Repeat the selected routes on the release candidate. If background cost fails, suspend unused views, reduce idle cadence, unload optional models and remeasure before enabling. Never claim machine acceptance from another product's traces.
 
 ## Delivery practice
 *Keep changes isolated, checks fast and release evidence tied to the shipped build.*

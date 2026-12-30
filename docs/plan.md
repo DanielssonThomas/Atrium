@@ -3,7 +3,7 @@
 ## Owner decisions
 *Approved choices and open questions for the next slice.*
 
-The frontend, desktop host, independent Hermes runtime and reference palette are approved. Approval of a design decision does not start implementation. Public planning creates no authority to install software, connect accounts, spend, migrate data, ship art or publish binaries.
+The frontend, desktop host, independent Hermes runtime, reference palette and local voice foundation are approved. Approval of a design decision does not start implementation. Public planning creates no authority to install software, connect accounts, spend, migrate data, ship art or publish binaries.
 
 | Record | Decision or recommendation | Rationale and limits |
 |---|---|---|
@@ -11,7 +11,9 @@ The frontend, desktop host, independent Hermes runtime and reference palette are
 | A1b · Desktop host · Approved | Rust and Tauri 2 with one first-party canvas. | [Test live overlap and performance first](delivery.md#early-windows-check). Anchored webviews that expand and reflow cards are an accepted fallback if simpler or more reliable. |
 | A2 · Runtime · Approved | Hermes runs independently of Atrium. Automate setup, attachment and reconnection through a narrow Rust broker. | Closing Atrium must never interrupt or duplicate work. Verify [desktop lifecycle](runtime.md#desktop-lifecycle) on Windows first and qualify WSL separately. |
 | A3 · Visual identity · Approved | Atrium defaults to pearl white and silver. [Assistant profiles](setup.md#profile-appearance) control colors and materials, with optional per-mode variations. | Review the [lotus](canvas.md#lotus-and-activity) silhouette, actual finishes and motion together before adopting final artwork. No custom profile presets ship in the core. |
-| A4 · Voice | Local push-to-talk first, opt-in local keyword detection after trials. GPT-Live client delegation as an optional front end. | One work owner outweighs managed delegation convenience. No cloud default. Approve capture, limits and each paid trial separately. [Voice](voice.md#cloud-dialogue) |
+| A4a · Local voice · Approved | Local transcription, synthesis, microphone selection, manual activation and text fallback. Offer Efficient, Balanced (default) and Responsive with a [configurable Balanced timeout](voice.md#resource-preferences). | Select engines and tune the starting timeout only after [on-device comparison](voice.md#speech-benchmark). |
+| A4b · Wake · Proposed | Opt-in local keyword spotting with manual activation always available. | Qualify individual phrases against [misses and false wakes](voice.md#wake-qualification) before enabling them. |
+| A4c · Cloud voice · Proposed | Optional GPT-Live client delegation to Hermes. | No cloud default. Approve capture, limits and each paid trial separately. [Voice](voice.md#cloud-dialogue) |
 | A5 · Memory | Hermes essentials and history first. Optional scoped local assertions, then measured retrieval improvements. | Opt-in maintenance generates cost and correction risk. No automatic knowledge edits by default. [Evaluation](memory.md#retrieval-trial) |
 | A6 · Extensions | Neutral reference profile, optional named modes and independent route overrides. Offer upstream Axiom to qualified profiles. | Approve the migration preview, worker policy/version and any imported package separately. [Boundaries](setup.md#identity-packages) |
 
@@ -21,7 +23,7 @@ The frontend, desktop host, independent Hermes runtime and reference palette are
 | Milestone | What a person can do at exit | Entry and release gate |
 |---|---|---|
 | 1 · First conversation | See the pearl white and silver lotus on a prepared PC, connect automatically, ask a question, close Atrium during the answer and reopen to the same turn. | Approve the native-memory and neutral-profile portions of A5–A6 first. Start with the Windows webview and performance check. Then prove one safe local route, uninterrupted execution, automatic recovery without duplication, baseline memory isolation, initial usage capture and cold animation. |
-| 2 · Daily conversation | On a clean Windows PC, let Atrium set up Hermes, choose a model, attach an image, use a skill, inspect context, renew or clear, talk locally. | Build on 1 after approval of local A4. Manual activation ships first. Offer always-on wake only for qualified phrases. |
+| 2 · Daily conversation | On a clean Windows PC, let Atrium set up Hermes, choose a model, attach an image, use a skill, inspect context, renew or clear, talk locally and adjust voice resource use. | Build on 1. Benchmark local speech engines and all three preferences on the target PC. Manual activation ships first. Offer always-on wake only after A4b approval and phrase qualification. |
 | 3 · Evidence and work | Ask for a daily or project briefing, manipulate real surfaces, inspect one real worker and authorize a connector. | Requires the broker, setup and consent. Browser and worker paths must pass independent gates. |
 | 4 · Personalization | Follow narrated media, switch an approved package, optionally use Live or enhanced recall. | Independent increments after their own dependencies. A blocked enhancement stays off and cannot hold up the base release. |
 | 5 · Windows release | Inspect usage and failures, install, upgrade, recover and run alongside a game. | Statistics can start from 1. Release requires 1–3, dashboard, qualified default wake or explicit owner deferral, and manual qualification of every enabled path. Publish only after review. |

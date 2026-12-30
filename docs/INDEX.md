@@ -91,4 +91,5 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Wake qualification](voice.md#wake-qualification) | 50–58 | Reproducible manual trials with proposed go or no-go thresholds. |
 | [Cloud dialogue](voice.md#cloud-dialogue) | 60–70 | Natural interruption with one conversation and one work owner. |
 | [Switching voice](voice.md#switching-voice) | 72–86 | Keep one conversation and all accepted work when the audio path changes. |
-| [Spend boundary](voice.md#spend-boundary) | 88–93 | Prevent idle billing and keep paid routes opt-in. |
+| [Spend boundary](voice.md#spend-boundary) | 88–107 | Prevent idle billing and keep paid routes opt-in. |
+| [Automatic local return](voice.md#automatic-local-return) | 109–115 | Keep the current turn and ongoing work intact when the first limit takes effect. |

@@ -12,13 +12,30 @@
 ## Identity packages
 *Keep presentation, personality and profile authority independently replaceable.*
 
-The built-in Atrium v1 reference assistant is professional, concise and explicit about uncertainty. It presents evidence, asks before consequential actions and remembers durable preferences only under the chosen memory policy. No named modes required. Proposed manifest has schema and package versions, immutable ID, display name, reviewed persona reference, emblem digest, theme tokens, locale, voice references, optional modes with scoped guidance and voice/model/effort overrides, preferences and a logical Hermes profile reference. Resolve machine bindings locally. Never ship secrets, absolute paths, executable hooks or memory in a package.
+The built-in Atrium v1 reference assistant is professional, concise and explicit about uncertainty. It presents evidence, asks before consequential actions and remembers durable preferences only under the chosen memory policy. No named modes required. Proposed manifest has schema and package versions, immutable ID, display name, reviewed persona reference, emblem digest, [appearance](#profile-appearance), locale, voice references, optional modes with scoped guidance and voice/model/effort overrides, preferences and a logical Hermes profile reference. Resolve machine bindings locally. Never ship secrets, absolute paths, executable hooks or memory in a package.
 
 Validate compatibility and show identity, permissions and diff in Settings. Preview before applying. Store user overrides outside packages. Resolve explicit next-turn choice over mode over profile over safe default. Preserve one history and memory across modes. Profile switch fences input, saves drafts separately, keeps the old owner's work bound and revokes access to its surfaces, handles and event feed. Return by explicit selection. Never delete or overwrite prior profiles.
 
 [Hermes provisioning](https://github.com/NousResearch/hermes-agent/blob/a428f5344f777ccafe389c79d5b09384abef1437/hermes_cli/profile_provision.py#L1-L16) can mirror keys and fall back to root logins even when copying is disabled. A [profile](https://hermesagent.com/docs/user-guide/profiles) alone cannot promise isolation. Prefer separate roots and constrained environments, including CLI credential paths, board, caches, browser data and OS credential namespaces. Require an OS isolation boundary for mutually untrusted workloads. Block unintended inheritance and verify with distinct canaries in both directions. Explain shared legacy bindings before offering reuse.
 
 For optional legacy migration, inventory read-only, let the user select persona, modes and approved memories, flag outdated tool instructions, exclude credentials and host assumptions, then stage in a new isolated profile. Compare, verify recall and review the exact diff before activation. Retain the original and support immediate reversal.
+
+## Profile appearance
+*Customize colors and finishes for one assistant or mode without changing its artwork or other profiles.*
+
+The built-in Atrium profile supplies pearl white and silver through the same appearance contract available to imported profiles. Named modes and their signature looks belong exclusively to their defining package. Core has no identity-specific branches or global mode presets.
+
+| Proposed field | Role |
+|---|---|
+| `appearance.colors` | Semantic colors for canvas, card surface, text, accent, focus outline, emblem body, edge light and working ring. The same resolved palette feeds Svelte tokens and the emblem renderer. |
+| `appearance.materials` | Map exposed [emblem slots](canvas.md#emblem-packages) to supported finishes and parameters such as tint, roughness, metallic response, opacity and glow. The renderer declares supported ranges and fallbacks. |
+| `modes[].appearance` | Optional partial overrides. A mode can change just the highlights or finish and inherit the remaining profile values. |
+
+Resolve each field from safe defaults, then the package profile, saved profile edits, the selected package mode and saved edits for that mode, in that order. Later values win. A mode-free profile skips the last two layers. Keep local edits keyed by profile, mode where applicable and compatible material slot. Recompute from scratch when switching. Never inherit values from the previous assistant.
+
+In **Settings → Profiles → Appearance**, choose the whole profile or one mode. Preview idle, assembled and compact working states alongside a sample card and decision. Apply the validated result together, cancel without changing the live view or reset only the selected scope. Keep original packages immutable. A visual edit alone must preserve the session, active work and layout.
+
+Show unsupported finishes with a preview of the safe replacement. Require confirmation before substituting. Reject malformed or out-of-range values and preserve the last valid look on failure. Keep keyboard focus, text, microphone, approval and error states legible with non-color cues. Accessibility preferences take precedence over styling. Never accept executable styles or shaders.
 
 ## Routes and connections
 *Discover capabilities without treating configuration as authorization.*

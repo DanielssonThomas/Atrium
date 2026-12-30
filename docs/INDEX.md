@@ -9,8 +9,8 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Everyday use](canvas.md#everyday-use) | 3–10 | One workspace with Settings and Statistics a single navigation action away. |
 | [Surfaces and narration](canvas.md#surfaces-and-narration) | 12–18 | Independent content, durable layout and reversible attention. |
 | [Browser placement](canvas.md#browser-placement) | 20–27 | Keep ordinary cards free to move even if live browsers need reserved space. |
-| [Lotus and activity](canvas.md#lotus-and-activity) | 29–41 | Motion follows real input, work and output independently. |
-| [Emblem packages](canvas.md#emblem-packages) | 43–52 | Versioned creative assets, optional authoring and safe activation. |
+| [Lotus and activity](canvas.md#lotus-and-activity) | 29–43 | Motion follows real input, work and output independently. |
+| [Emblem packages](canvas.md#emblem-packages) | 45–56 | Versioned creative assets, optional authoring and safe activation. |
 
 ## Delivery and qualification
 
@@ -70,8 +70,9 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 |---|---:|---|
 | [Guided first run](setup.md#guided-first-run) | 3–10 | Automate discovery, approved provisioning and attachment without requiring a terminal. |
 | [Identity packages](setup.md#identity-packages) | 12–21 | Keep presentation, personality and profile authority independently replaceable. |
-| [Routes and connections](setup.md#routes-and-connections) | 23–34 | Discover capabilities without treating configuration as authorization. |
-| [Composer and continuity](setup.md#composer-and-continuity) | 36–51 | Preserve native commands, attachments and deliberate context boundaries. |
+| [Profile appearance](setup.md#profile-appearance) | 23–38 | Customize colors and finishes for one assistant or mode without changing its artwork or other profiles. |
+| [Routes and connections](setup.md#routes-and-connections) | 40–51 | Discover capabilities without treating configuration as authorization. |
+| [Composer and continuity](setup.md#composer-and-continuity) | 53–68 | Preserve native commands, attachments and deliberate context boundaries. |
 
 ## Statistics
 

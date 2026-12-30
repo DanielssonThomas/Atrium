@@ -29,6 +29,8 @@ On cue end, interruption or exit, restore untouched bounds. Preserve changes mad
 ## Lotus and activity
 *Motion follows real input, work and output independently.*
 
+Atrium's approved palette is pearl white and silver. For the first art review, try softly luminous pearl petal faces, satin silver rims and a thin silver working ring over matte charcoal. Use light and shadow to separate overlapping petals. Compare the exploded, mid-assembly, settled and compact poses. The exact finish and backdrop remain proposals. Read all colors and materials from the [active profile](setup.md#profile-appearance).
+
 Idle petals occupy distinct XYZ poses with individual phases, real perspective, parallax, depth ordering and an oblique camera about 45° above and to one side. Disperse until the flower is hard to recognize. On activation move camera and pieces together to a registered frontal lotus in about one second. Reverse from the currently rendered pose. Keep container motion independent so the lotus travels between center and free corners without restarting assembly. Precompute endpoints, decode the chosen tier and prepare transforms before first use. Check settled registration before swapping originals. Never hide first-use lag behind a fake wake.
 
 | Evidence | Display |
@@ -43,7 +45,9 @@ Use a line below center or beside the compact emblem. Prioritize unconfirmed con
 ## Emblem packages
 *Versioned creative assets, optional authoring and safe activation.*
 
-Proposed v1 is data only. Manifest fields include format major/minor, minimum renderer, package ID/version, attribution and rights, source dimensions, units, origin, scale, center/dock anchors, camera poses and preview hashes. Each unique piece declares asset digest and local path, resolution tiers or bounded mesh, pivot, material/color, group, paint order, assembled and exploded position/rotation/scale, depth, timing and optional band/gain. Provide semantic state mappings including working and transitions or explicitly inherit the platform fallback. No arbitrary shaders, scripts, remote loads or external SVG resources.
+Proposed v1 is data only. Manifest fields include format major/minor, minimum renderer, package ID/version, attribution and rights, source dimensions, units, origin, scale, center/dock anchors, camera poses and preview hashes. Each unique piece declares asset digest and local path, resolution tiers or bounded mesh, pivot, material slot, group, paint order, assembled and exploded position/rotation/scale, depth, timing and optional band/gain. Provide semantic state mappings including working and transitions or explicitly inherit the platform fallback. No arbitrary shaders, scripts, remote loads or external SVG resources.
+
+An emblem defines stable material slots, their editable parameters and safe defaults. For example, several petals can share a face slot while their rims use another. A [profile](setup.md#profile-appearance) supplies overrides without modifying geometry or source assets. Mark fixed artwork explicitly and disable unsupported controls. Preview and activation must use the same resolved materials. Changing a finish must not require regenerating or duplicating the emblem.
 
 Start with proposed limits of 128 pieces, 2048 pixels per raster edge, 32 MiB unpacked files and 128 MiB decoded active textures. Bound mesh complexity to 100k triangles total. Reject path escapes, links, duplicate IDs, missing assets, nonfinite transforms, cycles, unknown major versions and budget violations before activation. Crop registered fragments or lower tiers when needed. Compare assembly against the original at full and dock scale, check holes, seams, occlusion, silhouette, reversal, first wake and resize on hardware. Approve visual changes explicitly.
 

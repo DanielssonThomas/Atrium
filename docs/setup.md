@@ -62,7 +62,7 @@ Show unsupported finishes with a preview of the safe replacement. Require confir
 ## Emblem size
 *Preview independent center and corner sizes against the current window.*
 
-In **Settings → Profiles → Appearance → Emblem size**, offer automatic sizing plus separate center and corner adjustments. Provide keyboard-operable sliders, visible values, a full-canvas preview and a reset to automatic. Save choices with the selected profile on this device. A personality change preserves the size. Confirm the initial automatic fit on the real desktop at several window sizes and DPI settings.
+In **Settings → Profiles → Appearance → Emblem size**, start the center at **75%** of the reference scene fitted to the available canvas and the corner at **64 logical px** for the assembled lotus. Fit the scattered pose and [optional audio visualizer](canvas.md#audio-visualizer) within their available space. Provide keyboard-operable sliders, visible values, a full-canvas preview and a reset to these starting values. Keep automatic fitting available. Save choices with the selected profile on this device. A personality change preserves the size. Check the starting sizes and automatic fit on the real desktop at several window sizes and DPI settings.
 
 The scene controller fits the complete motion envelope inside the available space, including scattered petals, ring, status and captions. Scale the emblem as a unit. Keep text, controls and hit targets independent. Preserve the preferred value if a smaller window temporarily limits it, show the effective size and restore it when space returns. Never cover Stop, a pending decision or a pinned surface. Resizing cannot restart the current animation, microphone or task.
 

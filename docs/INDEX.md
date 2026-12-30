@@ -30,7 +30,8 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Component ownership](frontend.md#component-ownership) | 3–36 | Find a component by feature, then identify its responsibility by its name. |
 | [Svelte for Angular developers](frontend.md#svelte-for-angular-developers) | 38–50 | Translate familiar Angular patterns into small Svelte components. |
 | [One change at a time](frontend.md#one-change-at-a-time) | 52–64 | Keep the change local when a feature grows. |
-| [Review and checks](frontend.md#review-and-checks) | 66–77 | Catch misplaced dependencies and growing files during the first implementation slice. |
+| [Review and checks](frontend.md#review-and-checks) | 66–80 | Enforce approved file sizes and dependencies while reviewing the purpose of each boundary. |
+| [Automated enforcement](frontend.md#automated-enforcement) | 82–91 | Make the same frontend checks available locally and in Windows CI. |
 
 ## Memory and retrieval
 
@@ -46,9 +47,9 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Owner decisions](plan.md#owner-decisions) | 3–22 | Approved choices and open questions for the next slice. |
-| [Usable slices](plan.md#usable-slices) | 24–36 | User-visible exits and the critical path to Windows and Mac. |
-| [Review scenarios](plan.md#review-scenarios) | 38–43 | Functional demonstrations that distinguish useful work from simulation. |
+| [Owner decisions](plan.md#owner-decisions) | 3–23 | Approved choices and open questions for the next slice. |
+| [Usable slices](plan.md#usable-slices) | 25–37 | User-visible exits and the critical path to Windows and Mac. |
+| [Review scenarios](plan.md#review-scenarios) | 39–44 | Functional demonstrations that distinguish useful work from simulation. |
 
 ## Selective reuse
 

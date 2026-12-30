@@ -64,14 +64,28 @@ Consider adding image paste to the composer. The page already provides a submit 
 Keep the desktop client behind a typed interface injected at the application boundary. UI components never call native or provider APIs directly. Derive wire types from the broker schema. UI-only models live with the feature. Key repeated surfaces by stable instance ID. Keep per-frame work inside the renderer so a rotating ring cannot invalidate the entire workspace.
 
 ## Review and checks
-*Catch misplaced dependencies and growing files during the first implementation slice.*
+*Enforce approved file sizes and dependencies while reviewing the purpose of each boundary.*
 
-Proposed review thresholds apply to handwritten Svelte, TypeScript and CSS, including tests. Count complete physical files after formatting, including markup, styles, comments and blank lines. Exclude generated bindings. These are planning defaults for review, pending approval with the first slice.
+These are Atrium's approved frontend thresholds. The [Atomic UI profile](#component-ownership) governs design and reuse. Count physical lines after formatting in each handwritten Svelte, TypeScript and CSS file, including tests. Count a Svelte file once across script, markup and styles. Include comments and blank lines. Exclude generated bindings.
 
-- Aim for about 150 lines or fewer for a focused component. At 200 lines, flag the file and record its responsibilities and split decision in the PR. Above 300 lines, propose a failing check unless a reviewed, file-specific exception documents why the code remains cohesive and when to revisit it.
-- Split sooner if the file mixes unrelated changes. Extract pure logic, the owner of a resource lifetime or an independently meaningful interaction. Keep decorative markup local. Avoid numbered fragments, generic helper buckets and one-line wrappers. Apply the same review to controllers and tests.
-- During the first slice add strict [`svelte-check`](https://svelte.dev/docs/svelte/typescript), lint and a production build. Check the actual Svelte and TypeScript import graph, including aliases and re-exports. Reject cycles, same-level or upward composition, cross-feature private imports and direct host imports in components. Check public exports and layer suffixes. Flag unresolved dynamic composition for review.
-- Verify the checker on small positive and negative fixtures. Accept organism → molecule → atom. Reject a molecule importing another molecule through an alias and a component reaching into a sibling feature. Verify the 199/200 and 300/301 boundaries. Static checks cannot establish whether a component is useful, accessible or well factored.
-- Use [Vitest](https://svelte.dev/docs/svelte/testing) for focused pure and component units with doubles and a simulated DOM as needed. Check an invalid attachment stays visible and unsent, removal emits once and unmount releases the observer. Manually check keyboard, reduced motion, narrow layout, focus return and real host behavior on the tested build. Record the observed result and remaining gaps. No automated browser suite.
+| Formatted lines | Required action |
+|---|---|
+| Up to 150 | Preferred target. Keep the responsibility focused. |
+| 151–199 | Acceptable. No size warning. |
+| 200–300 | Flag for mandatory architectural review. Record the responsible module, what changes together and why the reviewer accepted keeping or splitting it. |
+| 301 and above | Fail the build unless an independently reviewed exception names the exact file, rationale and condition for revisiting it. All dependency checks still apply. |
 
-Only documentation checks exist during planning. The first implementation PR should demonstrate one working vertical slice and identify which existing components it reused, which new boundaries it needed and which checks actually ran.
+**Review at every size.** Before extracting anything, identify the existing capability considered, the distinct responsibility a new module would own and a change that could be made there independently. Keep one owner for each rule, state transition and resource lifetime. Use a name and location that make that owner easy to find. Reject numbered fragments, forwarding wrappers, duplicated state or a move of markup and styles whose only benefit is a lower count.
+
+For example, a 225-line attachment preview can stay together after review if keyboard handling, accessible feedback and styles change with the same interaction. A 90-line preview that also validates file types and starts a native upload already mixes responsibilities. Reuse the feature validator and typed desktop client. Keep the preview focused on display and user intent.
+
+## Automated enforcement
+*Make the same frontend checks available locally and in Windows CI.*
+
+In [issue 3](https://github.com/DanielssonThomas/Atrium/issues/3), run the fast file and dependency checks alongside strict [`svelte-check`](https://svelte.dev/docs/svelte/typescript), TypeScript checks, lint, focused unit tests and the production build. Apply them to the first application page and composer, including code retained from the Windows experiment. Report the file, count or offending dependency path and the expected boundary.
+
+- Resolve Svelte and TypeScript imports through aliases and re-exports. Reject cycles, same-level or upward UI composition, private cross-feature imports and direct Tauri access from presentation components. Check public exports and layer suffixes. Flag unresolved dynamic composition for review.
+- Use small fixtures at 150/151, 199/200 and 300/301 lines. Check a combined Svelte file, a handwritten test, generated bindings and a reviewed exception that cannot cover a sibling or waive a dependency failure. Accept organism → molecule → atom. Reject an aliased same-level import, a private re-export, an upward edge, a cycle and a direct native call.
+- Use [Vitest](https://svelte.dev/docs/svelte/testing) for focused pure and component units with doubles and a simulated DOM as needed. Check an invalid attachment stays visible and unsent, removal emits once and unmount releases the observer. Manually check keyboard, reduced motion, narrow layout, focus return and real host behavior on the tested build. No automated browser suite.
+
+Static results establish measured sizes and resolved dependencies. Reviewers assess cohesion, reuse and the reason for each new boundary. Record both findings and any missing evidence in the PR. Only documentation checks exist during planning.

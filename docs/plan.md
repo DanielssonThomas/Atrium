@@ -19,11 +19,11 @@ All decisions below are proposed. Owner approval of a slice unlocks only that sl
 
 | Milestone | What a person can do at exit | Entry and release gate |
 |---|---|---|
-| 1 · First conversation | On a prepared PC, open the lotus, type a request, read a real streamed reply, watch activity, stop and reconnect. | Approve A1–A3 first. Prove one safe local route, receipt recovery, baseline memory isolation, initial usage capture and cold animation. |
-| 2 · Daily conversation | Start on a clean Windows PC, choose a model, attach an image, use a skill, inspect context, renew or clear, talk locally. | Build on 1. Manual activation ships first. Offer always-on wake only for qualified phrases. |
+| 1 · First conversation | On a prepared PC, open the lotus, type a request, read a real streamed reply, watch activity, stop and reconnect. | Approve A1–A3 and the native-memory and neutral-profile portions of A5–A6 first. Prove one safe local route, receipt recovery, baseline memory isolation, initial usage capture and cold animation. |
+| 2 · Daily conversation | Start on a clean Windows PC, choose a model, attach an image, use a skill, inspect context, renew or clear, talk locally. | Build on 1 after approval of local A4. Manual activation ships first. Offer always-on wake only for qualified phrases. |
 | 3 · Evidence and work | Ask for a daily or project briefing, manipulate real surfaces, inspect one real worker and authorize a connector. | Requires the broker, setup and consent. Browser and worker paths must pass independent gates. |
 | 4 · Personalization | Follow narrated media, switch an approved package, optionally use Live or enhanced recall. | Independent increments after their own dependencies. A blocked enhancement stays off and cannot hold up the base release. |
-| 5 · Windows release | Inspect usage and failures, install, upgrade, recover and run alongside a game. | Statistics can start from 1. Release requires 1–3, dashboard and manual qualification of every enabled path. Publish only after review. |
+| 5 · Windows release | Inspect usage and failures, install, upgrade, recover and run alongside a game. | Statistics can start from 1. Release requires 1–3, dashboard, qualified default wake or explicit owner deferral, and manual qualification of every enabled path. Publish only after review. |
 | 6 · Mac follow-up | Install a signed build on a real Mac and repeat supported workflows. | Follow Windows acceptance. Document gaps or disable unqualified features. |
 
 Start with the smallest vertical path through gateway, journal and renderer. Investigate native browser composition before promising unrestricted overlap. A capability can be preview-only if explicitly labeled and approved. Do not silently drop a scoped requirement. The [tracker](https://github.com/DanielssonThomas/Atrium/milestones) owns tasks, dependencies, progress and forecasts.

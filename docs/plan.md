@@ -3,12 +3,12 @@
 ## Owner decisions
 *Approved choices and open questions for the next slice.*
 
-Only the frontend choice is approved. Approval of a design decision does not start implementation. Public planning creates no authority to install software, connect accounts, spend, migrate data, ship art or publish binaries.
+The frontend and desktop host are approved. Approval of a design decision does not start implementation. Public planning creates no authority to install software, connect accounts, spend, migrate data, ship art or publish binaries.
 
 | Record | Decision or recommendation | Rationale and limits |
 |---|---|---|
 | A1a · Frontend · Approved | Svelte 5 with TypeScript, atomic composition and small, focused modules. | Keep the established Angular design discipline with Svelte conventions. [Frontend guide](frontend.md#component-ownership) |
-| A1b · Desktop host · Proposed | Rust and Tauri 2 with one first-party canvas. | Qualify native webview stacking, accessibility and whole-process cost. A host change can retain Svelte. [Host comparison](delivery.md#stack-choice) |
+| A1b · Desktop host · Approved | Rust and Tauri 2 with one first-party canvas. | [Test live overlap and performance first](delivery.md#early-windows-check). Anchored webviews that expand and reflow cards are an accepted fallback if simpler or more reliable. |
 | A2 · Runtime | Attach to a version-qualified native Windows Hermes owner. Use a narrow local broker and isolated default profile. | Rich events justify a version boundary. Fail closed on missing receipts or authority. Qualify WSL separately. [Contract](runtime.md#ownership) |
 | A3 · Creative | Original three-dimensional lotus, charcoal and a muted warm accent as a review palette. Calm canvas, clean cards, restrained temporary focus. | Approve idle silhouette, material, transition and voice samples separately before adoption. [Experience](canvas.md#everyday-use) |
 | A4 · Voice | Local push-to-talk first, opt-in local keyword detection after trials. GPT-Live client delegation as an optional front end. | One work owner outweighs managed delegation convenience. No cloud default. Approve capture, limits and each paid trial separately. [Voice](voice.md#cloud-dialogue) |
@@ -20,7 +20,7 @@ Only the frontend choice is approved. Approval of a design decision does not sta
 
 | Milestone | What a person can do at exit | Entry and release gate |
 |---|---|---|
-| 1 · First conversation | On a prepared PC, open the lotus, type a request, read a real streamed reply, watch activity, stop and reconnect. | Approve A1b, A2, A3 and the native-memory and neutral-profile portions of A5–A6 first. Prove one safe local route, receipt recovery, baseline memory isolation, initial usage capture and cold animation. |
+| 1 · First conversation | On a prepared PC, open the lotus, type a request, read a real streamed reply, watch activity, stop and reconnect. | Approve A2, A3 and the native-memory and neutral-profile portions of A5–A6 first. Start with the Windows webview and performance check. Then prove one safe local route, receipt recovery, baseline memory isolation, initial usage capture and cold animation. |
 | 2 · Daily conversation | Start on a clean Windows PC, choose a model, attach an image, use a skill, inspect context, renew or clear, talk locally. | Build on 1 after approval of local A4. Manual activation ships first. Offer always-on wake only for qualified phrases. |
 | 3 · Evidence and work | Ask for a daily or project briefing, manipulate real surfaces, inspect one real worker and authorize a connector. | Requires the broker, setup and consent. Browser and worker paths must pass independent gates. |
 | 4 · Personalization | Follow narrated media, switch an approved package, optionally use Live or enhanced recall. | Independent increments after their own dependencies. A blocked enhancement stays off and cannot hold up the base release. |

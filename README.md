@@ -6,6 +6,6 @@ Atrium is a voice-first desktop home for a [Hermes](https://hermesagent.com/docs
 - Report what actually happened. An approval, a submitted request and a finished task are different events.
 - Start with a neutral assistant. Keep identities replaceable, local operation useful and external services optional.
 
-**Planning only.** Windows comes first. The frontend will use [Svelte 5 and atomic design](docs/frontend.md). Other architecture decisions remain under review. There is no application to install yet.
+**Planning only.** Windows comes first. Atrium will use [Rust and Tauri 2](docs/delivery.md#stack-choice) with [Svelte 5 and atomic design](docs/frontend.md). There is no application to install yet.
 
 [Planning index](docs/INDEX.md) · [Decisions and releases](docs/plan.md) · [Milestones](https://github.com/DanielssonThomas/Atrium/milestones) · [Issues](https://github.com/DanielssonThomas/Atrium/issues)

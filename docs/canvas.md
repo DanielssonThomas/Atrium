@@ -17,6 +17,15 @@ Settings and Statistics have dedicated navigable views with Back restoring canva
 - Render typed payloads through reusable primitives. Media supports galleries, stills, GIF/video with pause, accessible descriptions and audio transport. Data covers comparisons, charts with tables, progress with denominators only when known, calendars and timelines. Documents, browser views, run status, optional read-only log and explicit decision cards complete the set. Require source, freshness, content version and loading/error state. Never turn untrusted markup into application controls.
 - Bind a cue to utterance ID, segment, surface ID and base layout revision. On actual playback start, stage the group, raise the subject and enlarge within bounds with a fine outline. On end, interruption or error restore only unchanged revisions. Manual move, close or pin wins. Cancel obsolete cues on seek, correction or new turn. With uncertain timing use a static reference. Wait for applied state before saying something is visible. Narrate the implication and show the evidence.
 
+## Browser placement
+*Keep ordinary cards free to move even if live browsers need reserved space.*
+
+Prefer live overlap where the [Windows check](delivery.md#early-windows-check) supports it. The permitted alternative anchors each live browser to a non-overlapping region. The anchor constrains placement, not browser interaction. Keep scrolling, typing, navigation, resizing and full-canvas viewing available. Ordinary cards may still overlap one another outside those regions.
+
+When narration focuses a browser, expand it from its anchor and move or resize neighboring cards into the remaining space. Keep the second browser clear. Preserve minimum readable sizes, pinned cards and the control strip. If space runs out, limit expansion and offer full-canvas focus with a clear way back. Never hide an approval or silently close content.
+
+On cue end, interruption or exit, restore untouched bounds. Preserve changes made by the user during narration. Keep the same live instances and keyboard focus unless the user moves focus. Respect reduced motion. The scene controller chooses bounds and the native adapter confirms them. A browser page never positions its neighbors.
+
 ## Lotus and activity
 *Motion follows real input, work and output independently.*
 

@@ -21,13 +21,13 @@ Offer [Hermes MCP](https://hermesagent.com/docs/user-guide/features/mcp) via a p
 
 | Proposed v1 call | Input and observable result |
 |---|---|
-| `workspace.snapshot` | Return view epoch, applied revision, timestamp, desired revision, pending/errors, visible, minimized and obscured surfaces, bounds, focus, content readiness, run links and active cues. Redact private fields. |
+| `workspace.snapshot` | Return view epoch, applied revision, timestamp, desired revision, pending/errors, visible, minimized and obscured surfaces, bounds, focus, content readiness, run links and active cues. Include [browser placement](canvas.md#browser-placement) mode and allowed operations. Redact private fields. |
 | `workspace.apply` | Envelope has schema version, scope, operation ID, expected epoch/revision and typed surface mutations. Validate entire batch before allocating the next revision. Return accepted or conflict with current state. |
 | `workspace.events` | Resume from local sequence. Include applied, failed, manual changes, content load, playback and run changes. A gap requires a fresh snapshot. |
 | `operations.get / cancel` | Read authorized run, request cancellation once and report pending until the owner confirms the final outcome. A layout close leaves work intact. |
 | `stats.query` | Read bounded aggregates for the active scope with the same units and provenance as Statistics. No arbitrary SQL. |
 
-Broker owns one versioned schema and derives UI types, MCP schemas and validation from it. Reject incompatible major versions and unknown actions. A visible change needs a renderer receipt with operation, actual revision, per-surface result, timestamp and measured bounds after layout. Loading, ready and settled motion are separate observations. A failed native child may leave partial state. Return the observed snapshot and explicit repair options. A timeout is unknown. A hidden or disconnected renderer cannot attest visibility. Restore view state from journal and snapshot without any execution side effect.
+Broker owns one versioned schema and derives UI types, MCP schemas and validation from it. Reject incompatible major versions and unknown actions. A visible change needs a renderer receipt with operation, actual revision, per-surface result, timestamp and measured bounds after layout. In anchored mode reject explicit browser overlap requests with supported alternatives. For a focus request report the actual expansion and every displaced surface after native bounds and rendered layout agree. Loading, ready and settled motion are separate observations. A failed native child may leave partial state. Return the observed snapshot and explicit repair options. A timeout is unknown. A hidden or disconnected renderer cannot attest visibility. Restore view state from journal and snapshot without any execution side effect.
 
 ## Execution and recovery
 *Recover the original operation through retries, interruption and process loss.*

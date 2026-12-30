@@ -8,17 +8,19 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 |---|---:|---|
 | [Everyday use](canvas.md#everyday-use) | 3–10 | One workspace with Settings and Statistics a single navigation action away. |
 | [Surfaces and narration](canvas.md#surfaces-and-narration) | 12–18 | Independent content, durable layout and reversible attention. |
-| [Lotus and activity](canvas.md#lotus-and-activity) | 20–32 | Motion follows real input, work and output independently. |
-| [Emblem packages](canvas.md#emblem-packages) | 34–43 | Versioned creative assets, optional authoring and safe activation. |
+| [Browser placement](canvas.md#browser-placement) | 20–27 | Keep ordinary cards free to move even if live browsers need reserved space. |
+| [Lotus and activity](canvas.md#lotus-and-activity) | 29–41 | Motion follows real input, work and output independently. |
+| [Emblem packages](canvas.md#emblem-packages) | 43–52 | Versioned creative assets, optional authoring and safe activation. |
 
 ## Delivery and qualification
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Stack choice](delivery.md#stack-choice) | 3–18 | Keep Svelte fixed while evaluating native integration and resource use. |
-| [Measurement plan](delivery.md#measurement-plan) | 20–36 | Proposed targets for the first Windows host, pending owner review. |
-| [Delivery practice](delivery.md#delivery-practice) | 38–47 | Keep changes isolated, checks fast and release evidence tied to the shipped build. |
-| [Documentation lifecycle](delivery.md#documentation-lifecycle) | 49–54 | Keep stable guidance close to its owner and line references reproducible. |
+| [Stack choice](delivery.md#stack-choice) | 3–18 | Use Rust and Tauri 2 for the desktop host and Svelte 5 for the interface. |
+| [Early Windows check](delivery.md#early-windows-check) | 20–28 | Select a browser layout on the target PC before building the first conversation. |
+| [Measurement plan](delivery.md#measurement-plan) | 30–46 | Proposed targets for the first Windows host, pending owner review. |
+| [Delivery practice](delivery.md#delivery-practice) | 48–57 | Keep changes isolated, checks fast and release evidence tied to the shipped build. |
+| [Documentation lifecycle](delivery.md#documentation-lifecycle) | 59–64 | Keep stable guidance close to its owner and line references reproducible. |
 
 ## Svelte frontend guide
 

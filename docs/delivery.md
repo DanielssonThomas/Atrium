@@ -1,21 +1,31 @@
 # Delivery and qualification
 
 ## Stack choice
-*Keep Svelte fixed while evaluating native integration and resource use.*
+*Use Rust and Tauri 2 for the desktop host and Svelte 5 for the interface.*
 
 Svelte 5 with TypeScript is approved for the frontend. Follow the [frontend guide](frontend.md#component-ownership) for component boundaries and review. Angular remains a reference for design practice. No second frontend implementation is planned.
 
 | Candidate | Strengths | Costs and qualification |
 |---|---|---|
-| Rust / Tauri 2 / Svelte 5 | Narrow native boundary, [system webviews](https://v2.tauri.app/reference/webview-versions/), compiler-driven components, [accessibility diagnostics](https://svelte.dev/docs/svelte/compiler-warnings) and [Vitest support](https://svelte.dev/docs/svelte/testing). | Proposed host. Requires Rust expertise. Browser behavior varies across OS releases. |
+| Rust / Tauri 2 / Svelte 5 | Narrow native boundary, [system webviews](https://v2.tauri.app/reference/webview-versions/), compiler-driven components, [accessibility diagnostics](https://svelte.dev/docs/svelte/compiler-warnings) and [Vitest support](https://svelte.dev/docs/svelte/testing). | Approved stack. Requires Rust expertise. Browser behavior varies across OS releases. |
 | Rust / Tauri 2 / Angular | Existing team patterns, typed components and services, familiar tooling and [new CLI Vitest default](https://angular.dev/guide/testing). Same native integration. | Considered and declined. Svelte offers direct component composition with fewer framework conventions. Both share the same host risk. |
-| Electron / Svelte 5 | Bundled Chromium, consistent engine and native WebContentsView controls. Useful fallback for browser-heavy composition. | Bundle, engine upgrades and process overhead require measurement. Follow [isolation and IPC guidance](https://www.electronjs.org/docs/latest/tutorial/security) and re-evaluate native audio bindings. |
+| Electron / Svelte 5 | Bundled Chromium, consistent engine and native WebContentsView controls. | Considered and declined. Reopening the host decision requires owner review, a measured reason and a fresh [security assessment](https://www.electronjs.org/docs/latest/tutorial/security). |
 
-No like-for-like executable measurements exist yet. Do not rank RAM by framework marketing or compressed download size. Before committing to the host, manually exercise two overlapping remote views, a local card above them, focus, clipping, zoom, IME, screen reader and hide/restore. Tauri [WebviewBuilder](https://docs.rs/tauri/latest/tauri/webview/struct.WebviewBuilder.html) exposes unstable functionality. Native children may not follow DOM stacking. Qualify per platform. If necessary use separate controlled windows or a clearly labeled static placeholder during motion. Return loss of live overlap for owner review before accepting a compromise or changing hosts.
+No executable measurements exist yet. Tauri [WebviewBuilder](https://docs.rs/tauri/latest/tauri/webview/struct.WebviewBuilder.html) requires the unstable feature. Keep child webview creation, native bounds, focus and disposal in one platform adapter. Qualify each OS independently.
 
 Use a small token set, accessible atoms, composed controls and typed surface renderers. Keep layout, cues and content separate. Use transform and opacity for cards and evaluate WebGL instanced petals against CSS 3D registered planes for depth, alpha and frame cost. Keep a static fallback on graphics loss. Stop hidden animation and [suspend eligible WebView2 content](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/performance). Preserve active media, pending forms and user-selected exceptions.
 
 Use [capabilities](https://v2.tauri.app/security/capabilities/) for trusted windows only. No native IPC for remote origins. Restrict navigation, redirects, downloads, popups and device access, isolate cookies by profile and apply a restrictive application CSP. Require scoped grants for local files and separate approval for OS actions. Refuse untrusted content as authority. Keep secrets in native stores and out of renderer state, logs and support exports.
+
+## Early Windows check
+*Select a browser layout on the target PC before building the first conversation.*
+
+After implementation approval, [issue 2](https://github.com/DanielssonThomas/Atrium/issues/2) is the first Windows task. Use a minimal release build without Hermes, model inference or paid services. Exercise real WebView2 children manually with two controlled, unprivileged pages containing a text field and a scroll target, plus ordinary Svelte cards and trusted controls. Record build, OS, WebView2 version, viewport, DPI and observations.
+
+1. **Try live overlap first.** Partially overlap both browsers and move a local card across their shared edge. Reverse stacking and verify visible pixels, clipping, click target, wheel, Tab, text input and focus agree. Test resize, display scaling, zoom, keyboard navigation, screen reader, hide/restore and full-canvas return. Confirm Stop and approvals stay reachable and web content has no privileged IPC.
+2. **Evaluate [anchored expansion](canvas.md#browser-placement) if overlap is fragile, costly or complex.** Reuse the same pages and interaction sequence. Grow one browser during narration, interrupt halfway, shrink it and restore the workspace. Repeat at a narrow width. Verify zero browser collisions, preserved input and scroll state, correct focus and intact user edits. Record which native workarounds this avoids.
+3. **Measure immediately.** Use the [measurement plan](#measurement-plan) for the applicable subset. Compare an empty shell, two visible browsers, repeated focus and resize, then hidden and minimized views. Record cold and warm frame intervals, stalls, CPU, private memory, GPU and a matched background game run. Report the two-view increment separately from the empty-shell budget. Repeat for each candidate exercised. Defer only scenarios requiring features that do not exist yet.
+4. **Record the decision.** Prefer live overlap when correct, smooth and straightforward. Anchored expansion may ship when simpler or more dependable and it passes the same safety and performance checks. Record limitations and the chosen mode before issue 3. If both fail, report the specific blocker for review. Do not change host or relax isolation. Repeat with product surfaces in issue 16 and the full process tree in issue 35.
 
 ## Measurement plan
 *Proposed targets for the first Windows host, pending owner review.*

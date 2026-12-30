@@ -45,9 +45,9 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Owner decisions](plan.md#owner-decisions) | 3–19 | Approved choices and open questions for the next slice. |
-| [Usable slices](plan.md#usable-slices) | 21–33 | User-visible exits and the critical path to Windows and Mac. |
-| [Review scenarios](plan.md#review-scenarios) | 35–40 | Functional demonstrations that distinguish useful work from simulation. |
+| [Owner decisions](plan.md#owner-decisions) | 3–21 | Approved choices and open questions for the next slice. |
+| [Usable slices](plan.md#usable-slices) | 23–35 | User-visible exits and the critical path to Windows and Mac. |
+| [Review scenarios](plan.md#review-scenarios) | 37–42 | Functional demonstrations that distinguish useful work from simulation. |
 
 ## Selective reuse
 
@@ -71,10 +71,11 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | Section | Lines | Purpose |
 |---|---:|---|
 | [Guided first run](setup.md#guided-first-run) | 3–10 | Automate discovery, approved provisioning and attachment without requiring a terminal. |
-| [Identity packages](setup.md#identity-packages) | 12–21 | Keep presentation, personality and profile authority independently replaceable. |
-| [Profile appearance](setup.md#profile-appearance) | 23–38 | Customize colors and finishes for one assistant or mode without changing its artwork or other profiles. |
-| [Routes and connections](setup.md#routes-and-connections) | 40–53 | Discover capabilities without treating configuration as authorization. |
-| [Composer and continuity](setup.md#composer-and-continuity) | 55–70 | Preserve native commands, attachments and deliberate context boundaries. |
+| [Identity packages](setup.md#identity-packages) | 12–23 | Keep presentation, personality and profile authority independently replaceable. |
+| [Switching modes and profiles](setup.md#switching-modes-and-profiles) | 25–36 | Change how one assistant responds while preserving its conversation, memory and work. |
+| [Profile appearance](setup.md#profile-appearance) | 38–53 | Customize colors and finishes for one assistant or mode without changing its artwork or other profiles. |
+| [Routes and connections](setup.md#routes-and-connections) | 55–68 | Discover capabilities without treating configuration as authorization. |
+| [Composer and continuity](setup.md#composer-and-continuity) | 70–85 | Preserve native commands, attachments and deliberate context boundaries. |
 
 ## Statistics
 

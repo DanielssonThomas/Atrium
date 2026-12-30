@@ -12,13 +12,28 @@
 ## Identity packages
 *Keep presentation, personality and profile authority independently replaceable.*
 
-The built-in Atrium v1 reference assistant is professional, concise and explicit about uncertainty. It presents evidence, asks before consequential actions and remembers durable preferences only under the chosen memory policy. No named modes required. Proposed manifest has schema and package versions, immutable ID, display name, reviewed persona reference, emblem digest, [appearance](#profile-appearance), locale, voice references, optional modes with scoped guidance and voice/model/effort overrides, preferences and a logical Hermes profile reference. Resolve machine bindings locally. Never ship secrets, absolute paths, executable hooks or memory in a package.
+Atrium is the neutral built-in default. It is professional, concise and explicit about uncertainty. It presents evidence, asks before consequential actions and remembers durable preferences only under the chosen memory policy. It works without a custom package or named modes. Hide the mode selector when a profile defines none.
 
-Validate compatibility and show identity, permissions and diff in Settings. Preview before applying. Store user overrides outside packages. Resolve explicit next-turn choice over mode over profile over safe default. Preserve one history and memory across modes. Profile switch fences input, saves drafts separately, keeps the old owner's work bound and revokes access to its surfaces, handles and event feed. Return by explicit selection. Never delete or overwrite prior profiles.
+Use one versioned package contract for built-in and custom assistants. Include schema and package versions, immutable profile ID, display name, reviewed persona reference, emblem digest, [appearance](#profile-appearance), locale, voice references, preferences and a logical Hermes profile reference. Each optional mode has a stable ID within its profile, a name and scoped overrides for style, appearance, voice, model and effort. Resolve machine bindings locally. Keep credentials, absolute paths, executable hooks, memory and conversation history out of portable packages.
+
+Validate compatibility and show identity, permissions and diff in Settings. Preview before applying. Store user overrides outside packages. Resolve explicit next-turn choice over mode over profile over safe default. Keep each private package out of the public distribution. Never delete or overwrite prior profiles.
 
 [Hermes provisioning](https://github.com/NousResearch/hermes-agent/blob/a428f5344f777ccafe389c79d5b09384abef1437/hermes_cli/profile_provision.py#L1-L16) can mirror keys and fall back to root logins even when copying is disabled. A [profile](https://hermesagent.com/docs/user-guide/profiles) alone cannot promise isolation. Prefer separate roots and constrained environments, including CLI credential paths, board, caches, browser data and OS credential namespaces. Require an OS isolation boundary for mutually untrusted workloads. Block unintended inheritance and verify with distinct canaries in both directions. Explain shared legacy bindings before offering reuse.
 
 For optional legacy migration, inventory read-only, let the user select persona, modes and approved memories, flag outdated tool instructions, exclude credentials and host assumptions, then stage in a new isolated profile. Compare, verify recall and review the exact diff before activation. Retain the original and support immediate reversal.
+
+## Switching modes and profiles
+*Change how one assistant responds while preserving its conversation, memory and work.*
+
+**Change mode.** Keep the same Hermes binding, session, [memory scope](memory.md#truth-and-lifetime), transcript, draft, attachments and open surfaces. A mode ID selects preferences only. It cannot grant permissions, create a new assistant, renew a session, reset budgets or change approval ownership.
+
+Apply a validated appearance immediately. Capture the effective mode and [route](#routes-and-connections) when a turn is accepted. Finish its speech and work under that selection. Apply new personality guidance, voice and reasoning choices at the next safe turn boundary. Show pending changes. Rapid switches leave only the latest valid choice pending. If an override cannot apply safely, preserve the last working settings and explain why. Never open paid audio or resend a prompt to apply a mode.
+
+Keep following the original run and approval IDs across changes. A delayed result belongs to the original turn even if the current mode has changed. Use the existing [recovery process](runtime.md#desktop-lifecycle) after a disconnect. A mode change alone never cancels, restarts or duplicates work.
+
+**Change assistant.** Save the outgoing draft privately, stop its audio, clear visible data and revoke access to its surfaces, handles and event feed before showing the selected profile. Leave accepted work with its original owner. Keep its approvals private and pending until resolved or expired. When returning, restore only that assistant's state and reconcile against its original receipts.
+
+**Manual qualification.** In a disposable two-mode profile, save a preference and introduce a fact that exists only in the conversation. Start a tracked task, leave a separate decision pending and switch in both directions while a response streams. Ask about both facts, verify unchanged profile, session, run and approval IDs and observe one result. Repeat with rapid changes, reconnection and an unsupported override. Switch to a different profile, check for leakage, then return and confirm the same history and actual task outcome.
 
 ## Profile appearance
 *Customize colors and finishes for one assistant or mode without changing its artwork or other profiles.*

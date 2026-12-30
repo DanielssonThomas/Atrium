@@ -49,7 +49,7 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Owner decisions](plan.md#owner-decisions) | 3–24 | Approved choices and open questions for the next slice. |
+| [Owner decisions](plan.md#owner-decisions) | 3–24 | Approved choices and the checks still needed in the running app. |
 | [Usable slices](plan.md#usable-slices) | 26–38 | User-visible exits and the critical path to Windows and Mac. |
 | [Review scenarios](plan.md#review-scenarios) | 40–45 | Functional demonstrations that distinguish useful work from simulation. |
 

@@ -48,7 +48,7 @@ Use the same meanings in center and corner placements at the [selected size](set
 ## Artwork review
 *Preserve the approved design and motion while checking the actual rendered result.*
 
-1. **Approved reference.** Retain the fuller, layered lotus, spacious workspace, discreet controls and reversible assembly from the deep idle arrangement. The reviewed study used 23 petals and about 1.2 seconds to assemble. Use these as the starting reference. Idle, Listening, Thinking and Talking are approved. Start at the [selected sizes](setup.md#emblem-size). The revised audio visualizer still needs owner review.
+1. **Approved reference.** Retain the fuller, layered lotus, spacious workspace, discreet controls and reversible assembly from the deep idle arrangement. The reviewed study used 23 petals and about 1.2 seconds to assemble. Use these as the starting reference. Idle, Listening, Thinking, Talking and the optional [audio visualizer](#audio-visualizer) are approved. Start at the [selected sizes](setup.md#emblem-size).
 2. **Implementation check.** Compare the same registered 3D pieces at idle, mid-assembly, frontal rest and reversal. Check all five states at center and in a corner. Inspect depth, seams, silhouette and inner tiers at 64 px beside real content. Verify reduced motion and a resize during assembly. Preserve the active pose and keep controls reachable.
 3. **Changes.** Keep studies private. Return substantial departures from the approved appearance or motion to the owner for review. Approval of the built-in design does not activate imported packages.
 

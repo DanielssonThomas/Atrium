@@ -1,7 +1,7 @@
 # Release plan
 
 ## Owner decisions
-*Approved choices and open questions for the next slice.*
+*Approved choices and the checks still needed in the running app.*
 
 The decisions below are approved for planning. Approval of a design decision does not start implementation. Public planning creates no authority to install software, connect accounts, spend, migrate data, ship art or publish binaries.
 
@@ -12,7 +12,7 @@ The decisions below are approved for planning. Approval of a design decision doe
 | A1c · Frontend checks · Approved | Enforce the [file thresholds and architecture checks](frontend.md#review-and-checks) on handwritten Svelte, TypeScript and CSS, including tests. | Review ownership and reuse at every size. Keep cohesive code together and reject splits made solely to pass a line count. |
 | A2 · Runtime · Approved | Hermes runs independently of Atrium. Automate setup, attachment and reconnection through a narrow Rust broker. | Closing Atrium must never interrupt or duplicate work. Verify [desktop lifecycle](runtime.md#desktop-lifecycle) on Windows first and qualify WSL separately. |
 | A3 · Design and motion · Approved | Fuller pearl white lotus, silver rims, deep exploded idle, reversible assembly and discreet controls. Keep [profile customization](setup.md#profile-appearance). | Idle, Listening, Thinking and Talking are approved. Start at [75% center and 64 px corner](setup.md#emblem-size). Verify fit on the desktop. |
-| A3b · Audio visualizer · In review | Optional [Idle effect](canvas.md#audio-visualizer) with translucent petals, selective lighting and a bass wave. | Review repeated bass hits and the slow return before adoption. Keep the effect off by default. |
+| A3b · Audio visualizer · Approved | Optional [Idle effect](canvas.md#audio-visualizer) with translucent petals, selective lighting and a bass wave. | Keep the effect off by default. Verify the slow return and repeated bass hits on device at both sizes. |
 | A4a · Local voice · Approved | Local transcription, synthesis, microphone selection, manual activation and text fallback. Offer Efficient, Balanced (default) and Responsive with a [configurable Balanced timeout](voice.md#resource-preferences). | Select engines and tune the starting timeout only after [on-device comparison](voice.md#speech-benchmark). |
 | A4b · Wake · Approved | Prefer the active assistant's standalone name. Offer optional personalized calibration on device and keep manual activation available. | [Qualify each name](voice.md#wake-qualification) on the owner's actual microphone with background noise, music and similar-sounding speech. A wake only opens listening. |
 | A4c · Cloud voice · Approved | Optional GPT-Live with client delegation to Hermes. Select voice and reasoning models independently. | Local voice is the default. [Switch either way](voice.md#switching-voice) within one conversation, preserving ongoing work and approvals. |

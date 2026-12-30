@@ -18,9 +18,10 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 |---|---:|---|
 | [Stack choice](delivery.md#stack-choice) | 3–18 | Use Rust and Tauri 2 for the desktop host and Svelte 5 for the interface. |
 | [Early Windows check](delivery.md#early-windows-check) | 20–28 | Select a browser layout on the target PC before building the first conversation. |
-| [Measurement plan](delivery.md#measurement-plan) | 30–46 | Proposed targets for the first Windows host, pending owner review. |
-| [Delivery practice](delivery.md#delivery-practice) | 48–57 | Keep changes isolated, checks fast and release evidence tied to the shipped build. |
-| [Documentation lifecycle](delivery.md#documentation-lifecycle) | 59–64 | Keep stable guidance close to its owner and line references reproducible. |
+| [Measurement plan](delivery.md#measurement-plan) | 30–46 | Approved initial performance budgets for the owner's Windows PC. |
+| [Gaming benchmarks](delivery.md#gaming-benchmarks) | 48–64 | Measure the whole assistant beside a game as soon as each feature runs. |
+| [Delivery practice](delivery.md#delivery-practice) | 66–75 | Keep changes isolated, checks fast and release evidence tied to the shipped build. |
+| [Documentation lifecycle](delivery.md#documentation-lifecycle) | 77–82 | Keep stable guidance close to its owner and line references reproducible. |
 
 ## Svelte frontend guide
 
@@ -45,9 +46,9 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Owner decisions](plan.md#owner-decisions) | 3–21 | Approved choices and open questions for the next slice. |
-| [Usable slices](plan.md#usable-slices) | 23–35 | User-visible exits and the critical path to Windows and Mac. |
-| [Review scenarios](plan.md#review-scenarios) | 37–42 | Functional demonstrations that distinguish useful work from simulation. |
+| [Owner decisions](plan.md#owner-decisions) | 3–22 | Approved choices and open questions for the next slice. |
+| [Usable slices](plan.md#usable-slices) | 24–36 | User-visible exits and the critical path to Windows and Mac. |
+| [Review scenarios](plan.md#review-scenarios) | 38–43 | Functional demonstrations that distinguish useful work from simulation. |
 
 ## Selective reuse
 

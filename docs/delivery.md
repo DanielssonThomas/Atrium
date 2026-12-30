@@ -28,11 +28,13 @@ After implementation approval, [issue 2](https://github.com/DanielssonThomas/Atr
 4. **Record the decision.** Prefer live overlap when correct, smooth and straightforward. Anchored expansion may ship when simpler or more dependable and it passes the same safety and performance checks. Record limitations and the chosen mode before issue 3. If both fail, report the specific blocker for review. Do not change host or relax isolation. Repeat with product surfaces in issue 16 and the full process tree in issue 35.
 
 ## Measurement plan
-*Proposed targets for the first Windows host, pending owner review.*
+*Approved initial performance budgets for the owner's Windows PC.*
 
 Build equivalent release-mode scenes on the same PC. Record OS, CPU/GPU, RAM, display/DPI, driver, runtime, power mode and build ID. Repeat three cold launches and three warm runs, stabilize 60 s and sample 10 minutes per steady state. Compare app closed, prepared runtime alone, idle visible, minimized, wake-only, music, six cards, seven cards, two webviews, local STT/TTS and local model execution. Repeat the same game scene with and without Atrium. Include first assembly after startup, resize and device loss plus 30 reversals.
 
-Capture all app descendants, webview helpers, audio processes and separately identified shared gateway and inference PIDs once. Use Windows Performance Recorder, GPU engine counters and present timing where available. Report whole-tree totals, increments versus matched baseline and UI, detector and inference separately. Use private working set, dedicated/shared GPU memory, CPU time divided by wall time in core equivalents, busiest GPU engine, frame intervals, wake latency and game 1% lows. Record sampling gaps and run variance.
+Capture system-wide process activity, including short-lived helpers and services outside the desktop process tree. Identify each process by PID and start time. Count the shell, WebView2 processes, Hermes gateway, workers, connectors, audio services, detector and local inference servers once each. Show shared services separately with their before and after deltas. Reconcile attributed use to machine totals. Report unrelated background load and unexplained changes separately. Keep raw traces, process names from unrelated apps and machine identifiers private.
+
+Use Windows Performance Recorder, GPU engine counters and present timing where available. Report private working set, dedicated and shared GPU memory, CPU time divided by wall time in core equivalents, busiest GPU engine, frame intervals, wake latency and game 1% lows. Record sampling gaps and run variance. Apply component limits to the stated component and the gaming limit to the combined configuration.
 
 | Scenario | Initial gate |
 |---|---|
@@ -43,7 +45,23 @@ Capture all app descendants, webview helpers, audio processes and separately ide
 | 60 Hz transition | p95 frame interval ≤20 ms, no first-use stall over 50 ms, restored state on interruption |
 | Game with background assistant | ≤3% reduction in median repeated 1% low FPS versus matched baseline, include uncertainty and repeat if within noise |
 
-Show the whole enabled configuration even when its components meet individual targets. Use the [milestone 2 speech benchmark](voice.md#speech-benchmark) as the baseline for all three resource preferences. Repeat the selected routes on the release candidate. If background cost fails, suspend unused views, reduce idle cadence, unload optional models and remeasure before enabling. Never claim machine acceptance from another product's traces.
+## Gaming benchmarks
+*Measure the whole assistant beside a game as soon as each feature runs.*
+
+Use a repeatable demanding game scene on the owner's actual PC. Fix the game build, save or replay, resolution, quality, frame cap, display, driver, power settings and measurement tools. Hold unrelated background activity steady. Warm the scene before timing. Use the same input sequence for each comparison. Measure cold-start spikes separately.
+
+| First check | Comparison |
+|---|---|
+| Milestone 1 · Issue 2 | Before selecting a browser layout, compare game alone, minimized shell, visible shell, two active webviews and hidden views. Repeat for each layout tested. |
+| Milestone 1 · Issues 3 and 5 | Add the independent runtime alone, then the attached desktop, a local turn, cold lotus assembly and idle animation. Measure again after fully exiting the desktop while work continues. |
+| Milestone 2 · Issues 13 and 40 | Compare voice off, wake alone and the [speech matrix](voice.md#speech-benchmark) with the actual microphone. Record isolated model and detector costs, then measure all six combined settings before selecting defaults. |
+| Milestone 5 · Issue 35 | Repeat on the release candidate with the selected engines, real surfaces, workers and other enabled background features. Compare against both a fresh game-only baseline and the earlier results. |
+
+Use at least three matched pairs per configuration, alternating which condition runs first. Obtain a clean game-only baseline before starting assistant services. A closed window with Hermes still running is a separate condition. Never stop active user work to create a baseline. If a clean comparison is unavailable, record the gap and defer the verdict.
+
+For each run, calculate 1% low FPS as 1,000 divided by the mean duration in milliseconds of the slowest 1% of game frames. Use the same capture method throughout. Report each pair, the median for each condition, spread, p95/p99 frame times and stutters. Compute percentage loss as 100 × (1 − median with assistant / median game alone). Evaluate the 3% limit separately for each configuration. Repeat borderline or noisy comparisons and report unresolved results as inconclusive.
+
+Keep the process breakdown alongside each result. A passing shell measurement cannot qualify a combined setup. Investigate failures, optimize and retest the same workload before enabling the affected configuration. Changing an approved limit requires owner review.
 
 ## Delivery practice
 *Keep changes isolated, checks fast and release evidence tied to the shipped build.*

@@ -43,9 +43,9 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Owner decisions](plan.md#owner-decisions) | 3–18 | Approved choices and open questions for the next slice. |
-| [Usable slices](plan.md#usable-slices) | 20–32 | User-visible exits and the critical path to Windows and Mac. |
-| [Review scenarios](plan.md#review-scenarios) | 34–39 | Functional demonstrations that distinguish useful work from simulation. |
+| [Owner decisions](plan.md#owner-decisions) | 3–19 | Approved choices and open questions for the next slice. |
+| [Usable slices](plan.md#usable-slices) | 21–33 | User-visible exits and the critical path to Windows and Mac. |
+| [Review scenarios](plan.md#review-scenarios) | 35–40 | Functional demonstrations that distinguish useful work from simulation. |
 
 ## Selective reuse
 
@@ -71,8 +71,8 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Guided first run](setup.md#guided-first-run) | 3–10 | Automate discovery, approved provisioning and attachment without requiring a terminal. |
 | [Identity packages](setup.md#identity-packages) | 12–21 | Keep presentation, personality and profile authority independently replaceable. |
 | [Profile appearance](setup.md#profile-appearance) | 23–38 | Customize colors and finishes for one assistant or mode without changing its artwork or other profiles. |
-| [Routes and connections](setup.md#routes-and-connections) | 40–51 | Discover capabilities without treating configuration as authorization. |
-| [Composer and continuity](setup.md#composer-and-continuity) | 53–68 | Preserve native commands, attachments and deliberate context boundaries. |
+| [Routes and connections](setup.md#routes-and-connections) | 40–53 | Discover capabilities without treating configuration as authorization. |
+| [Composer and continuity](setup.md#composer-and-continuity) | 55–70 | Preserve native commands, attachments and deliberate context boundaries. |
 
 ## Statistics
 
@@ -90,4 +90,5 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Speech benchmark](voice.md#speech-benchmark) | 37–48 | Choose recognition and synthesis engines on the target Windows PC before accepting local voice. |
 | [Wake qualification](voice.md#wake-qualification) | 50–58 | Reproducible manual trials with proposed go or no-go thresholds. |
 | [Cloud dialogue](voice.md#cloud-dialogue) | 60–70 | Natural interruption with one conversation and one work owner. |
-| [Spend boundary](voice.md#spend-boundary) | 72–77 | Prevent idle billing and keep paid routes opt-in. |
+| [Switching voice](voice.md#switching-voice) | 72–86 | Keep one conversation and all accepted work when the audio path changes. |
+| [Spend boundary](voice.md#spend-boundary) | 88–93 | Prevent idle billing and keep paid routes opt-in. |

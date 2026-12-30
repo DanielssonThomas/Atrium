@@ -71,11 +71,12 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | Section | Lines | Purpose |
 |---|---:|---|
 | [Guided first run](setup.md#guided-first-run) | 3–10 | Automate discovery, approved provisioning and attachment without requiring a terminal. |
-| [Identity packages](setup.md#identity-packages) | 12–23 | Keep presentation, personality and profile authority independently replaceable. |
-| [Switching modes and profiles](setup.md#switching-modes-and-profiles) | 25–36 | Change how one assistant responds while preserving its conversation, memory and work. |
-| [Profile appearance](setup.md#profile-appearance) | 38–53 | Customize colors and finishes for one assistant or mode without changing its artwork or other profiles. |
-| [Routes and connections](setup.md#routes-and-connections) | 55–68 | Discover capabilities without treating configuration as authorization. |
-| [Composer and continuity](setup.md#composer-and-continuity) | 70–85 | Preserve native commands, attachments and deliberate context boundaries. |
+| [Identity packages](setup.md#identity-packages) | 12–21 | Keep presentation, personality and profile authority independently replaceable. |
+| [Selective migration](setup.md#selective-migration) | 23–30 | Review exactly what will move before creating a private candidate, then verify it before activation. |
+| [Switching modes and profiles](setup.md#switching-modes-and-profiles) | 32–43 | Change how one assistant responds while preserving its conversation, memory and work. |
+| [Profile appearance](setup.md#profile-appearance) | 45–60 | Customize colors and finishes for one assistant or mode without changing its artwork or other profiles. |
+| [Routes and connections](setup.md#routes-and-connections) | 62–75 | Discover capabilities without treating configuration as authorization. |
+| [Composer and continuity](setup.md#composer-and-continuity) | 77–92 | Preserve native commands, attachments and deliberate context boundaries. |
 
 ## Statistics
 

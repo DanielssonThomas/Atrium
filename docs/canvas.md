@@ -3,7 +3,7 @@
 ## Everyday use
 *Open Memory, Settings or Statistics from the workspace in one navigation action.*
 
-Start on a spacious, matte canvas with a large suspended lotus. A faint menu and settings affordance plus reachable microphone, composer and transcript toggles are enough. Keep model identity discreet. No standing chat pane, title, recommendations, footer, terminal grid or oversized toolbar. Show live captions, keyboard input and expanded conversation independently on demand. A short floating caption follows the spoken phrase. Announce real listening and cloud capture even when captions are hidden.
+Start on a spacious, matte canvas with a large suspended lotus. Use small, quiet menu and settings icons and a compact voice control strip. Preserve generous input targets, keyboard focus and clear active microphone states as the visible controls shrink. Keep model identity discreet. No standing chat pane, title, recommendations, footer, terminal grid or oversized toolbar. Show live captions, keyboard input and expanded conversation independently on demand. A short floating caption follows the spoken phrase. Announce real listening and cloud capture even when captions are hidden.
 
 [Memory](memory.md#memory-view), Settings and Statistics have dedicated navigable views with Back restoring canvas focus and layout. Support direct user navigation and authorized assistant opening. No preference editing from a remote page. Keep visible focus, meaningful names, contrast, keyboard shortcuts with discoverable alternatives, Escape, screen-reader status and motion reduction. Never hide Stop or an outstanding decision behind clean mode.
 
@@ -45,7 +45,7 @@ Use a line below center or beside the compact emblem. Prioritize unconfirmed con
 ## Artwork review
 *Give the owner a direct comparison of both poses before choosing the final lotus.*
 
-1. **Concept selection.** Use more petals than the initial studies, layered in distinct tiers. Compare the exploded idle pose on the left and assembled front view on the right. Also show full desktop views at rest, listening and presenting content with the lotus in a corner. Record feedback on the density and silhouette of both poses. The precise petal count remains open. Selecting a study authorizes refinement only.
+1. **Selected direction.** Retain the fuller, layered lotus and spacious workspace. Increase idle depth with foreground, middle and distant petals that turn independently and move relative to one another as the camera travels. Review assembly at normal speed and in slow motion. The exact petal count, paths and timing remain open.
 2. **Final review.** Present the actual candidate using the same registered 3D pieces in both poses. Show the oblique idle view, mid-assembly, frontal lotus, reversal, working ring and 64 px corner state under the approved lighting. Check depth, seams and petal correspondence. The scattered pose should conceal the flower. At 64 px the outer silhouette and separate inner tiers should remain readable beside content. A still concept cannot establish motion or registration.
 3. **Adoption.** Record explicit owner approval against the reviewed artwork revision and motion before adopting it as the default. Keep unapproved concepts private. Return material changes to geometry, finish or motion for review.
 

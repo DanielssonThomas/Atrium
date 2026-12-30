@@ -1,11 +1,11 @@
 # Workspace and motion
 
 ## Everyday use
-*One workspace with Settings and Statistics a single navigation action away.*
+*Open Memory, Settings or Statistics from the workspace in one navigation action.*
 
 Start on a spacious, matte canvas with a large suspended lotus. A faint menu and settings affordance plus reachable microphone, composer and transcript toggles are enough. Keep model identity discreet. No standing chat pane, title, recommendations, footer, terminal grid or oversized toolbar. Show live captions, keyboard input and expanded conversation independently on demand. A short floating caption follows the spoken phrase. Announce real listening and cloud capture even when captions are hidden.
 
-Settings and Statistics have dedicated navigable views with Back restoring canvas focus and layout. Support direct user navigation and authorized assistant opening. No preference editing from a remote page. Keep visible focus, meaningful names, contrast, keyboard shortcuts with discoverable alternatives, Escape, screen-reader status and motion reduction. Never hide Stop or an outstanding decision behind clean mode.
+[Memory](memory.md#memory-view), Settings and Statistics have dedicated navigable views with Back restoring canvas focus and layout. Support direct user navigation and authorized assistant opening. No preference editing from a remote page. Keep visible focus, meaningful names, contrast, keyboard shortcuts with discoverable alternatives, Escape, screen-reader status and motion reduction. Never hide Stop or an outstanding decision behind clean mode.
 
 **Design evidence.** In the [interactive prototype](https://atrium-workspace-prototype.thomasdanielsson03.chatgpt.site/) at 1920 × 911, translucent scattered petals converged and the anchor moved to the upper left during Live research. Three sources entered together, redistributed into seven surfaces and yielded to a highlighted comparison and synthesis. Focused synthesis expanded from about 693 to 859 CSS pixels wide, then restored. Surrounding content softened. Live project review moved the anchor right, opened plan, scope and history, added waiting work and a checklist, then finished with a sixth surface showing no results. The enlarged plan touched the speaking strip. Preserve the staged arrivals and focus return. Reserve control, caption and decision space before computing zoom. These were simulated states and sampled frames. No native smoothness or real dispatch was demonstrated.
 

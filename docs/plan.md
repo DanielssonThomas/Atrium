@@ -3,7 +3,7 @@
 ## Owner decisions
 *Approved choices and open questions for the next slice.*
 
-The frontend, desktop host, independent Hermes runtime, reference palette, local voice, wake approach and optional GPT-Live architecture are approved. Approval of a design decision does not start implementation. Public planning creates no authority to install software, connect accounts, spend, migrate data, ship art or publish binaries.
+The frontend, desktop host, independent Hermes runtime, reference palette, voice architecture, cloud safeguards and layered memory direction are approved. Approval of a design decision does not start implementation. Public planning creates no authority to install software, connect accounts, spend, migrate data, ship art or publish binaries.
 
 | Record | Decision or recommendation | Rationale and limits |
 |---|---|---|
@@ -15,7 +15,7 @@ The frontend, desktop host, independent Hermes runtime, reference palette, local
 | A4b · Wake · Approved | Prefer the active assistant's standalone name. Offer optional personalized calibration on device and keep manual activation available. | [Qualify each name](voice.md#wake-qualification) on the owner's actual microphone with background noise, music and similar-sounding speech. A wake only opens listening. |
 | A4c · Cloud voice · Approved | Optional GPT-Live with client delegation to Hermes. Select voice and reasoning models independently. | Local voice is the default. [Switch either way](voice.md#switching-voice) within one conversation, preserving ongoing work and approvals. |
 | A4d · Cloud controls · Approved | Cloud voice starts off. Require deliberate activation, visible capture and [configurable time and spending limits](voice.md#spend-boundary). | Automatically return to local voice at any cutoff. Keep the same conversation and accepted work. Paid trials require separate approval. |
-| A5 · Memory | Hermes essentials and history first. Optional scoped local assertions, then measured retrieval improvements. | Opt-in maintenance generates cost and correction risk. No automatic knowledge edits by default. [Evaluation](memory.md#retrieval-trial) |
+| A5 · Memory · Approved | Isolate assistant profiles. Start with Hermes essentials and history. Show [memory growth](memory.md#memory-view) even with enhanced memory off. | [Benchmark actual recall and relationship accuracy](memory.md#recall-benchmark) before adding structured facts or more complex retrieval. Scheduled maintenance stays off by default. |
 | A6 · Extensions | Neutral reference profile, optional named modes and independent route overrides. Offer upstream Axiom to qualified profiles. | Approve the migration preview, worker policy/version and any imported package separately. [Boundaries](setup.md#identity-packages) |
 
 ## Usable slices
@@ -23,10 +23,10 @@ The frontend, desktop host, independent Hermes runtime, reference palette, local
 
 | Milestone | What a person can do at exit | Entry and release gate |
 |---|---|---|
-| 1 · First conversation | See the pearl white and silver lotus on a prepared PC, connect automatically, ask a question, close Atrium during the answer and reopen to the same turn. | Approve the native-memory and neutral-profile portions of A5–A6 first. Start with the Windows webview and performance check. Then prove one safe local route, uninterrupted execution, automatic recovery without duplication, baseline memory isolation, initial usage capture and cold animation. |
+| 1 · First conversation | See the pearl white and silver lotus on a prepared PC, connect automatically, ask a question, close Atrium during the answer and reopen to the same turn. | Approve the neutral profile in A6 first. Start with the Windows webview and performance check. Then prove one safe local route, uninterrupted execution, automatic recovery without duplication, baseline memory isolation, initial usage capture and cold animation. |
 | 2 · Daily conversation | On a clean Windows PC, let Atrium set up Hermes, choose a model, attach an image, use a skill, inspect context, renew or clear, talk locally and adjust voice resource use. | Build on 1. Benchmark local speech engines and all three preferences on the target PC. Manual activation ships first. Offer opt-in wake only for qualified phrases. |
 | 3 · Evidence and work | Ask for a daily or project briefing, manipulate real surfaces, inspect one real worker and authorize a connector. | Requires the broker, setup and consent. Browser and worker paths must pass independent gates. |
-| 4 · Personalization | Follow narrated media, switch an approved package, optionally switch between local voice and GPT-Live during a task or use enhanced recall. | Verify continuity in both directions before offering Live. Independent increments after their own dependencies. A blocked enhancement stays off and cannot hold up the base release. |
+| 4 · Personalization | Explore the active assistant's memory over time, follow narrated media, switch an approved package and optionally switch between local voice and GPT-Live during a task. | Deliver the native memory view even if enhanced recall is deferred. Add relationship exploration only for qualified data. Verify continuity in both directions before offering Live. |
 | 5 · Windows release | Inspect usage and failures, install, upgrade, recover and run alongside a game. | Statistics can start from 1. Release requires 1–3, dashboard, qualified default wake or explicit owner deferral, and manual qualification of every enabled path. Publish only after review. |
 | 6 · Mac follow-up | Install a signed build on a real Mac and repeat supported workflows. | Follow Windows acceptance. Document gaps or disable unqualified features. |
 

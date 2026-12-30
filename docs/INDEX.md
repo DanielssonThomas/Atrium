@@ -6,7 +6,7 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Everyday use](canvas.md#everyday-use) | 3–10 | One workspace with Settings and Statistics a single navigation action away. |
+| [Everyday use](canvas.md#everyday-use) | 3–10 | Open Memory, Settings or Statistics from the workspace in one navigation action. |
 | [Surfaces and narration](canvas.md#surfaces-and-narration) | 12–18 | Independent content, durable layout and reversible attention. |
 | [Browser placement](canvas.md#browser-placement) | 20–27 | Keep ordinary cards free to move even if live browsers need reserved space. |
 | [Lotus and activity](canvas.md#lotus-and-activity) | 29–43 | Motion follows real input, work and output independently. |
@@ -35,9 +35,11 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Truth and lifetime](memory.md#truth-and-lifetime) | 3–12 | Separate conversational context, durable facts and source material. |
-| [Retrieval trial](memory.md#retrieval-trial) | 14–30 | Synthetic Windows measurements test evidence selection, not generated answers. |
-| [Promotion and maintenance](memory.md#promotion-and-maintenance) | 32–37 | Add complexity only for measured gains on held-out requests. |
+| [Truth and lifetime](memory.md#truth-and-lifetime) | 3–14 | Separate conversational context, durable facts and source material. |
+| [Memory view](memory.md#memory-view) | 16–31 | See what the active assistant remembers, where it came from and what changed over time. |
+| [Retrieval trial](memory.md#retrieval-trial) | 33–49 | Synthetic Windows measurements test evidence selection, not generated answers. |
+| [Recall benchmark](memory.md#recall-benchmark) | 51–57 | Measure answers and relationship accuracy in real assistant conversations before promoting each layer. |
+| [Promotion and maintenance](memory.md#promotion-and-maintenance) | 59–66 | Add complexity only for measured gains on held-out requests. |
 
 ## Release plan
 

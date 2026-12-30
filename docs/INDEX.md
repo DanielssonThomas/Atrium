@@ -10,7 +10,8 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Surfaces and narration](canvas.md#surfaces-and-narration) | 12–18 | Independent content, durable layout and reversible attention. |
 | [Browser placement](canvas.md#browser-placement) | 20–27 | Keep ordinary cards free to move even if live browsers need reserved space. |
 | [Lotus and activity](canvas.md#lotus-and-activity) | 29–43 | Motion follows real input, work and output independently. |
-| [Emblem packages](canvas.md#emblem-packages) | 45–56 | Versioned creative assets, optional authoring and safe activation. |
+| [Artwork review](canvas.md#artwork-review) | 45–50 | Give the owner a direct comparison of both poses before choosing the final lotus. |
+| [Emblem packages](canvas.md#emblem-packages) | 52–63 | Versioned creative assets, optional authoring and safe activation. |
 
 ## Delivery and qualification
 

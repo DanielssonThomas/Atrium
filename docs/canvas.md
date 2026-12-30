@@ -29,7 +29,7 @@ On cue end, interruption or exit, restore untouched bounds. Preserve changes mad
 ## Lotus and activity
 *Motion follows real input, work and output independently.*
 
-Atrium's approved palette is pearl white and silver. For the first art review, try softly luminous pearl petal faces, satin silver rims and a thin silver working ring over matte charcoal. Use light and shadow to separate overlapping petals. Compare the exploded, mid-assembly, settled and compact poses. The exact finish and backdrop remain proposals. Read all colors and materials from the [active profile](setup.md#profile-appearance).
+Atrium's approved visual direction pairs softly luminous pearl white petal faces with satin silver rims and a thin polished silver working ring against deep matte charcoal. Soft directional lighting, restrained reflections and diffused shadows separate the petals. Use translucent graphite surfaces, soft white text and silver secondary text. Check contrast over changing content. Read colors and materials from the [active profile](setup.md#profile-appearance).
 
 Idle petals occupy distinct XYZ poses with individual phases, real perspective, parallax, depth ordering and an oblique camera about 45° above and to one side. Disperse until the flower is hard to recognize. On activation move camera and pieces together to a registered frontal lotus in about one second. Reverse from the currently rendered pose. Keep container motion independent so the lotus travels between center and free corners without restarting assembly. Precompute endpoints, decode the chosen tier and prepare transforms before first use. Check settled registration before swapping originals. Never hide first-use lag behind a fake wake.
 
@@ -41,6 +41,13 @@ Idle petals occupy distinct XYZ poses with individual phases, real perspective, 
 | Terminal receipt or lost link | Brief completion, persistent failure with recovery, or disconnected with last known time. Never imply success from silence. |
 
 Use a line below center or beside the compact emblem. Prioritize unconfirmed connection and failures, then decisions, active work, waiting and conversational cues. Keep unresolved counts accessible together. Summarize parallel work by verified counts, with an expandable activity history. Text and static state glyphs replace motion when requested. Music yields to all of these states.
+
+## Artwork review
+*Give the owner a direct comparison of both poses before choosing the final lotus.*
+
+1. **Concept selection.** Present each candidate with the exploded idle pose on the left and the assembled front view on the right. Ask which silhouette and arrangement to refine. Check that the idle shape conceals the flower and that the assembled lotus reads clearly. Record feedback on each pose. Selecting a study authorizes refinement only.
+2. **Final review.** Present the actual candidate using the same registered 3D pieces in both poses. Show the oblique idle view, mid-assembly, frontal lotus, reversal, working ring and 64 px corner state under the approved lighting. Check petal correspondence, depth, seams and small-scale legibility. A still concept cannot establish motion or registration.
+3. **Adoption.** Record explicit owner approval against the reviewed artwork revision and motion before adopting it as the default. Keep unapproved concepts private. Return material changes to geometry, finish or motion for review.
 
 ## Emblem packages
 *Versioned creative assets, optional authoring and safe activation.*

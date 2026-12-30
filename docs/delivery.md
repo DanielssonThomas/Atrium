@@ -1,13 +1,15 @@
 # Delivery and qualification
 
 ## Stack choice
-*Compare desktop hosts under the same interaction and resource targets.*
+*Keep Svelte fixed while evaluating native integration and resource use.*
+
+Svelte 5 with TypeScript is approved for the frontend. Follow the [frontend guide](frontend.md#component-ownership) for component boundaries and review. Angular remains a reference for design practice. No second frontend implementation is planned.
 
 | Candidate | Strengths | Costs and qualification |
 |---|---|---|
-| Rust / Tauri 2 / Svelte 5 | Narrow native boundary, [system webviews](https://v2.tauri.app/reference/webview-versions/), compiler-driven components, [accessibility diagnostics](https://svelte.dev/docs/svelte/compiler-warnings) and [Vitest support](https://svelte.dev/docs/svelte/testing). | New UI conventions and Rust expertise. Browser behavior varies across OS releases. Recommended provisionally for one small application. |
-| Rust / Tauri 2 / Angular | Existing team patterns, typed components and services, familiar tooling and [new CLI Vitest default](https://angular.dev/guide/testing). Same native integration. | Greater project structure and tooling to maintain. Prefer if familiarity measurably shortens delivery or Svelte fails parity. Same underlying webview risk. |
-| Electron / TypeScript | Bundled Chromium, consistent engine and native WebContentsView controls. Useful fallback for browser-heavy composition. | Bundle, engine upgrades and process overhead require measurement. Follow [isolation and IPC guidance](https://www.electronjs.org/docs/latest/tutorial/security) and re-evaluate native audio bindings. |
+| Rust / Tauri 2 / Svelte 5 | Narrow native boundary, [system webviews](https://v2.tauri.app/reference/webview-versions/), compiler-driven components, [accessibility diagnostics](https://svelte.dev/docs/svelte/compiler-warnings) and [Vitest support](https://svelte.dev/docs/svelte/testing). | Proposed host. Requires Rust expertise. Browser behavior varies across OS releases. |
+| Rust / Tauri 2 / Angular | Existing team patterns, typed components and services, familiar tooling and [new CLI Vitest default](https://angular.dev/guide/testing). Same native integration. | Considered and declined. Svelte offers direct component composition with fewer framework conventions. Both share the same host risk. |
+| Electron / Svelte 5 | Bundled Chromium, consistent engine and native WebContentsView controls. Useful fallback for browser-heavy composition. | Bundle, engine upgrades and process overhead require measurement. Follow [isolation and IPC guidance](https://www.electronjs.org/docs/latest/tutorial/security) and re-evaluate native audio bindings. |
 
 No like-for-like executable measurements exist yet. Do not rank RAM by framework marketing or compressed download size. Before committing to the host, manually exercise two overlapping remote views, a local card above them, focus, clipping, zoom, IME, screen reader and hide/restore. Tauri [WebviewBuilder](https://docs.rs/tauri/latest/tauri/webview/struct.WebviewBuilder.html) exposes unstable functionality. Native children may not follow DOM stacking. Qualify per platform. If necessary use separate controlled windows or a clearly labeled static placeholder during motion. Return loss of live overlap for owner review before accepting a compromise or changing hosts.
 
@@ -38,7 +40,7 @@ Show the whole enabled configuration even when its components meet individual ta
 
 After approval, use a clean issue branch or separate worktree from a recorded base. Define owned files and shared-contract owner. Read the relevant index sections first. Keep unrelated work untouched. Submit a scoped PR with observed checks, meaningful manual results, limitations and docs changes. Remove temporary fixtures, stop owned processes and remove only clean task worktrees after integration. Keep progress in issues. Forecasts are low-confidence estimates of total input plus output. Count distinct receipts including retries, preserving missing or partial usage.
 
-Initial application automation is unit tests only. Use Vitest for isolated TypeScript logic/components and native Rust tests. Use small fixtures, fake clocks and fake adapters. Exercise replay and ordering, stale permissions, unsupported media, interrupted focus, session rollback, billing deduplication and missing values. Add a focused regression before a repair. No provider, network, browser, desktop, screenshot, integration or end-to-end automation. Investigate flakes without retries. Manual qualification remains separate.
+Initial application automation is unit tests only. Apply the [frontend checks](frontend.md#review-and-checks) alongside native Rust tests. Use small fixtures, fake clocks and fake adapters. Exercise replay and ordering, stale permissions, unsupported media, interrupted focus, session rollback, billing deduplication and missing values. Add a focused regression before a repair. No provider, network, browser, desktop, screenshot, integration or end-to-end automation. Investigate flakes without retries. Manual qualification remains separate.
 
 Use one [standard hosted Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) workflow. Planning runs documentation checks only. Add locked installs, essential lint, type, unit and build jobs when code exists. Cache by OS, toolchain and lock digest. Cancel superseded PR runs. Use read-only permissions, no secrets, paid runners or routine artifact uploads. Windows first. Add macOS only when actively targeted.
 

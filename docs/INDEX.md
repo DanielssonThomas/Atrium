@@ -15,10 +15,19 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Stack choice](delivery.md#stack-choice) | 3–16 | Compare desktop hosts under the same interaction and resource targets. |
-| [Measurement plan](delivery.md#measurement-plan) | 18–34 | Proposed targets for the first Windows host, pending owner review. |
-| [Delivery practice](delivery.md#delivery-practice) | 36–45 | Keep changes isolated, checks fast and release evidence tied to the shipped build. |
-| [Documentation lifecycle](delivery.md#documentation-lifecycle) | 47–52 | Keep stable guidance close to its owner and line references reproducible. |
+| [Stack choice](delivery.md#stack-choice) | 3–18 | Keep Svelte fixed while evaluating native integration and resource use. |
+| [Measurement plan](delivery.md#measurement-plan) | 20–36 | Proposed targets for the first Windows host, pending owner review. |
+| [Delivery practice](delivery.md#delivery-practice) | 38–47 | Keep changes isolated, checks fast and release evidence tied to the shipped build. |
+| [Documentation lifecycle](delivery.md#documentation-lifecycle) | 49–54 | Keep stable guidance close to its owner and line references reproducible. |
+
+## Svelte frontend guide
+
+| Section | Lines | Purpose |
+|---|---:|---|
+| [Component ownership](frontend.md#component-ownership) | 3–36 | Find a component by feature, then identify its responsibility by its name. |
+| [Svelte for Angular developers](frontend.md#svelte-for-angular-developers) | 38–50 | Translate familiar Angular patterns into small Svelte components. |
+| [One change at a time](frontend.md#one-change-at-a-time) | 52–64 | Keep the change local when a feature grows. |
+| [Review and checks](frontend.md#review-and-checks) | 66–77 | Catch misplaced dependencies and growing files during the first implementation slice. |
 
 ## Memory and retrieval
 
@@ -32,9 +41,9 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Owner decisions](plan.md#owner-decisions) | 3–15 | Proposals to approve or revise before implementation. |
-| [Usable slices](plan.md#usable-slices) | 17–29 | User-visible exits and the critical path to Windows and Mac. |
-| [Review scenarios](plan.md#review-scenarios) | 31–36 | Functional demonstrations that distinguish useful work from simulation. |
+| [Owner decisions](plan.md#owner-decisions) | 3–16 | Approved choices and open questions for the next slice. |
+| [Usable slices](plan.md#usable-slices) | 18–30 | User-visible exits and the critical path to Windows and Mac. |
+| [Review scenarios](plan.md#review-scenarios) | 32–37 | Functional demonstrations that distinguish useful work from simulation. |
 
 ## Selective reuse
 

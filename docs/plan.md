@@ -3,7 +3,7 @@
 ## Owner decisions
 *Approved choices and open questions for the next slice.*
 
-The frontend, desktop host, independent Hermes runtime, reference palette, voice architecture, cloud safeguards, layered memory and profile architecture are approved. Approval of a design decision does not start implementation. Public planning creates no authority to install software, connect accounts, spend, migrate data, ship art or publish binaries.
+The decisions below are approved for planning. Approval of a design decision does not start implementation. Public planning creates no authority to install software, connect accounts, spend, migrate data, ship art or publish binaries.
 
 | Record | Decision or recommendation | Rationale and limits |
 |---|---|---|
@@ -18,7 +18,7 @@ The frontend, desktop host, independent Hermes runtime, reference palette, voice
 | A5 · Memory · Approved | Isolate assistant profiles. Start with Hermes essentials and history. Show [memory growth](memory.md#memory-view) even with enhanced memory off. | [Benchmark actual recall and relationship accuracy](memory.md#recall-benchmark) before adding structured facts or more complex retrieval. Scheduled maintenance stays off by default. |
 | A6a · Profiles · Approved | Atrium is the neutral built-in default. Independent [assistant profiles](setup.md#identity-packages) can define optional personality modes. | [Switch modes](setup.md#switching-modes-and-profiles) within the same memory, conversation and ongoing work. Keep different assistants isolated. |
 | A6b · Selective migration · Approved | Keep the original profile and notebook untouched. [Preview selected material](setup.md#selective-migration) locally before importing into an isolated candidate. | The owner must approve the exact preview before any import and review the verified candidate before activation. |
-| A6c · Axiom · Proposed | Offer the upstream plugin to qualified profiles. | Review [worker policy and version](reuse.md#axiom-qualification) separately. |
+| A6c · Axiom · Approved | Use upstream Axiom as standard governance for the built-in assistant and custom profiles. [Manage updates independently](reuse.md#axiom-updates). | [Verify each coding worker](reuse.md#worker-verification) against its approved plugin and policy before any task work. Block unverified paths while keeping conversation available. |
 
 ## Usable slices
 *User-visible exits and the critical path to Windows and Mac.*
@@ -27,7 +27,7 @@ The frontend, desktop host, independent Hermes runtime, reference palette, voice
 |---|---|---|
 | 1 · First conversation | See the pearl white and silver lotus on a prepared PC, connect automatically, ask a question, close Atrium during the answer and reopen to the same turn. | Start with the Windows webview and performance check. Then prove one safe local route with the neutral Atrium profile, uninterrupted execution, automatic recovery without duplication, baseline memory isolation, initial usage capture and cold animation. |
 | 2 · Daily conversation | On a clean Windows PC, let Atrium set up Hermes, choose a model, attach an image, use a skill, inspect context, renew or clear, talk locally and adjust voice resource use. | Build on 1. Benchmark local speech engines and all three preferences on the target PC. Manual activation ships first. Offer opt-in wake only for qualified phrases. |
-| 3 · Evidence and work | Ask for a daily or project briefing, manipulate real surfaces, inspect one real worker and authorize a connector. | Requires the broker, setup and consent. Browser and worker paths must pass independent gates. |
+| 3 · Evidence and work | Ask for a daily or project briefing, manipulate real surfaces, inspect one real worker and authorize a connector. | Demonstrate a harmless non-coding worker first. Require [Axiom verification](reuse.md#worker-verification) before any delegated coding, including retries and nested workers. Qualify browser paths separately. |
 | 4 · Personalization | Explore memory over time, follow narrated media, preview a selective migration, switch assistants and change personality modes during a task. Optionally switch between local voice and GPT-Live. | Prove migration rollback, mode continuity and isolation between assistants. Deliver the native memory view even if enhanced recall is deferred. Add relationship exploration only for qualified data. Verify continuity in both directions before offering Live. |
 | 5 · Windows release | Inspect usage and failures, install, upgrade, recover and run alongside a game. | Statistics can start from 1. Release requires 1–3, dashboard, qualified default wake or explicit owner deferral, and manual qualification of every enabled path. Publish only after review. |
 | 6 · Mac follow-up | Install a signed build on a real Mac and repeat supported workflows. | Follow Windows acceptance. Document gaps or disable unqualified features. |

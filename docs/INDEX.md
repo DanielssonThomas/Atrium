@@ -54,7 +54,9 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | Section | Lines | Purpose |
 |---|---:|---|
 | [Design and engineering precedents](reuse.md#design-and-engineering-precedents) | 3–17 | Retain demonstrated behavior, adapt the boundary and leave product-specific assumptions behind. |
-| [Axiom qualification](reuse.md#axiom-qualification) | 19–26 | Consume the upstream native plugin and verify its effective version at each execution boundary. |
+| [Axiom qualification](reuse.md#axiom-qualification) | 19–28 | Consume the upstream native plugin and verify its effective version at each execution boundary. |
+| [Worker verification](reuse.md#worker-verification) | 30–36 | Require fresh evidence from the actual worker before releasing any coding task. |
+| [Axiom updates](reuse.md#axiom-updates) | 38–43 | Upgrade the upstream plugin independently of the desktop application. |
 
 ## Runtime contracts
 
@@ -64,7 +66,7 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Desktop lifecycle](runtime.md#desktop-lifecycle) | 17–32 | Attach automatically and preserve work across window closure, full exit and reconnection. |
 | [Workspace protocol](runtime.md#workspace-protocol) | 34–47 | Keep requested layout, actual rendering and execution receipts distinct. |
 | [Execution and recovery](runtime.md#execution-and-recovery) | 49–58 | Recover the original operation through retries, interruption and process loss. |
-| [Activity and delegation](runtime.md#activity-and-delegation) | 60–69 | Normalize observable work and distinguish board creation from a running worker. |
+| [Activity and delegation](runtime.md#activity-and-delegation) | 60–71 | Normalize observable work and distinguish board creation from a running worker. |
 
 ## Setup, profiles and sessions
 

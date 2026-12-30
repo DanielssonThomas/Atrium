@@ -1,0 +1,78 @@
+# Planning index
+
+Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run `node tools/docs.mjs` to refresh.
+
+## Workspace and motion
+
+| Section | Lines | Purpose |
+|---|---:|---|
+| [Everyday use](canvas.md#everyday-use) | 3–10 | One workspace with Settings and Statistics a single navigation action away. |
+| [Surfaces and narration](canvas.md#surfaces-and-narration) | 12–18 | Independent content, durable layout and reversible attention. |
+| [Lotus and activity](canvas.md#lotus-and-activity) | 20–32 | Motion follows real input, work and output independently. |
+| [Emblem packages](canvas.md#emblem-packages) | 34–43 | Versioned creative assets, optional authoring and safe activation. |
+
+## Delivery and qualification
+
+| Section | Lines | Purpose |
+|---|---:|---|
+| [Stack choice](delivery.md#stack-choice) | 3–16 | Compare desktop hosts under the same interaction and resource targets. |
+| [Measurement plan](delivery.md#measurement-plan) | 18–34 | Proposed targets for the first Windows host, pending owner review. |
+| [Delivery practice](delivery.md#delivery-practice) | 36–45 | Keep changes isolated, checks fast and release evidence tied to the shipped build. |
+| [Documentation lifecycle](delivery.md#documentation-lifecycle) | 47–52 | Keep stable guidance close to its owner and line references reproducible. |
+
+## Memory and retrieval
+
+| Section | Lines | Purpose |
+|---|---:|---|
+| [Truth and lifetime](memory.md#truth-and-lifetime) | 3–12 | Separate conversational context, durable facts and source material. |
+| [Retrieval trial](memory.md#retrieval-trial) | 14–30 | Synthetic Windows measurements test evidence selection, not generated answers. |
+| [Promotion and maintenance](memory.md#promotion-and-maintenance) | 32–37 | Add complexity only for measured gains on held-out requests. |
+
+## Release plan
+
+| Section | Lines | Purpose |
+|---|---:|---|
+| [Owner decisions](plan.md#owner-decisions) | 3–15 | Proposals to approve or revise before implementation. |
+| [Usable slices](plan.md#usable-slices) | 17–29 | User-visible exits and the critical path to Windows and Mac. |
+| [Review scenarios](plan.md#review-scenarios) | 31–36 | Functional demonstrations that distinguish useful work from simulation. |
+
+## Selective reuse
+
+| Section | Lines | Purpose |
+|---|---:|---|
+| [Design and engineering precedents](reuse.md#design-and-engineering-precedents) | 3–17 | Retain demonstrated behavior, adapt the boundary and leave product-specific assumptions behind. |
+| [Axiom qualification](reuse.md#axiom-qualification) | 19–26 | Consume the upstream native plugin and verify its effective version at each execution boundary. |
+
+## Runtime contracts
+
+| Section | Lines | Purpose |
+|---|---:|---|
+| [Ownership](runtime.md#ownership) | 3–15 | One assistant authority and a separate projection of what the user sees. |
+| [Workspace protocol](runtime.md#workspace-protocol) | 17–30 | Keep requested layout, actual rendering and execution receipts distinct. |
+| [Execution and recovery](runtime.md#execution-and-recovery) | 32–41 | Recover the original operation through retries, interruption and process loss. |
+| [Activity and delegation](runtime.md#activity-and-delegation) | 43–52 | Normalize observable work and distinguish board creation from a running worker. |
+
+## Setup, profiles and sessions
+
+| Section | Lines | Purpose |
+|---|---:|---|
+| [Guided first run](setup.md#guided-first-run) | 3–9 | Reach a working local conversation with explicit recovery paths. |
+| [Identity packages](setup.md#identity-packages) | 11–20 | Keep presentation, personality and profile authority independently replaceable. |
+| [Routes and connections](setup.md#routes-and-connections) | 22–33 | Discover capabilities without treating configuration as authorization. |
+| [Composer and continuity](setup.md#composer-and-continuity) | 35–50 | Preserve native commands, attachments and deliberate context boundaries. |
+
+## Statistics
+
+| Section | Lines | Purpose |
+|---|---:|---|
+| [Measurement rules](statistics.md#measurement-rules) | 3–16 | Collect lightweight local facts from the first real turn without inference. |
+| [Views and access](statistics.md#views-and-access) | 18–29 | People and the assistant query the same scoped aggregates. |
+
+## Voice and wake reliability
+
+| Section | Lines | Purpose |
+|---|---:|---|
+| [Local audio path](voice.md#local-audio-path) | 3–16 | Keep the always-on path small, private and independently controllable. |
+| [Wake qualification](voice.md#wake-qualification) | 18–26 | Reproducible manual trials with proposed go or no-go thresholds. |
+| [Cloud dialogue](voice.md#cloud-dialogue) | 28–38 | Natural interruption with one conversation and one work owner. |
+| [Spend boundary](voice.md#spend-boundary) | 40–45 | Prevent idle billing and keep paid routes opt-in. |

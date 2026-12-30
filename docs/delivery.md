@@ -1,0 +1,52 @@
+# Delivery and qualification
+
+## Stack choice
+*Compare desktop hosts under the same interaction and resource targets.*
+
+| Candidate | Strengths | Costs and qualification |
+|---|---|---|
+| Rust / Tauri 2 / Svelte 5 | Narrow native boundary, [system webviews](https://v2.tauri.app/reference/webview-versions/), compiler-driven components, [accessibility diagnostics](https://svelte.dev/docs/svelte/compiler-warnings) and [Vitest support](https://svelte.dev/docs/svelte/testing). | New UI conventions and Rust expertise. Browser behavior varies across OS releases. Recommended provisionally for one small application. |
+| Rust / Tauri 2 / Angular | Existing team patterns, typed components and services, familiar tooling and [new CLI Vitest default](https://angular.dev/guide/testing). Same native integration. | Greater project structure and tooling to maintain. Prefer if familiarity measurably shortens delivery or Svelte fails parity. Same underlying webview risk. |
+| Electron / TypeScript | Bundled Chromium, consistent engine and native WebContentsView controls. Useful fallback for browser-heavy composition. | Bundle, engine upgrades and process overhead require measurement. Follow [isolation and IPC guidance](https://www.electronjs.org/docs/latest/tutorial/security) and re-evaluate native audio bindings. |
+
+No like-for-like executable measurements exist yet. Do not rank RAM by framework marketing or compressed download size. Before committing to the host, manually exercise two overlapping remote views, a local card above them, focus, clipping, zoom, IME, screen reader and hide/restore. Tauri [WebviewBuilder](https://docs.rs/tauri/latest/tauri/webview/struct.WebviewBuilder.html) exposes unstable functionality. Native children may not follow DOM stacking. Qualify per platform. If necessary use separate controlled windows or a clearly labeled static placeholder during motion. Return loss of live overlap for owner review before accepting a compromise or changing hosts.
+
+Use a small token set, accessible atoms, composed controls and typed surface renderers. Keep layout, cues and content separate. Use transform and opacity for cards and evaluate WebGL instanced petals against CSS 3D registered planes for depth, alpha and frame cost. Keep a static fallback on graphics loss. Stop hidden animation and [suspend eligible WebView2 content](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/performance). Preserve active media, pending forms and user-selected exceptions.
+
+Use [capabilities](https://v2.tauri.app/security/capabilities/) for trusted windows only. No native IPC for remote origins. Restrict navigation, redirects, downloads, popups and device access, isolate cookies by profile and apply a restrictive application CSP. Require scoped grants for local files and separate approval for OS actions. Refuse untrusted content as authority. Keep secrets in native stores and out of renderer state, logs and support exports.
+
+## Measurement plan
+*Proposed targets for the first Windows host, pending owner review.*
+
+Build equivalent release-mode scenes on the same PC. Record OS, CPU/GPU, RAM, display/DPI, driver, runtime, power mode and build ID. Repeat three cold launches and three warm runs, stabilize 60 s and sample 10 minutes per steady state. Compare app closed, prepared runtime alone, idle visible, minimized, wake-only, music, six cards, seven cards, two webviews, local STT/TTS and local model execution. Repeat the same game scene with and without Atrium. Include first assembly after startup, resize and device loss plus 30 reversals.
+
+Capture all app descendants, webview helpers, audio processes and separately identified shared gateway and inference PIDs once. Use Windows Performance Recorder, GPU engine counters and present timing where available. Report whole-tree totals, increments versus matched baseline and UI, detector and inference separately. Use private working set, dedicated/shared GPU memory, CPU time divided by wall time in core equivalents, busiest GPU engine, frame intervals, wake latency and game 1% lows. Record sampling gaps and run variance.
+
+| Scenario | Initial gate |
+|---|---|
+| Minimized shell, detector off | ≤0.01 CPU core average, ≤180 MiB private working set, no continuous render loop or paid connection |
+| Visible idle canvas alone | ≤0.05 core average, ≤300 MiB private working set and ≤3% busiest GPU engine on the reference host |
+| Local detector increment | ≤0.03 core, ≤150 MiB private memory, no persistent GPU model |
+| Music increment | ≤0.02 core active, no analysis callbacks when off |
+| 60 Hz transition | p95 frame interval ≤20 ms, no first-use stall over 50 ms, restored state on interruption |
+| Game with background assistant | ≤3% reduction in median repeated 1% low FPS versus matched baseline, include uncertainty and repeat if within noise |
+
+Show the whole enabled configuration even when its components meet individual targets. Measure cold and warm speech separately. If background cost fails, suspend unused views, reduce idle cadence, unload optional models and remeasure before enabling. Never claim machine acceptance from another product's traces.
+
+## Delivery practice
+*Keep changes isolated, checks fast and release evidence tied to the shipped build.*
+
+After approval, use a clean issue branch or separate worktree from a recorded base. Define owned files and shared-contract owner. Read the relevant index sections first. Keep unrelated work untouched. Submit a scoped PR with observed checks, meaningful manual results, limitations and docs changes. Remove temporary fixtures, stop owned processes and remove only clean task worktrees after integration. Keep progress in issues. Forecasts are low-confidence estimates of total input plus output. Count distinct receipts including retries, preserving missing or partial usage.
+
+Initial application automation is unit tests only. Use Vitest for isolated TypeScript logic/components and native Rust tests. Use small fixtures, fake clocks and fake adapters. Exercise replay and ordering, stale permissions, unsupported media, interrupted focus, session rollback, billing deduplication and missing values. Add a focused regression before a repair. No provider, network, browser, desktop, screenshot, integration or end-to-end automation. Investigate flakes without retries. Manual qualification remains separate.
+
+Use one [standard hosted Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) workflow. Planning runs documentation checks only. Add locked installs, essential lint, type, unit and build jobs when code exists. Cache by OS, toolchain and lock digest. Cancel superseded PR runs. Use read-only permissions, no secrets, paid runners or routine artifact uploads. Windows first. Add macOS only when actively targeted.
+
+Prefer shared Node or Rust tooling. A developer preflight reports missing Rust, Windows build tools, WebView2, selected JS toolchain or Apple SDK with fixes. Ordinary users get a [Windows installer](https://v2.tauri.app/distribute/windows-installer/) with checked WebView2 provisioning, explicit offline path and signed update verification. On a clean standard-user account test install, denied permissions, offline repair, upgrade, rollback and uninstall preserving user data. Check keyboard, screen reader, reduced motion, scale, wake, real receipts and resource gates. Later repeat on actual Mac hardware with WKWebView, microphone and audio consent, Keychain, architecture-specific dependencies, [signing and notarization](https://v2.tauri.app/distribute/sign/macos/), VoiceOver and Instruments.
+
+## Documentation lifecycle
+*Keep stable guidance close to its owner and line references reproducible.*
+
+Start at [INDEX](INDEX.md). Retrieve the indicated inclusive lines with `sed -n 'START,ENDp' docs/topic.md` or an editor. Keep one subject per file. Use a short unique level-two heading of letters, digits and spaces followed by one italic summary line. Keep heading text stable. A new folder earns its own index when readers would routinely skip the group.
+
+Run `node tools/docs.mjs` after edits and `node tools/docs.mjs --check` before review. Optional pre-commit hooks can run that same check. CI verifies generated ranges and local Markdown links in this layout. A reviewer must still verify claims, external sources, behavior, migration instructions and release notes. Consolidate obsolete guidance in the same PR. Keep transient progress, private logs and account evidence out of these files.

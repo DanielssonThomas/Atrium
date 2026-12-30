@@ -55,9 +55,16 @@ The built-in Atrium profile supplies pearl white and silver through the same app
 
 Resolve each field from safe defaults, then the package profile, saved profile edits, the selected package mode and saved edits for that mode, in that order. Later values win. A mode-free profile skips the last two layers. Keep local edits keyed by profile, mode where applicable and compatible material slot. Recompute from scratch when switching. Never inherit values from the previous assistant.
 
-In **Settings → Profiles → Appearance**, choose the whole profile or one mode. Preview idle, assembled and compact working states alongside a sample card and decision. Apply the validated result together, cancel without changing the live view or reset only the selected scope. Keep original packages immutable. A visual edit alone must preserve the session, active work and layout.
+In **Settings → Profiles → Appearance**, choose the whole profile or one mode. Preview [all five states](canvas.md#lotus-and-activity) alongside a sample card and decision. Apply the validated result together, cancel without changing the live view or reset only the selected scope. Keep original packages immutable. A visual edit alone must preserve the session, active work and layout.
 
 Show unsupported finishes with a preview of the safe replacement. Require confirmation before substituting. Reject malformed or out-of-range values and preserve the last valid look on failure. Keep keyboard focus, text, microphone, approval and error states legible with non-color cues. Accessibility preferences take precedence over styling. Never accept executable styles or shaders.
+
+## Emblem size
+*Preview independent center and corner sizes against the current window.*
+
+In **Settings → Profiles → Appearance → Emblem size**, offer automatic sizing plus separate center and corner adjustments. Provide keyboard-operable sliders, visible values, a full-canvas preview and a reset to automatic. Save choices with the selected profile on this device. A personality change preserves the size. Confirm the initial automatic fit on the real desktop at several window sizes and DPI settings.
+
+The scene controller fits the complete motion envelope inside the available space, including scattered petals, ring, status and captions. Scale the emblem as a unit. Keep text, controls and hit targets independent. Preserve the preferred value if a smaller window temporarily limits it, show the effective size and restore it when space returns. Never cover Stop, a pending decision or a pinned surface. Resizing cannot restart the current animation, microphone or task.
 
 ## Routes and connections
 *Discover capabilities without treating configuration as authorization.*

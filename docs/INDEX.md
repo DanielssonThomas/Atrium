@@ -9,9 +9,9 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Everyday use](canvas.md#everyday-use) | 3–10 | Open Memory, Settings or Statistics from the workspace in one navigation action. |
 | [Surfaces and narration](canvas.md#surfaces-and-narration) | 12–18 | Independent content, durable layout and reversible attention. |
 | [Browser placement](canvas.md#browser-placement) | 20–27 | Keep ordinary cards free to move even if live browsers need reserved space. |
-| [Lotus and activity](canvas.md#lotus-and-activity) | 29–43 | Motion follows real input, work and output independently. |
-| [Artwork review](canvas.md#artwork-review) | 45–50 | Give the owner a direct comparison of both poses before choosing the final lotus. |
-| [Emblem packages](canvas.md#emblem-packages) | 52–63 | Versioned creative assets, optional authoring and safe activation. |
+| [Lotus and activity](canvas.md#lotus-and-activity) | 29–46 | Motion follows real input, work and output independently. |
+| [Artwork review](canvas.md#artwork-review) | 48–53 | Preserve the approved design and motion while checking the actual rendered result. |
+| [Emblem packages](canvas.md#emblem-packages) | 55–66 | Versioned creative assets, optional authoring and safe activation. |
 
 ## Delivery and qualification
 
@@ -80,8 +80,9 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Selective migration](setup.md#selective-migration) | 23–30 | Review exactly what will move before creating a private candidate, then verify it before activation. |
 | [Switching modes and profiles](setup.md#switching-modes-and-profiles) | 32–43 | Change how one assistant responds while preserving its conversation, memory and work. |
 | [Profile appearance](setup.md#profile-appearance) | 45–60 | Customize colors and finishes for one assistant or mode without changing its artwork or other profiles. |
-| [Routes and connections](setup.md#routes-and-connections) | 62–75 | Discover capabilities without treating configuration as authorization. |
-| [Composer and continuity](setup.md#composer-and-continuity) | 77–92 | Preserve native commands, attachments and deliberate context boundaries. |
+| [Emblem size](setup.md#emblem-size) | 62–67 | Preview independent center and corner sizes against the current window. |
+| [Routes and connections](setup.md#routes-and-connections) | 69–82 | Discover capabilities without treating configuration as authorization. |
+| [Composer and continuity](setup.md#composer-and-continuity) | 84–99 | Preserve native commands, attachments and deliberate context boundaries. |
 
 ## Statistics
 

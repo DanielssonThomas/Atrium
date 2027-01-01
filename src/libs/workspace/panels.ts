@@ -1,6 +1,7 @@
 export type Panel =
   | 'Settings'
   | 'Connection'
+  | 'Activity'
   | 'History'
   | 'Statistics'
   | 'Appearance'
@@ -11,6 +12,7 @@ export type Panel =
   | null;
 
 const routes: Record<string, NonNullable<Panel>> = {
+  activity: 'Activity',
   clear: 'Context',
   history: 'History',
   memory: 'Memory',

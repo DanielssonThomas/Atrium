@@ -18,6 +18,7 @@
   import ControlsOrganism from './ControlsOrganism.svelte';
   import SetupOrganism from './SetupOrganism.svelte';
   import HistoryOrganism from './HistoryOrganism.svelte';
+  import ActivityOrganism from './activity/ActivityOrganism.svelte';
   import StatisticsOrganism from './StatisticsOrganism.svelte';
   import { Appearance } from './appearance.svelte';
   import WorkspaceCanvasMolecule from './WorkspaceCanvasMolecule.svelte';
@@ -48,7 +49,7 @@
   const preview = $derived(panel === 'Appearance');
   const compact = $derived(panel === 'History' || (preview && look.compact));
   const page = $derived(
-    panel === 'Memory' || panel === 'Statistics' || panel === 'Connection' || panel === 'Settings'
+    panel === 'Activity' || panel === 'Memory' || panel === 'Statistics' || panel === 'Connection' || panel === 'Settings'
       ? panel
       : null,
   );
@@ -222,6 +223,8 @@
               services.setPreferenceSharing(id, session.snapshot?.session ?? '', enabled)}
             forget={() => services.forgetCounts(id)}
           />
+        {:else if page === 'Activity'}
+          <ActivityOrganism profile={id} name={profiles.current.name} request={services.kanban} />
         {:else if page === 'Settings'}
           <SettingsTabsMolecule bind:active={() => tab, selectTab}>
             {#snippet children(section)}{@render preferences(section)}{/snippet}

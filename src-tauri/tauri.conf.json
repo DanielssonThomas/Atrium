@@ -46,6 +46,7 @@
             "allow-register-model",
             "allow-set-preference-sharing",
             "allow-memory-report",
+            "allow-board-check",
             "allow-read-activity",
             "allow-forget-counts",
             "allow-start-output",

@@ -10,6 +10,7 @@ mod runtime;
 mod speech;
 mod wake;
 mod windows;
+mod workspace;
 
 use browser::BrowserPair;
 use placement::Placement;
@@ -45,11 +46,15 @@ fn main() {
     tauri::Builder::default()
         .manage(Mutex::new(BrowserPair::default()))
         .manage(runtime::Broker::default())
+        .manage(workspace::Bridge::default())
         .manage(speech::Speech::default())
         .manage(wake::Wake::default())
         .manage(loopback::Monitor::default())
         .invoke_handler(tauri::generate_handler![
             lab_mode,
+            workspace::workspace_connect,
+            workspace::workspace_disconnect,
+            workspace::workspace_reply,
             place_views,
             runtime::install_hermes,
             runtime::inspect_runtime,

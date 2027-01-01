@@ -61,6 +61,22 @@ export function workspace(
     session,
     voice,
     visualizer,
+    get surfaceScope() {
+      return JSON.stringify([
+        session.phase,
+        session.snapshot?.session,
+        session.operation,
+        session.snapshot?.pending,
+      ]);
+    },
+    get latest() {
+      return (
+        session.snapshot?.history
+          .slice()
+          .reverse()
+          .find((line) => line.role === 'assistant')?.text ?? ''
+      );
+    },
     get activity() {
       return activity;
     },

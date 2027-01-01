@@ -13,6 +13,7 @@ use uuid::Uuid;
 
 mod context;
 pub(super) mod effort;
+mod image;
 mod library;
 mod skills;
 mod transition;
@@ -155,7 +156,10 @@ impl Session {
                 let text = row["text"].as_str().or_else(|| row["content"].as_str())?;
                 Some(Line {
                     role: role.to_owned(),
-                    text: text.to_owned(),
+                    text: match role {
+                        "user" => skills::invocation(text).unwrap_or_else(|| text.to_owned()),
+                        _ => text.to_owned(),
+                    },
                 })
             })
             .collect();

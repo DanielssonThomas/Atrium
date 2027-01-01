@@ -42,6 +42,8 @@ it('stops active playback on output loss and ignores its late end', () => {
     expect(speak).not.toHaveBeenCalled();
     voice.read('First');
     const first = speak.mock.calls[0][0];
+    expect(voice.queued).toBe(true);
+    expect(voice.talking).toBe(false);
     first.onstart();
     voice.playback = { rate: 1.2, pitch: 0.8, volume: 0.6 };
     expect(first).toMatchObject({ rate: 1, pitch: 1, volume: 1 });
@@ -49,6 +51,7 @@ it('stops active playback on output loss and ignores its late end', () => {
     expect(voice.talking).toBe(true);
     devices.dispatchEvent(new Event('devicechange'));
     expect(voice.talking).toBe(false);
+    expect(voice.lastPlayback).toBe('Interrupted');
     voice.read('Second');
     const second = speak.mock.calls[1][0];
     expect(second).toMatchObject(voice.playback);
@@ -57,6 +60,7 @@ it('stops active playback on output loss and ignores its late end', () => {
     expect(voice.talking).toBe(true);
     second.onend();
     expect(voice.talking).toBe(false);
+    expect(voice.lastPlayback).toBe('Finished');
   } finally {
     voice.dispose();
     vi.unstubAllGlobals();

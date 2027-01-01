@@ -163,3 +163,36 @@ fn shared_preferences_reach_the_admitted_message_and_the_model_override() {
     assert!(viewer.submit(&db, request, &Mutex::default()).is_err());
     worker.join().unwrap();
 }
+
+#[test]
+fn restored_admission_accounts_for_nested_receipts_only_once() {
+    let dir = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    std::fs::create_dir(&dir).unwrap();
+    let path = dir.join("operations.sqlite3");
+    {
+        let db = Journal::open(&path).unwrap();
+        db.bind("session", "s").unwrap();
+        db.begin("one", "s", "digest").unwrap();
+        db.admit("one", "a").unwrap();
+    }
+    let child = json!({"request":"fixture","attempt":1,"end":1,"input_tokens":7,"output_tokens":3});
+    let receipt = json!({"ref":{"session_id":"s","profile_id":"scope"},
+        "admission_id":"a","status":"terminal","outcome":"completed",
+        "usage":{"input_tokens":100,"output_tokens":30,"attribution_v1":{
+            "parent":"exclusive","workers":[child,child],"voice":[child]}}});
+    for first in [true, false] {
+        let db = Journal::open(&path).unwrap();
+        let mut script = vec![("session.resume", snapshot())];
+        if first {
+            script.push(("prompt.receipt", receipt.clone()));
+        }
+        let (socket, worker) = peer(script);
+        let (_, state) = Session::attach(socket, "local", &db).unwrap();
+        worker.join().unwrap();
+        assert_eq!(state.usage.tokens, Some(150));
+        let parts = state.usage.attribution.unwrap();
+        assert_eq!((parts.worker, parts.voice), (Some(10), Some(10)));
+    }
+    std::fs::remove_file(path).unwrap();
+    std::fs::remove_dir(dir).unwrap();
+}

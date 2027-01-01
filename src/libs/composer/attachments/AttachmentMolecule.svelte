@@ -11,6 +11,10 @@
         >{file.name}{#if file.error}: <strong>{file.error}</strong>{/if}</span
       >
       <ButtonAtom aria-label={`Remove ${file.name}`} onclick={() => onRemove(file.id)}>Remove</ButtonAtom>
+      {#if file.png}
+        <img src={`data:image/png;base64,${file.png}`} alt={file.name} />
+        <small>Use one PNG with a skill and a vision-capable Hermes Local model.</small>
+      {/if}
       {#if file.text !== undefined}<pre>{file.text}</pre>{/if}
     </li>
   {/each}
@@ -35,6 +39,11 @@
   }
   strong {
     color: var(--pearl);
+  }
+  img {
+    display: block;
+    max-width: 100%;
+    max-height: 100px;
   }
   pre {
     max-height: 100px;

@@ -5,7 +5,9 @@ import { playbackSource } from './output';
 import { listen } from '@tauri-apps/api/event';
 import { createRuntime, readMemory, speech } from './runtime';
 export { labMode, type Runtime } from './runtime';
+import { workspace } from './workspace';
 export const services = {
+  workspace,
   server: {
     install: () => invoke<void>('install_hermes'),
     cloud: (expected: string) => invoke<Subscription>('subscription_models', { expected }),
@@ -38,7 +40,7 @@ export const services = {
   playbackSource,
   forgetCounts: (profile: string) => invoke<void>('forget_counts', { profile }),
 };
-export type Services = typeof services;
+export type Services = Omit<typeof services, 'workspace'> & { workspace?: typeof workspace };
 export type {
   Provider,
   Subscription,

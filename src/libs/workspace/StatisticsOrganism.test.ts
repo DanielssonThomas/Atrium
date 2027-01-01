@@ -25,7 +25,14 @@ async function open(settled?: number) {
               limit: 150,
               source: 'Hermes',
             },
-            usage: { settled, covered: 1, tokens: 126, input: 90, output: 36 },
+            usage: {
+              attribution: { receipts: 3, covered: 2, worker: 15, voice: null },
+              settled,
+              covered: 1,
+              tokens: 126,
+              input: 90,
+              output: 36,
+            },
           },
     activity: vi
       .fn()
@@ -45,6 +52,8 @@ it('separates reported usage from the active context and retained days', async (
   await open(2);
   expect(target.textContent).toContain('Work');
   expect(target.textContent).toContain('126');
+  expect(target.textContent).toMatch(/Project workers.*15.*Voice.*Unknown/s);
+  expect(target.textContent).toMatch(/2 of 3 additional receipts/);
   expect(target.textContent).toMatch(/1 of 2 turns/);
   expect(target.textContent).toMatch(/80.*150/s);
   expect(target.textContent).toMatch(/70.*remaining/i);

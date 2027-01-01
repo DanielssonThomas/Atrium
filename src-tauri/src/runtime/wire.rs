@@ -47,7 +47,17 @@ pub struct Observation {
 
 #[derive(Serialize, Default)]
 #[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Attribution {
+    pub receipts: u32,
+    pub covered: u32,
+    pub worker: Option<u32>,
+    pub voice: Option<u32>,
+}
+#[derive(Serialize, Default)]
+#[cfg_attr(test, derive(ts_rs::TS))]
 pub struct Usage {
+    #[cfg_attr(test, ts(optional = nullable))]
+    pub attribution: Option<Attribution>,
     pub settled: u32,
     pub covered: u32,
     pub tokens: Option<u32>,
@@ -169,6 +179,7 @@ pub struct Progress {
 fn runtime_types_match_renderer() {
     use ts_rs::TS;
     let source = [
+        Attribution::decl(),
         Usage::decl(),
         Day::decl(),
         Route::decl(),

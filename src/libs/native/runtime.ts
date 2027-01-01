@@ -20,14 +20,20 @@ export function createRuntime(profile: string, guidance: () => string) {
     resolve: (recovery: string) => invoke<Snapshot>('resolve_turn', { profile, recovery }),
     cancel: (operation: string, recovered: boolean) =>
       invoke<void>('cancel_turn', { profile, operation, recovered }),
-    submit(operation: string, session: string, text: string, publish: (message: Progress) => void) {
+    submit(
+      operation: string,
+      session: string,
+      text: string,
+      publish: (message: Progress) => void,
+      png?: string,
+    ) {
       const updates = new Channel<Progress>();
       updates.onmessage = publish;
       return invoke<Snapshot>('send_turn', {
         profile,
         operation,
         session,
-        text,
+        draft: { text, png },
         updates,
         guidance: guidance(),
       });

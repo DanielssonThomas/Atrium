@@ -15,23 +15,27 @@ function valid(seconds: number) {
   return Number.isInteger(seconds) && seconds > 0 && seconds <= 2147483;
 }
 
-// Recognition owns weights. System speech is acquired per utterance by the OS.
+// Profiles share the native recognizer. An old release must finish before the
+// next profile prepares the same engine, including during an in-flight load.
+type Engine = Pick<VoiceEngine, 'prepare' | 'release'>;
+const queues = new WeakMap<Engine, Promise<void>>();
+
 export class Resources {
   recognizer = $state<Recognizer>('Tiny');
   private loaded?: Recognizer;
   mode = $state<Mode>('Balanced');
   seconds = $state(defaultSeconds);
   state = $state('Released');
+  lastRelease = $state('');
   saved = $state(true);
   private busy = $state(false);
   private disposed = false;
   private timer?: ReturnType<typeof setTimeout>;
   private idle = performance.now();
   private wall = Date.now();
-  private queue = Promise.resolve();
   private policy = 0;
 
-  constructor(private engine: Pick<VoiceEngine, 'prepare' | 'release'>) {
+  constructor(private engine: Engine) {
     try {
       const prefs = JSON.parse(localStorage.getItem(key) ?? '{}');
       if (prefs.recognizer === 'Base') this.recognizer = 'Base';
@@ -41,6 +45,12 @@ export class Resources {
       this.saved = false;
     }
     this.schedule();
+  }
+
+  private enqueue(run: () => Promise<void>) {
+    const pending = (queues.get(this.engine) ?? Promise.resolve()).then(run);
+    queues.set(this.engine, pending);
+    return pending;
   }
 
   select(mode: Mode) {
@@ -69,7 +79,7 @@ export class Resources {
 
   private save(replace = false) {
     ++this.policy;
-    if (replace) this.release();
+    if (replace) this.release(true);
     try {
       localStorage.setItem(
         key,
@@ -79,8 +89,7 @@ export class Resources {
     } catch {
       this.saved = false;
     }
-    this.schedule();
-    if (replace && this.mode === 'Responsive') void this.ready();
+    this.resume();
   }
 
   begin() {
@@ -103,7 +112,7 @@ export class Resources {
   }
 
   ready() {
-    this.queue = this.queue.then(async () => {
+    return this.enqueue(async () => {
       if (this.disposed || (!this.busy && this.mode !== 'Responsive')) return;
       if (this.state !== 'Ready' || this.loaded !== this.recognizer) {
         this.state = 'Loading';
@@ -117,7 +126,6 @@ export class Resources {
         }
       }
     });
-    return this.queue;
   }
 
   private schedule() {
@@ -136,17 +144,20 @@ export class Resources {
     }
   }
 
-  private release() {
+  private release(replacing = false) {
     const policy = this.policy;
-    this.queue = this.queue.then(async () => {
-      if (policy !== this.policy || this.state === 'Released') return;
+    if (replacing && this.state !== 'Released') this.state = 'Releasing';
+    void this.enqueue(async () => {
+      if ((!replacing && policy !== this.policy) || this.state === 'Released') return;
       this.state = 'Releasing';
       try {
         await this.engine.release();
         this.loaded = undefined;
         this.state = 'Released';
+        this.lastRelease = 'Confirmed';
       } catch {
         this.state = 'Release failed';
+        this.lastRelease = 'Failed';
       }
     });
   }

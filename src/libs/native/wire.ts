@@ -1,4 +1,5 @@
-export type Usage = { settled: number, covered: number, tokens: number | null, input: number | null, output: number | null, };
+export type Attribution = { receipts: number, covered: number, worker: number | null, voice: number | null, };
+export type Usage = { attribution?: Attribution | null, settled: number, covered: number, tokens: number | null, input: number | null, output: number | null, };
 export type Day = { date: string, turns: number, tokens: number | null, };
 export type Route = { provider: Provider | null, date: string, model: string | null, outcome: string, turns: number, covered: number, input: number | null, output: number | null, };
 export type Activity = { days: Array<Day>, routes: Array<Route>, };

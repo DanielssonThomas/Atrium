@@ -111,3 +111,34 @@ fn ticket_never_goes_to_another_origin() {
     }
     assert!(protocol::local_socket("ws://127.0.0.1:123/api/ws", "http://127.0.0.1:123").is_ok());
 }
+
+#[test]
+fn scoped_cumulative_receipts_count_children_once_and_preserve_pending_work() {
+    let db = journal::Journal::open(std::path::Path::new(":memory:")).unwrap();
+    db.begin("one", "s", "digest").unwrap();
+    db.admit("one", "a").unwrap();
+    let worker = json!({"request":"w","attempt":1,"end":2,"input_tokens":8,"output_tokens":2});
+    let usage = json!({
+        "input_tokens":100, "output_tokens":30,
+        "attribution_v1":{
+            "parent":"exclusive",
+            "workers":[worker,worker,{"request":"w","attempt":1,"end":1,"input_tokens":4,"output_tokens":1}],
+            "voice":[{"request":"v","attempt":1,"end":1,"input_tokens":3,"output_tokens":2}]
+        }
+    });
+    db.settle("s", "a", "completed", &usage).unwrap();
+    let usage = db.usage().unwrap();
+    assert_eq!(usage.tokens, Some(145));
+    let parts = usage.attribution.unwrap();
+    assert_eq!(
+        (parts.worker, parts.voice, parts.receipts, parts.covered),
+        (Some(10), Some(5), 2, 2)
+    );
+    assert_eq!(db.activity().unwrap()[0].tokens, Some(145));
+    assert_eq!(db.last_tokens("s").unwrap(), (Some(100), Some(30)));
+    db.begin("two", "s", "another").unwrap();
+    db.clear_usage().unwrap();
+    assert_eq!(db.usage().unwrap().tokens, None);
+    assert!(db.usage().unwrap().attribution.is_none());
+    assert_eq!(db.pending("s").unwrap().unwrap().0, "two");
+}

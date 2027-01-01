@@ -244,3 +244,24 @@ it('switches only at a settled boundary and checks the new model without resendi
   expect(api.submit).not.toHaveBeenCalled();
   session.dispose();
 });
+
+it('retains the original image skill on a refusal without automatically resending', async () => {
+  const api = adapter();
+  const session = new Conversation(api);
+  await session.connect();
+  session.draft = '/review "blue"';
+  api.submit.mockRejectedValueOnce('Choose a model with verified native vision.');
+  await session.send(session.draft, 'pngbytes');
+  expect(api.submit).toHaveBeenCalledExactlyOnceWith(
+    expect.any(String),
+    's',
+    '/review "blue"',
+    expect.any(Function),
+    'pngbytes',
+  );
+  expect(session.draft).toBe('/review "blue"');
+  expect(session.issue).toContain('native vision');
+  await session.connect();
+  expect(api.submit).toHaveBeenCalledTimes(1);
+  session.dispose();
+});

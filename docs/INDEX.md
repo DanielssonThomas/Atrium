@@ -68,9 +68,9 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 |---|---:|---|
 | [Ownership](runtime.md#ownership) | 3–15 | One assistant authority and a separate projection of what the user sees. |
 | [Desktop lifecycle](runtime.md#desktop-lifecycle) | 17–32 | Attach automatically and preserve work across window closure, full exit and reconnection. |
-| [Workspace protocol](runtime.md#workspace-protocol) | 34–47 | Keep requested layout, actual rendering and execution receipts distinct. |
-| [Execution and recovery](runtime.md#execution-and-recovery) | 49–58 | Recover the original operation through retries, interruption and process loss. |
-| [Activity and delegation](runtime.md#activity-and-delegation) | 60–71 | Normalize observable work and distinguish board creation from a running worker. |
+| [Workspace protocol](runtime.md#workspace-protocol) | 34–59 | Keep requested layout, actual rendering and execution receipts distinct. |
+| [Execution and recovery](runtime.md#execution-and-recovery) | 61–70 | Recover the original operation through retries, interruption and process loss. |
+| [Activity and delegation](runtime.md#activity-and-delegation) | 72–83 | Normalize observable work and distinguish board creation from a running worker. |
 
 ## Setup, profiles and sessions
 
@@ -83,14 +83,14 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Profile appearance](setup.md#profile-appearance) | 45–60 | Customize colors and finishes for one assistant or mode without changing its artwork or other profiles. |
 | [Emblem size](setup.md#emblem-size) | 62–67 | Preview independent center and corner sizes against the current window. |
 | [Routes and connections](setup.md#routes-and-connections) | 69–82 | Discover capabilities without treating configuration as authorization. |
-| [Composer and continuity](setup.md#composer-and-continuity) | 84–99 | Preserve native commands, attachments and deliberate context boundaries. |
+| [Composer and continuity](setup.md#composer-and-continuity) | 84–103 | Preserve native commands, attachments and deliberate context boundaries. |
 
 ## Statistics
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Measurement rules](statistics.md#measurement-rules) | 3–16 | Collect lightweight local facts from the first real turn without inference. |
-| [Views and access](statistics.md#views-and-access) | 18–29 | People and the assistant query the same scoped aggregates. |
+| [Measurement rules](statistics.md#measurement-rules) | 3–24 | Collect lightweight local facts from the first real turn without inference. |
+| [Views and access](statistics.md#views-and-access) | 26–37 | People and the assistant query the same scoped aggregates. |
 
 ## Voice and wake reliability
 

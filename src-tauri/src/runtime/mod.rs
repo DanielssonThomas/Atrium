@@ -1,14 +1,17 @@
 mod catalog;
+pub mod connectors;
 #[cfg(test)]
 mod gateway_fixture;
 #[cfg(test)]
 mod gateway_tests;
+pub mod governance;
 mod journal;
 pub mod kanban;
 mod launch;
 pub mod local;
 mod measurements;
 mod memory;
+pub mod migration;
 mod ollama;
 mod protocol;
 mod recovery;

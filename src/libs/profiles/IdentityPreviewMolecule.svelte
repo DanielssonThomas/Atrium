@@ -16,6 +16,12 @@
       <i style:background={colors.silver}></i>{colors.silver}
     </div>
     <small>{colors.finish} finish</small>
+    {#if candidate.modes[index - 1]?.route}
+      <p>
+        Requires model {candidate.modes[index - 1].route?.model}. Connect separately before selecting this
+        mode.
+      </p>
+    {/if}
   </section>
 {/each}
 <ButtonAtom class="primary" onclick={install}>Install</ButtonAtom>

@@ -19,6 +19,8 @@
   import SetupOrganism from './SetupOrganism.svelte';
   import HistoryOrganism from './HistoryOrganism.svelte';
   import ActivityOrganism from './activity/ActivityOrganism.svelte';
+  import ConnectorsOrganism from './connectors/ConnectorsOrganism.svelte';
+  import GovernanceMolecule from './activity/GovernanceMolecule.svelte';
   import StatisticsOrganism from './StatisticsOrganism.svelte';
   import { Appearance } from './appearance.svelte';
   import WorkspaceCanvasMolecule from './WorkspaceCanvasMolecule.svelte';
@@ -95,7 +97,7 @@
   <EmblemOrganism
     state={sample ? look.preview : mode}
     {compact}
-    size={look.values.center}
+    size={look.center}
     pearl={id === 'atrium' ? look.values.pearl : style.pearl}
     silver={id === 'atrium' ? look.values.silver : style.silver}
     finish={style.finish}
@@ -113,6 +115,8 @@
 {#snippet preferences(section: Section | Panel)}
   {#if section === 'Connection'}
     <SetupOrganism {session} importer={desk.importer} server={services.server} />
+  {:else if section === 'Connectors' && tab === section}
+    <ConnectorsOrganism profile={id} name={profiles.current.name} request={services.connector} />
   {:else if section === 'Appearance'}
     {#if page === 'Settings'}
       <SettingsPreviewMolecule {look}>
@@ -125,25 +129,23 @@
       {@render appearance()}
     {/if}
   {:else if section === 'Profiles'}
-    <ProfilesOrganism {profiles} />
+    <ProfilesOrganism
+      {profiles}
+      migrate={services.migrate}
+      model={session.snapshot?.model}
+      appearance={() => (page ? selectTab('Appearance') : toggle('Appearance'))}
+    />
   {:else if section === 'Context'}
     <ContextOrganism
-      observed={session.snapshot?.context?.observed ?? null}
-      lastInput={session.snapshot?.context?.last_input ?? null}
-      lastOutput={session.snapshot?.context?.last_output ?? null}
+      {...desk.contextPanel}
       profile={profiles.current.name}
-      session={session.snapshot?.session ?? ''}
-      busy={!session.canSend}
-      tokens={session.snapshot?.context.tokens ?? null}
-      limit={session.snapshot?.context.limit ?? null}
-      source={session.snapshot?.context.source ?? null}
-      hasDraft={!!session.draft}
-      handoff={session.snapshot?.context?.handoff}
       renew={(expected, note) => session.restart(expected, undefined, undefined, note)}
       compression={(expected, percent, previous) => services.compression(id, expected, percent, previous)}
       refresh={() => session.connect()}
       restart={(id) => session.restart(id)}
     />
+  {:else if section === 'Governance'}
+    <GovernanceMolecule profile={id} request={services.governance} />
   {:else if section === 'Data'}
     <SettingsDataMolecule {toggle} />
   {:else if section === 'Voice'}
@@ -151,7 +153,7 @@
   {/if}
 {/snippet}
 
-<main style:--corner={`${look.values.corner}px`}>
+<main style:--corner={`${look.corner}px`} style:--frame={`${look.frame}px`}>
   {#snippet dictate(inHeader: boolean)}
     <button
       type="button"
@@ -210,6 +212,8 @@
       <FullPageMolecule title={page} close={() => toggle(null)}>
         {#if page === 'Memory'}
           <MemoryOrganism
+            sessionKey={JSON.stringify([id, session.snapshot?.session])}
+            back={() => toggle(null)}
             provider={session.setup?.provider}
             profile={profiles.current.name}
             history={session.snapshot?.history}
@@ -220,7 +224,7 @@
             forget={() => services.forgetCounts(id)}
           />
         {:else if page === 'Activity'}
-          <ActivityOrganism profile={id} name={profiles.current.name} request={services.kanban} />
+          <ActivityOrganism profile={id} name={profiles.current.name} {services} />
         {:else if page === 'Settings'}
           <SettingsTabsMolecule bind:active={() => tab, selectTab}>
             {#snippet children(section)}{@render preferences(section)}{/snippet}
@@ -254,7 +258,7 @@
     position: absolute;
     top: 46%;
     left: 50%;
-    width: min(90cqw, 76cqh, 700px);
+    width: min(90cqw, var(--frame));
     aspect-ratio: 1;
     transform: translate(-50%, -50%);
     transition:

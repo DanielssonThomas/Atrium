@@ -45,8 +45,9 @@ function validate(data: Library) {
     fields(edits, ['', ...scopes]);
     for (const edit of Object.values(edits)) {
       fields(edit, ['guidance', 'finish', 'pearl', 'silver']);
-      validateStyle({ ...style(source), ...edit });
     }
+    const resolved = resolve(entry);
+    for (const style of [resolved, ...resolved.modes]) validateStyle({ ...style });
   }
   requireValid(ids.has(data.active), 'Unknown profile.');
 }
@@ -101,6 +102,13 @@ export class Profiles {
     return id;
   }
 
+  activateVerified(id: string, source: Identity) {
+    validateIdentity(source);
+    // One storage write publishes the approved package and switches the binding.
+    const item = { id, source: structuredClone(source), selected: null, edits: {} };
+    this.save({ ...this.library, active: id, installed: [...this.library.installed, item] });
+  }
+
   select(id: string) {
     this.save({ ...this.library, active: id });
   }
@@ -113,7 +121,13 @@ export class Profiles {
     });
   }
 
-  choose(id: string | null) {
+  choose(id: string | null, model?: string) {
+    const route = this.current.modes.find((mode) => mode.id === id)?.route;
+    if (route)
+      requireValid(
+        route.model === model,
+        'Choose this model in Connection first. Your mode has not changed.',
+      );
     this.update({ selected: id });
   }
 

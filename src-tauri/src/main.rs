@@ -73,6 +73,8 @@ fn main() {
             runtime::set_preference_sharing,
             runtime::memory_report,
             runtime::kanban::board_check,
+            runtime::connectors::inspect_connector,
+            runtime::governance::worker_governance,
             runtime::read_activity,
             runtime::forget_counts,
             loopback::start_output,
@@ -96,6 +98,7 @@ fn main() {
             runtime::read_skills,
             runtime::restart_session,
             runtime::compression_policy,
+            runtime::migration::stage_profile,
             runtime::send_turn,
             runtime::resolve_turn,
             runtime::cancel_turn

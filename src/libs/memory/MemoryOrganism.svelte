@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ButtonAtom } from '../ui/button';
   import type { Line, Provider } from '../native';
   import MemoryLayersMolecule from './MemoryLayersMolecule.svelte';
   import SourcesMolecule from './SourcesMolecule.svelte';
@@ -9,6 +10,8 @@
 
   let {
     profile,
+    sessionKey,
+    back,
     provider,
     history,
     read,
@@ -17,6 +20,8 @@
     forget,
   }: {
     profile: string;
+    sessionKey?: string;
+    back?: () => void;
     provider?: Provider;
     history: Line[] | undefined;
     read: () => Promise<MemoryReport>;
@@ -24,12 +29,15 @@
     saveSharing?: (enabled: boolean) => Promise<void>;
     forget?: () => Promise<void>;
   } = $props();
+  let revision = $state(0);
   let report = $state<MemoryReport | null>(null);
   let status = $state<'loading' | 'ready' | 'unavailable'>('loading');
   let sources = $state<SourcesMolecule>();
   $effect(() => {
     // Bind each request to this profile and discard late responses on switch or unmount.
     void profile;
+    void sessionKey;
+    void revision;
     void provider;
     let active = true;
     report = null;
@@ -53,8 +61,19 @@
 
 <section class="memory" aria-label="Memory for {profile}">
   <header>
-    <span class="eyebrow">MEMORY / LOCAL</span>
+    {#if back}<ButtonAtom onclick={back}>Back</ButtonAtom>{/if}
+    <ButtonAtom aria-label="Refresh memory" disabled={status === 'loading'} onclick={() => revision++}
+      >Refresh</ButtonAtom
+    >
     <h3>{profile}</h3>
+    <p>
+      Current conversation · {provider === 'chatgpt'
+        ? 'ChatGPT profile'
+        : provider
+          ? 'Local Hermes profile'
+          : 'Store unknown'}
+    </p>
+    <p>Native records only. Refresh after source edits. Relationship mapping is disabled.</p>
   </header>
   {#if status === 'loading'}
     <p role="status">Loading memory sources…</p>
@@ -111,11 +130,6 @@
   header {
     padding-bottom: 16px;
     border-bottom: 1px solid #ffffff20;
-  }
-  .eyebrow {
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    color: var(--muted);
   }
   h3 {
     font-size: 22px;

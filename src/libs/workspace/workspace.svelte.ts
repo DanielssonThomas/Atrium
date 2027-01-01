@@ -15,9 +15,11 @@ export function workspace(
   gate: AudioGate,
 ) {
   const id = profiles.current.id;
-  const session = new Conversation(
+  const session: Conversation = new Conversation(
     createRuntime(id, () => {
       if (profiles.current.id !== id) throw new Error('Assistant changed before submission.');
+      if (profiles.mode?.route && profiles.mode.route.model !== session.snapshot?.model)
+        throw new Error('Choose a compatible mode or reconnect the required model.');
       return (profiles.mode ?? profiles.current).guidance;
     }),
   );
@@ -61,6 +63,22 @@ export function workspace(
     session,
     voice,
     visualizer,
+    get contextPanel() {
+      const current = session.snapshot;
+      const usage = current?.context;
+      return {
+        session: current?.session ?? '',
+        busy: !session.canSend,
+        hasDraft: !!session.draft,
+        handoff: usage?.handoff,
+        observed: usage?.observed ?? null,
+        lastInput: usage?.last_input ?? null,
+        lastOutput: usage?.last_output ?? null,
+        tokens: usage?.tokens ?? null,
+        limit: usage?.limit ?? null,
+        source: usage?.source ?? null,
+      };
+    },
     get surfaceScope() {
       return JSON.stringify([
         session.phase,

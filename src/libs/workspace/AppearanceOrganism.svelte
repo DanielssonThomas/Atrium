@@ -11,18 +11,48 @@
   ] as const;
 </script>
 
-<h3>Lotus size</h3>
+<h3>Emblem size</h3>
+<label><input type="checkbox" bind:checked={look.values.automatic} /> Automatic fit</label>
 <label
   >Center <output>{look.values.center}%</output>
-  <input type="range" min="40" max="100" step="1" bind:value={look.values.center} />
+  <input
+    type="range"
+    min="40"
+    max="100"
+    step="1"
+    disabled={look.values.automatic}
+    bind:value={look.values.center}
+  />
 </label>
 <label
   >Corner <output>{look.values.corner} px</output>
-  <input type="range" min="48" max="96" step="1" bind:value={look.values.corner} />
+  <input
+    type="range"
+    min="48"
+    max="96"
+    step="1"
+    disabled={look.values.automatic}
+    bind:value={look.values.corner}
+  />
 </label>
+<p data-effective>Fitted canvas · {look.center}% of {look.frame} px · corner {look.corner} px</p>
+<ButtonAtom onclick={() => look.resetSize()}>Reset size</ButtonAtom>
+{#if look.error}<p role="alert">{look.error}</p>{/if}
 {#if builtin}<div>
-    <label>Petal <input type="color" bind:value={look.values.pearl} /></label>
-    <label>Silver rim <input type="color" bind:value={look.values.silver} /></label>
+    <label
+      >Petal <input
+        type="color"
+        value={look.values.pearl}
+        oninput={(e) => look.color('pearl', e.currentTarget)}
+      /></label
+    >
+    <label
+      >Silver rim <input
+        type="color"
+        value={look.values.silver}
+        oninput={(e) => look.color('silver', e.currentTarget)}
+      /></label
+    >
   </div>{:else}<p>Edit colors and material under Profiles.</p>{/if}
 <label><input type="checkbox" bind:checked={look.values.visualizer} /> Dark glass in idle</label>
 <h3>Motion preview</h3>

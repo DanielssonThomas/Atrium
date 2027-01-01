@@ -40,10 +40,10 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | Section | Lines | Purpose |
 |---|---:|---|
 | [Truth and lifetime](memory.md#truth-and-lifetime) | 3–14 | Separate conversational context, durable facts and source material. |
-| [Memory view](memory.md#memory-view) | 16–31 | See what the active assistant remembers, where it came from and what changed over time. |
-| [Retrieval trial](memory.md#retrieval-trial) | 33–49 | Synthetic Windows measurements test evidence selection, not generated answers. |
-| [Recall benchmark](memory.md#recall-benchmark) | 51–59 | Measure answers and relationship accuracy in real assistant conversations before promoting each layer. |
-| [Promotion and maintenance](memory.md#promotion-and-maintenance) | 61–68 | Add complexity only for measured gains on held-out requests. |
+| [Memory view](memory.md#memory-view) | 16–33 | See what the active assistant remembers, where it came from and what changed over time. |
+| [Retrieval trial](memory.md#retrieval-trial) | 35–51 | Synthetic Windows measurements test evidence selection, not generated answers. |
+| [Recall benchmark](memory.md#recall-benchmark) | 53–61 | Measure answers and relationship accuracy in real assistant conversations before promoting each layer. |
+| [Promotion and maintenance](memory.md#promotion-and-maintenance) | 63–70 | Add complexity only for measured gains on held-out requests. |
 
 ## Release plan
 
@@ -70,6 +70,7 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Axiom qualification](reuse.md#axiom-qualification) | 19–28 | Consume the upstream native plugin and verify its effective version at each execution boundary. |
 | [Worker verification](reuse.md#worker-verification) | 30–36 | Require fresh evidence from the actual worker before releasing any coding task. |
 | [Axiom updates](reuse.md#axiom-updates) | 38–43 | Upgrade the upstream plugin independently of the desktop application. |
+| [Coding route evidence](reuse.md#coding-route-evidence) | 45–61 | No coding route qualified for release in the Windows and WSL trials. |
 
 ## Runtime contracts
 
@@ -87,12 +88,12 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 |---|---:|---|
 | [Guided first run](setup.md#guided-first-run) | 3–10 | Automate discovery, approved provisioning and attachment without requiring a terminal. |
 | [Identity packages](setup.md#identity-packages) | 12–21 | Keep presentation, personality and profile authority independently replaceable. |
-| [Selective migration](setup.md#selective-migration) | 23–30 | Review exactly what will move before creating a private candidate, then verify it before activation. |
-| [Switching modes and profiles](setup.md#switching-modes-and-profiles) | 32–43 | Change how one assistant responds while preserving its conversation, memory and work. |
-| [Profile appearance](setup.md#profile-appearance) | 45–60 | Customize colors and finishes for one assistant or mode without changing its artwork or other profiles. |
-| [Emblem size](setup.md#emblem-size) | 62–67 | Preview independent center and corner sizes against the current window. |
-| [Routes and connections](setup.md#routes-and-connections) | 69–82 | Discover capabilities without treating configuration as authorization. |
-| [Composer and continuity](setup.md#composer-and-continuity) | 84–107 | Preserve native commands, attachments and deliberate context boundaries. |
+| [Selective migration](setup.md#selective-migration) | 23–38 | Review exactly what will move before creating a private candidate, then verify it before activation. |
+| [Switching modes and profiles](setup.md#switching-modes-and-profiles) | 40–51 | Change how one assistant responds while preserving its conversation, memory and work. |
+| [Profile appearance](setup.md#profile-appearance) | 53–68 | Customize colors and finishes for one assistant or mode without changing its artwork or other profiles. |
+| [Emblem size](setup.md#emblem-size) | 70–75 | Preview independent center and corner sizes against the current window. |
+| [Routes and connections](setup.md#routes-and-connections) | 77–100 | Discover capabilities without treating configuration as authorization. |
+| [Composer and continuity](setup.md#composer-and-continuity) | 102–125 | Preserve native commands, attachments and deliberate context boundaries. |
 
 ## Statistics
 

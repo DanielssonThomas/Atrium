@@ -60,9 +60,13 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
     resolve: vi.fn(),
   };
   createRuntime.mockReturnValue(api);
+  const connector = vi.fn().mockRejectedValue(new Error('unavailable'));
   const services: Services = {
+    connector,
     compression: vi.fn(),
+    migrate: vi.fn(),
     kanban: vi.fn(),
+    governance: vi.fn(),
     server: {
       install: vi.fn(),
       cloud: vi.fn(async () => ({ state: 'signin', models: [] as string[] })),
@@ -129,7 +133,12 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
       flushSync();
       button(name);
     };
-    openSettings('Voice & wake');
+    openSettings('Connectors');
+    expect(connector).not.toHaveBeenCalled();
+    button('Inspect this profile');
+    await vi.waitFor(() => expect(root.textContent).toContain('Access unavailable'));
+    expect(connector).toHaveBeenCalledWith(id, { action: 'inspect' });
+    button('Voice & wake');
     button('Mute');
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     flushSync();
@@ -145,7 +154,8 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
       expect(find('nav button[title="Connection settings"]')).toBe(connection);
       expect(connection.nextElementSibling).toBe(find('[data-corner-lotus]'));
       if (title === 'Settings') expect(root.querySelectorAll('[role=tab]').length).toBeGreaterThan(3);
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      if (title === 'Memory') button('Back');
+      else window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       flushSync();
       expect(find('[data-page]')).toBeNull();
       expect(document.activeElement).toBe(opener);
@@ -167,6 +177,10 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
     expect(find('textarea[aria-label="Message"]').value).toBe('');
     expect(createRuntime.mock.calls[1][0]).toBe('atrium');
     expect(root.querySelector('nav')?.textContent).toContain('Unmute');
+    openSettings('Connectors');
+    expect(root.textContent).not.toContain('Access unavailable');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    flushSync();
     openSettings('Profiles');
     choose(`${profilePanel} select`, id);
     button('Activate');

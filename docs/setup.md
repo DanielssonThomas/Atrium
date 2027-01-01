@@ -29,6 +29,14 @@ Validate compatibility and show identity, permissions and diff in Settings. Prev
 4. **Verify and activate.** Compare the staged records with the approved selection. Check persona, recall, relationship accuracy, exclusions, [mode continuity](#switching-modes-and-profiles) and isolation from other assistants. Show mismatches and unsupported items. Block activation on failed checks. Require the owner's separate review and explicit selection of the verified candidate.
 5. **Recover.** Cancellation or failure leaves the active binding and sources unchanged. Keep partial candidates inactive. After activation, offer return to the previous binding without deleting either profile, transferring pending approvals or restarting work. Qualify the entire flow first with synthetic sources, including changes after preview and interruption during import.
 
+### Local notebook export
+
+In **Settings → Profiles → Migrate notebook**, select a single sanitized JSON export (64 KiB maximum). Its `identity` is a schema 1 presentation package. Its `notebook` is an array of up to 256 objects containing only `kind` and `text`. Use a short, single-line statement per item (up to 240 characters). A `preference` goes to the private local Hermes USER.md. A `fact`, sourced `relationship` or `convention` goes to MEMORY.md. Supply direction and evidence in the text of each relationship. The importer does no inference. Never supply secrets or a raw vault. Protective filtering cannot recognize arbitrary sensitive prose.
+
+After approving the selection, reselect the export. WebView2 may retain an older snapshot of an open file. Atrium compares fresh contents and verifies the entire inactive directory against the approved records, including a revision receipt with source row numbers. If interrupted, repeat the same review from the same owner to resume. Activation requires owner comparison of the presentation, facts and relationships, another source selection and another read-back. The comparison measures stored text and exclusions. Qualify actual conversational recall separately. Personal records remain outside the exported package. Local preference sharing stays off until explicitly enabled.
+
+A mode can pin the connected model with `"route": {"model":"example"}`. Selecting it requires that exact model in Connection. A pin cannot silently change provider, effort, consent or billing. Unsupported overrides fail validation. Use **Emblem size** under Profiles to open the shared Appearance controls for this assistant.
+
 ## Switching modes and profiles
 *Change how one assistant responds while preserving its conversation, memory and work.*
 
@@ -80,6 +88,16 @@ Pin work to its accepted reasoning route. Queue reasoning changes at a safe turn
 Settings unifies [hosted connectors](https://hermesagent.com/docs/user-guide/features/tool-gateway), MCP servers, skills and provider configuration while labeling their different authority. Under the selected profile, negotiate `connectors.catalog`, `list` and `accounts` only where passive. Display observed account label, scopes/tools, expiry, stale time, errors and unknowns. [Tool enumeration](https://github.com/NousResearch/hermes-agent/blob/a428f5344f777ccafe389c79d5b09384abef1437/tui_gateway/methods_connectors_account.py#L17-L63) may provision guest identity. Do not do it on discovery.
 
 For an advertised Drive read-only proof, reuse authorized access after scope review or launch the native connect flow, system browser consent and supported OAuth/PKCE. Offer manual instructions if automation is unavailable. Verify callback state, refresh after connection, revocation, capability changes and profile switch. Keep credentials with the supported owner or OS vault. Distinguish local detach from remote revocation. Test two synthetic accounts, denial and expired scopes before a separately approved live read.
+
+### Read-only connector review
+
+Under **Settings → Connectors**, choose **Inspect this profile** after connecting a Hermes runtime. Inspection checks the installed Google Workspace skill and its private profile grant locally. A model subscription, a configured skill and an authorized connector have separate permissions. **Check hosted accounts** asks the Nous portal for account labels and status with a live, existing profile sign-in. It skips global credential fallback, guest identities, tool enumeration and automatic token refresh. Hosted rows lack verified scopes and cannot authorize a content read.
+
+To connect or renew, use the Google Workspace setup flow in this assistant’s isolated Hermes home. Select a single read-only scope for Gmail, Drive or Drive metadata. Cancel if the provider offers only broader access. Atrium has no browser callback or credential import. It reuses an existing unexpired grant. Choose **Connect** to verify the address with Google, then **Approve read** to retrieve [Gmail profile totals](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/getProfile) or [the latest Drive file name and modification time](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list). The source card stays in the current review. No message bodies or file contents are requested.
+
+**Disconnect locally** clears the review. Revoke remotely through the provider, then inspect again. Grant replacement, expiry or a rejected read requires another review. The tab clears results on exit and after one minute. No scheduled refresh runs.
+
+With installed Hermes, set `ATRIUM_CONNECTOR_SMOKE=1` for the [Windows verification run](delivery.md#delivery-practice). The test exercises two isolated homes with fictional grants, the installed portal client and simulated HTTP responses. Live authorization and remote revocation require a separately approved account.
 
 ## Composer and continuity
 *Preserve native commands, attachments and deliberate context boundaries.*

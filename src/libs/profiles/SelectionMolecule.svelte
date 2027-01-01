@@ -3,11 +3,13 @@
   import type { Profiles } from './profiles.svelte';
   let {
     profiles,
+    model,
     selected = $bindable(),
     attempt,
     edit,
   }: {
     profiles: Profiles;
+    model?: string;
     selected: string;
     attempt: (action?: () => void) => void;
     edit: () => void;
@@ -56,13 +58,13 @@
         value={profiles.mode?.id ?? ''}
         onchange={(event) => {
           const select = event.currentTarget;
-          attempt(() => profiles.choose(select.value || null));
+          attempt(() => profiles.choose(select.value || null, model));
           select.value = profiles.mode?.id ?? '';
         }}
       >
         <option value="">Base style</option>
         {#each profiles.current.modes as mode (mode.id)}
-          <option value={mode.id}>{mode.name}</option>
+          <option value={mode.id}>{mode.name}{mode.route ? ' · requires ' + mode.route.model : ''}</option>
         {/each}
       </select>
     </label>
@@ -70,7 +72,11 @@
   <p>{(profiles.mode ?? profiles.current).guidance || 'Default reply style'}</p>
   {#if profiles.current.id !== 'atrium'}
     <ButtonAtom onclick={edit}>Edit style</ButtonAtom>
-    <p>Style guidance applies from the next turn.</p>
+    <p>
+      Next turn · {profiles.mode?.name ?? 'Base style'} · {profiles.mode?.route?.model ??
+        model ??
+        'Connect a model'}. Current work keeps its original settings.
+    </p>
     <details>
       <summary>Original package JSON</summary>
       <textarea readonly rows="6" aria-label="Original package JSON" value={profiles.exportPackage()}

@@ -6,11 +6,23 @@ import { listen } from '@tauri-apps/api/event';
 import { createRuntime, readMemory, speech } from './runtime';
 export { labMode, type Runtime } from './runtime';
 import { kanban } from './kanban';
+import { connector } from './connectors';
+export type { ConnectorAction, ConnectorReport } from './connectors';
+import { governance } from './governance';
 export type { BoardCheck } from './kanban';
 import { workspace } from './workspace';
 export type { BrowserLayout, BrowserReceipt, BrowserSlot } from './workspace';
+export interface MigrationRecord {
+  index: number;
+  kind: string;
+  text: string;
+}
 export const services = {
+  connector,
+  migrate: (profile: string, digest: string, records: MigrationRecord[], verify: boolean) =>
+    invoke<void>('stage_profile', { profile, digest, records, verify }),
   kanban,
+  governance,
   workspace,
   compression: (profile: string, expected: string, percent?: number, previous?: number) =>
     invoke<Compression>('compression_policy', { profile, expected, percent, previous }),

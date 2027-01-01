@@ -20,6 +20,7 @@ fn main() {
         "set_preference_sharing",
         "memory_report",
         "board_check",
+        "inspect_connector",
         "read_activity",
         "forget_counts",
         "start_output",

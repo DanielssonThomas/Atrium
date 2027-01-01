@@ -91,8 +91,8 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Switching modes and profiles](setup.md#switching-modes-and-profiles) | 32–43 | Change how one assistant responds while preserving its conversation, memory and work. |
 | [Profile appearance](setup.md#profile-appearance) | 45–60 | Customize colors and finishes for one assistant or mode without changing its artwork or other profiles. |
 | [Emblem size](setup.md#emblem-size) | 62–67 | Preview independent center and corner sizes against the current window. |
-| [Routes and connections](setup.md#routes-and-connections) | 69–82 | Discover capabilities without treating configuration as authorization. |
-| [Composer and continuity](setup.md#composer-and-continuity) | 84–107 | Preserve native commands, attachments and deliberate context boundaries. |
+| [Routes and connections](setup.md#routes-and-connections) | 69–92 | Discover capabilities without treating configuration as authorization. |
+| [Composer and continuity](setup.md#composer-and-continuity) | 94–117 | Preserve native commands, attachments and deliberate context boundaries. |
 
 ## Statistics
 

@@ -81,6 +81,16 @@ Settings unifies [hosted connectors](https://hermesagent.com/docs/user-guide/fea
 
 For an advertised Drive read-only proof, reuse authorized access after scope review or launch the native connect flow, system browser consent and supported OAuth/PKCE. Offer manual instructions if automation is unavailable. Verify callback state, refresh after connection, revocation, capability changes and profile switch. Keep credentials with the supported owner or OS vault. Distinguish local detach from remote revocation. Test two synthetic accounts, denial and expired scopes before a separately approved live read.
 
+### Read-only connector review
+
+Under **Settings → Connectors**, choose **Inspect this profile** after connecting a Hermes runtime. Inspection checks the installed Google Workspace skill and its private profile grant locally. A model subscription, a configured skill and an authorized connector have separate permissions. **Check hosted accounts** asks the Nous portal for account labels and status with a live, existing profile sign-in. It skips global credential fallback, guest identities, tool enumeration and automatic token refresh. Hosted rows lack verified scopes and cannot authorize a content read.
+
+To connect or renew, use the Google Workspace setup flow in this assistant’s isolated Hermes home. Select a single read-only scope for Gmail, Drive or Drive metadata. Cancel if the provider offers only broader access. Atrium has no browser callback or credential import. It reuses an existing unexpired grant. Choose **Connect** to verify the address with Google, then **Approve read** to retrieve [Gmail profile totals](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/getProfile) or [the latest Drive file name and modification time](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list). The source card stays in the current review. No message bodies or file contents are requested.
+
+**Disconnect locally** clears the review. Revoke remotely through the provider, then inspect again. Grant replacement, expiry or a rejected read requires another review. The tab clears results on exit and after one minute. No scheduled refresh runs.
+
+With installed Hermes, set `ATRIUM_CONNECTOR_SMOKE=1` for the [Windows verification run](delivery.md#delivery-practice). The test exercises two isolated homes with fictional grants, the installed portal client and simulated HTTP responses. Live authorization and remote revocation require a separately approved account.
+
 ## Composer and continuity
 *Preserve native commands, attachments and deliberate context boundaries.*
 

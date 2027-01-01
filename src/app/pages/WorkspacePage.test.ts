@@ -60,7 +60,9 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
     resolve: vi.fn(),
   };
   createRuntime.mockReturnValue(api);
+  const connector = vi.fn().mockRejectedValue(new Error('unavailable'));
   const services: Services = {
+    connector,
     compression: vi.fn(),
     kanban: vi.fn(),
     server: {
@@ -129,7 +131,12 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
       flushSync();
       button(name);
     };
-    openSettings('Voice & wake');
+    openSettings('Connectors');
+    expect(connector).not.toHaveBeenCalled();
+    button('Inspect this profile');
+    await vi.waitFor(() => expect(root.textContent).toContain('Access unavailable'));
+    expect(connector).toHaveBeenCalledWith(id, { action: 'inspect' });
+    button('Voice & wake');
     button('Mute');
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     flushSync();
@@ -168,6 +175,10 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
     expect(find('textarea[aria-label="Message"]').value).toBe('');
     expect(createRuntime.mock.calls[1][0]).toBe('atrium');
     expect(root.querySelector('nav')?.textContent).toContain('Unmute');
+    openSettings('Connectors');
+    expect(root.textContent).not.toContain('Access unavailable');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    flushSync();
     openSettings('Profiles');
     choose(`${profilePanel} select`, id);
     button('Activate');

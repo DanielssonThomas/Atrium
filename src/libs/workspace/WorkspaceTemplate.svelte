@@ -19,6 +19,7 @@
   import SetupOrganism from './SetupOrganism.svelte';
   import HistoryOrganism from './HistoryOrganism.svelte';
   import ActivityOrganism from './activity/ActivityOrganism.svelte';
+  import ConnectorsOrganism from './connectors/ConnectorsOrganism.svelte';
   import StatisticsOrganism from './StatisticsOrganism.svelte';
   import { Appearance } from './appearance.svelte';
   import WorkspaceCanvasMolecule from './WorkspaceCanvasMolecule.svelte';
@@ -113,6 +114,8 @@
 {#snippet preferences(section: Section | Panel)}
   {#if section === 'Connection'}
     <SetupOrganism {session} importer={desk.importer} server={services.server} />
+  {:else if section === 'Connectors' && tab === section}
+    <ConnectorsOrganism profile={id} name={profiles.current.name} request={services.connector} />
   {:else if section === 'Appearance'}
     {#if page === 'Settings'}
       <SettingsPreviewMolecule {look}>

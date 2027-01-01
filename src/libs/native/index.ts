@@ -6,10 +6,13 @@ import { listen } from '@tauri-apps/api/event';
 import { createRuntime, readMemory, speech } from './runtime';
 export { labMode, type Runtime } from './runtime';
 import { kanban } from './kanban';
+import { connector } from './connectors';
+export type { ConnectorAction, ConnectorReport } from './connectors';
 export type { BoardCheck } from './kanban';
 import { workspace } from './workspace';
 export type { BrowserLayout, BrowserReceipt, BrowserSlot } from './workspace';
 export const services = {
+  connector,
   kanban,
   workspace,
   compression: (profile: string, expected: string, percent?: number, previous?: number) =>

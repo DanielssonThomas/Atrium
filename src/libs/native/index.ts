@@ -5,8 +5,11 @@ import { playbackSource } from './output';
 import { listen } from '@tauri-apps/api/event';
 import { createRuntime, readMemory, speech } from './runtime';
 export { labMode, type Runtime } from './runtime';
+import { kanban } from './kanban';
+export type { BoardCheck } from './kanban';
 import { workspace } from './workspace';
 export const services = {
+  kanban,
   workspace,
   server: {
     install: () => invoke<void>('install_hermes'),

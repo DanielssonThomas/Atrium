@@ -18,6 +18,7 @@ fn main() {
         "register_model",
         "set_preference_sharing",
         "memory_report",
+        "board_check",
         "read_activity",
         "forget_counts",
         "start_output",

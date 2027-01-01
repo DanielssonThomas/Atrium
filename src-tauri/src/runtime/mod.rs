@@ -4,6 +4,7 @@ mod gateway_fixture;
 #[cfg(test)]
 mod gateway_tests;
 mod journal;
+pub mod kanban;
 mod launch;
 pub mod local;
 mod measurements;

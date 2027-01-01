@@ -6,6 +6,7 @@ export class Speech {
   selected = $state('');
   talking = $state(false);
   queued = $state(false);
+  lastPlayback = $state('');
   private current?: SpeechSynthesisUtterance;
   private synth = window.speechSynthesis;
 
@@ -13,6 +14,10 @@ export class Speech {
     this.synth?.addEventListener('voiceschanged', this.refresh);
     navigator.mediaDevices?.addEventListener('devicechange', this.changed);
     this.refresh();
+  }
+
+  get selectedVoice() {
+    return this.voices.find((v) => v.voiceURI === this.selected);
   }
 
   private refresh = () => {
@@ -33,7 +38,7 @@ export class Speech {
 
   read(text: string) {
     this.refresh();
-    const voice = this.voices.find((v) => v.voiceURI === this.selected);
+    const voice = this.selectedVoice;
     if (!voice || !text.trim()) {
       this.done(voice ? 'No answer to read.' : 'Install a local system voice or use text.');
       return;
@@ -55,6 +60,7 @@ export class Speech {
       this.synth.speak(current);
     } catch {
       this.stop();
+      this.lastPlayback = 'Failed';
       this.done('Playback unavailable. Read the answer in chat.');
     }
   }
@@ -63,6 +69,7 @@ export class Speech {
     if (this.current !== current) return;
     this.current = undefined;
     this.queued = this.talking = false;
+    this.lastPlayback = message ? 'Failed' : 'Finished';
     this.done(message);
   }
 
@@ -70,6 +77,7 @@ export class Speech {
     if (!this.current) return;
     this.current = undefined;
     this.queued = this.talking = false;
+    this.lastPlayback = 'Interrupted';
     this.synth.cancel();
   }
 

@@ -92,8 +92,8 @@
         voice.preferences.selectVoice(e.currentTarget.value);
       }}
     >
-      {#if !speech.voices.some((v) => v.voiceURI === speech.selected)}<option value={speech.selected} disabled
-          >No local voice available</option
+      {#if !speech.selectedVoice}<option value={speech.selected} disabled
+          >{speech.selected ? 'Selected voice unavailable' : 'No local voice available'}</option
         >{/if}
       {#each speech.voices as v (v.voiceURI)}
         <option value={v.voiceURI}>{v.name} · {v.lang}</option>
@@ -101,7 +101,7 @@
     </select>
   </label>
   <ButtonAtom
-    disabled={!voice.speaking && (voice.muted || !latest.trim() || !speech.voices.length)}
+    disabled={!voice.speaking && (voice.muted || !latest.trim() || !speech.selectedVoice)}
     onclick={() => (voice.speaking ? voice.stop() : voice.read(latest))}
     >{voice.speaking ? 'Stop playback' : 'Read latest'}</ButtonAtom
   >
@@ -112,14 +112,14 @@
         voice.pending ||
         voice.recording ||
         voice.transcribing ||
-        !speech.voices.some((v) => v.voiceURI === speech.selected)}
+        !speech.selectedVoice}
       onclick={() => voice.read('You are hearing the selected local voice.')}>Test voice</ButtonAtom
     >
   {/if}
   <PlaybackMolecule preferences={voice.preferences} />
   {#if !voice.preferences.saved}<p role="alert">Could not save this assistant’s audio choices.</p>{/if}
   <div>
-    <input id="read-replies" type="checkbox" bind:checked={voice.autoRead} disabled={!speech.voices.length} />
+    <input id="read-replies" type="checkbox" bind:checked={voice.autoRead} disabled={!speech.selectedVoice} />
     <label for="read-replies">Read new replies aloud this session</label>
   </div>
   <ResourcesMolecule {voice} {status} />

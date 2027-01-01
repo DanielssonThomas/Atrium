@@ -63,8 +63,13 @@
   >
 {:else}<small>Release recognition after each turn.</small>{/if}
 <p>
-  Recognition · {voice.transcribing && resources.state === 'Ready' ? 'In use' : resources.state}<br />Playback
-  · {speech.queued ? status : speech.voices.length ? 'Ready (system)' : 'Unavailable'}
+  Recognition · {voice.transcribing && resources.state === 'Ready' ? 'In use' : resources.state}
+  {#if resources.lastRelease}
+    · Last release {resources.lastRelease.toLowerCase()}{/if}
+  <br />Playback · {speech.queued ? status : speech.selectedVoice ? 'Ready (system)' : 'Unavailable'}
+  {#if speech.lastPlayback}
+    · Last playback {speech.lastPlayback.toLowerCase()}{/if}
+  <br />Windows manages playback resources. Memory release is unknown.
 </p>
 {#if ['Release failed', 'Unavailable'].includes(resources.state)}<ButtonAtom onclick={() => resources.retry()}
     >Retry</ButtonAtom

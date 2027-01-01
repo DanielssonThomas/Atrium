@@ -1,0 +1,42 @@
+{
+  "productName": "Atrium Webviews",
+  "version": "0.1.0",
+  "identifier": "dev.atrium.webviews",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Atrium · WebView2 lab",
+        "width": 1220,
+        "height": 800,
+        "minWidth": 760,
+        "minHeight": 580,
+        "center": true,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'",
+      "capabilities": [
+        {
+          "identifier": "control-strip",
+          "webviews": [
+            "main"
+          ],
+          "permissions": [
+            "allow-place-views",
+            "core:event:allow-listen",
+            "core:event:allow-unlisten"
+          ]
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}

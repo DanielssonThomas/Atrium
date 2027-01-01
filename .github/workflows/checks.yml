@@ -6,11 +6,25 @@ concurrency:
   group: checks-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
-  docs:
+  windows:
     runs-on: windows-latest
-    timeout-minutes: 5
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - run: node tools/docs.mjs --check
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: rustup component add clippy rustfmt
+      - id: rust
+        run: '"compiler=$(rustc -V)" >> $env:GITHUB_OUTPUT'
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: ${{ runner.os }}-${{ runner.arch }}-${{ steps.rust.outputs.compiler }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - run: npm ci --no-audit --no-fund
+      - run: ./tools/verify.ps1

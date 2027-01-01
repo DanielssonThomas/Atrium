@@ -11,7 +11,7 @@ Svelte 5 with TypeScript is approved for the frontend. Follow the [frontend guid
 | Rust / Tauri 2 / Angular | Existing team patterns, typed components and services, familiar tooling and [new CLI Vitest default](https://angular.dev/guide/testing). Same native integration. | Considered and declined. Svelte offers direct component composition with fewer framework conventions. Both share the same host risk. |
 | Electron / Svelte 5 | Bundled Chromium, consistent engine and native WebContentsView controls. | Considered and declined. Reopening the host decision requires owner review, a measured reason and a fresh [security assessment](https://www.electronjs.org/docs/latest/tutorial/security). |
 
-No executable measurements exist yet. Tauri [WebviewBuilder](https://docs.rs/tauri/latest/tauri/webview/struct.WebviewBuilder.html) requires the unstable feature. Keep child webview creation, native bounds, focus and disposal in one platform adapter. Qualify each OS independently.
+The [Windows lab](../README.md#run-the-layout-lab) uses Tauri [WebviewBuilder](https://docs.rs/tauri/latest/tauri/webview/struct.WebviewBuilder.html) with the unstable feature. Keep child webview creation, native bounds, focus and disposal in one platform adapter. Qualify each OS independently.
 
 Use a small token set, accessible atoms, composed controls and typed surface renderers. Keep layout, cues and content separate. Use transform and opacity for cards and evaluate WebGL instanced petals against CSS 3D registered planes for depth, alpha and frame cost. Keep a static fallback on graphics loss. Stop hidden animation and [suspend eligible WebView2 content](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/performance). Preserve active media, pending forms and user-selected exceptions.
 
@@ -63,6 +63,18 @@ For each run, calculate 1% low FPS as 1,000 divided by the mean duration in mill
 
 Keep the process breakdown alongside each result. A passing shell measurement cannot qualify a combined setup. Investigate failures, optimize and retest the same workload before enabling the affected configuration. Changing an approved limit requires owner review.
 
+For private PresentMon captures use `--v1_metrics` and select the game process by PID. Check the main swapchain and confirm coverage of short-lived processes independently. Keep a separate JSON manifest outside the checkout for each layout and condition. Run `node tools/gaming/score.mjs path/to/rounds.json`. The top-level `pairs` array needs at least three entries in alternating order. Each entry has this shape.
+
+```json
+{
+  "order": ["baseline", "condition"],
+  "baseline": { "file": "alone.csv", "processId": 1234, "swapchain": "0xab" },
+  "condition": { "file": "visible.csv", "processId": 5678, "swapchain": "0xcd" }
+}
+```
+
+Use distinct captures for every run. The scorer excludes the first interval and requires 600 seconds of contiguous data. Treat its half-point margin around 3% as a screening aid. Repeat any uncertain or noisy result. The operator verifies the scene, order, independence, system load and actual process identities.
+
 ## Delivery practice
 *Keep changes isolated, checks fast and release evidence tied to the shipped build.*
 
@@ -70,7 +82,7 @@ After approval, use a clean issue branch or separate worktree from a recorded ba
 
 Initial application tests are unit tests only. Run [frontend enforcement](frontend.md#automated-enforcement) alongside native Rust tests. Resolve every [size review](frontend.md#review-and-checks) before merge and review new boundaries even when files are short. Use small fixtures, fake clocks and fake adapters. Exercise replay and ordering, stale permissions, unsupported media, interrupted focus, session rollback, billing deduplication and missing values. Add a focused regression before a repair. No provider, network, browser, desktop, screenshot, integration or end-to-end automation. Investigate flakes without retries. Manual qualification remains separate.
 
-Use one [standard hosted Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) workflow. Planning runs documentation checks only. Add locked installs, essential lint, type, unit and build jobs when code exists. Cache by OS, toolchain and lock digest. Cancel superseded PR runs. Use read-only permissions, no secrets, paid runners or routine artifact uploads. Windows first. Add macOS only when actively targeted.
+Use one [standard hosted Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) workflow for locked installs and the same verification as the Windows lab. Cache by OS, toolchain and lock digest. Cancel superseded PR runs. Use read-only permissions, no secrets, paid runners or routine artifact uploads. Windows first. Add macOS only when actively targeted.
 
 Prefer shared Node or Rust tooling. A developer preflight reports missing Rust, Windows build tools, WebView2, selected JS toolchain or Apple SDK with fixes. Ordinary users get a [Windows installer](https://v2.tauri.app/distribute/windows-installer/) with checked WebView2 provisioning, explicit offline path and signed update verification. On a clean standard-user account test install, denied permissions, offline repair, upgrade, rollback and uninstall preserving user data. Check keyboard, screen reader, reduced motion, scale, wake, real receipts and resource gates. Later repeat on actual Mac hardware with WKWebView, microphone and audio consent, Keychain, architecture-specific dependencies, [signing and notarization](https://v2.tauri.app/distribute/sign/macos/), VoiceOver and Instruments.
 

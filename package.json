@@ -1,0 +1,26 @@
+{
+  "name": "atrium-layout",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.json && biome lint src vite.config.ts",
+    "test": "node --test tools/gaming/score.test.mjs && vitest run src",
+    "verify": "pwsh -NoProfile -File tools/verify.ps1"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2",
+    "@sveltejs/vite-plugin-svelte": "^6",
+    "prettier": "^3",
+    "prettier-plugin-svelte": "^3",
+    "svelte": "^5",
+    "svelte-check": "^4",
+    "typescript": "^5",
+    "vite": "^7",
+    "vitest": "^4"
+  }
+}

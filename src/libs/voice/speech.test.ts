@@ -1,0 +1,58 @@
+// @vitest-environment jsdom
+import { expect, it, vi } from 'vitest';
+import { Speech } from './speech.svelte';
+import { Voice } from './voice.svelte';
+
+it('speaks only fresh opted-in answers and abandons a pending read across mute', () => {
+  const voice = new Voice({ prepare: vi.fn(), release: vi.fn(), transcribe: vi.fn() }, vi.fn());
+  const speak = vi.spyOn(voice.speech, 'read').mockImplementation(() => {});
+  const visible = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  try {
+    voice.reader()('silent');
+    voice.autoRead = true;
+    const interrupted = voice.reader();
+    voice.setMuted(true);
+    voice.setMuted(false);
+    interrupted('old');
+    expect(speak).not.toHaveBeenCalled();
+    const current = voice.reader();
+    current('new');
+    current('replayed');
+    expect(speak).toHaveBeenCalledExactlyOnceWith('new');
+  } finally {
+    visible.mockRestore();
+    voice.dispose();
+  }
+});
+
+it('stops active playback on output loss and ignores its late end', () => {
+  const voices: SpeechSynthesisVoice[] = [];
+  const speak = vi.fn();
+  const devices = new EventTarget();
+  vi.stubGlobal('navigator', { mediaDevices: devices });
+  vi.stubGlobal(
+    'speechSynthesis',
+    Object.assign(new EventTarget(), { speak, cancel: vi.fn(), getVoices: () => voices }),
+  );
+  vi.stubGlobal('SpeechSynthesisUtterance', class {});
+  const voice = new Speech(vi.fn());
+  try {
+    voices.push({ default: true, localService: true, name: 'Local', voiceURI: 'local', lang: 'en-US' });
+    speechSynthesis.dispatchEvent(new Event('voiceschanged'));
+    voice.read('First');
+    const first = speak.mock.calls[0][0];
+    first.onstart();
+    devices.dispatchEvent(new Event('devicechange'));
+    expect(voice.talking).toBe(false);
+    voice.read('Second');
+    const second = speak.mock.calls[1][0];
+    second.onstart();
+    first.onend();
+    expect(voice.talking).toBe(true);
+    second.onend();
+    expect(voice.talking).toBe(false);
+  } finally {
+    voice.dispose();
+    vi.unstubAllGlobals();
+  }
+});

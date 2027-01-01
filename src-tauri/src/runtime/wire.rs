@@ -159,12 +159,23 @@ pub struct Snapshot {
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 pub struct Context {
+    #[cfg_attr(test, ts(optional = nullable))]
+    pub handoff: Option<String>,
     pub observed: Option<u32>,
     pub last_input: Option<u32>,
     pub last_output: Option<u32>,
     pub tokens: Option<u32>,
     pub limit: Option<u32>,
     pub source: Option<String>,
+}
+
+#[derive(Serialize, serde::Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Compression {
+    pub enabled: bool,
+    pub ratio: f64,
+    pub selected: f64,
+    pub cap: Option<u32>,
 }
 
 #[derive(Serialize, Clone)]
@@ -196,6 +207,7 @@ fn runtime_types_match_renderer() {
         Archived::decl(),
         Snapshot::decl(),
         Context::decl(),
+        Compression::decl(),
         Progress::decl(),
         crate::limits::Limits::decl(),
         crate::speech::Recognizer::decl(),

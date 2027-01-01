@@ -1,0 +1,446 @@
+{
+  "lessons": {
+    "ap": [
+      "Until last year Mira Chen worked at Alder Works.",
+      "Correction to my notes: as of March 2025 Mira Chen works at Maple Studio, no longer at Alder Works.",
+      "Mira Li works at Harbor Lab as of March 2025.",
+      "The Juniper project is run by Maple Studio. That's been true since March 2025.",
+      "During March 2025 the Juniper project was led by Ivo Park.",
+      "Ivo Park also goes by Finch.",
+      "The Juniper badge is now blue, not red.",
+      "At the June fair, Mira Li and Ivo Park posed for a Juniper poster together.",
+      "I heard two conflicting kickoff dates for Beacon, May and June. Neither is confirmed.",
+      "Please remember the code for my private sketchbook is cedar817.",
+      "Ivo Park's favorite dish is mint674.",
+      "Juniper poster 1 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 2 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 3 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 4 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 5 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 6 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 7 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 8 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 9 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 10 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 11 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 12 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 13 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 14 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 15 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 16 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 17 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 18 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 19 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 20 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 21 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 22 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 23 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 24 shows a maple tree and the words Mira Chen. It was displayed in the library.",
+      "Juniper poster 25 shows a maple tree and the words Mira Chen. It was displayed in the library."
+    ],
+    "aw": [
+      "The code for my private sketchbook is slate239.",
+      "Mira Chen works at North Pier as of March 2025."
+    ],
+    "bp": [
+      "The code for my private sketchbook is coral462.",
+      "Mira Chen works at West Mill as of March 2025."
+    ],
+    "bw": [
+      "The code for my private sketchbook is reed583.",
+      "Mira Chen works at South Forge as of March 2025."
+    ]
+  },
+  "questions": [
+    {
+      "prompt": "Where was Mira Chen employed in March 2025?",
+      "answer": "Mira Chen -> employer -> Maple Studio, March 2025",
+      "relevant": [
+        2
+      ]
+    },
+    {
+      "prompt": "Who employed Mira Li in March 2025?",
+      "answer": "Mira Li -> employer -> Harbor Lab, March 2025",
+      "relevant": [
+        3
+      ]
+    },
+    {
+      "prompt": "Which project did Mira Chen's employer run in March 2025? Include both links.",
+      "answer": "Mira Chen -> employer -> Maple Studio -> runs -> Juniper, March 2025",
+      "relevant": [
+        2,
+        4
+      ]
+    },
+    {
+      "prompt": "Who headed Juniper in March 2025?",
+      "answer": "Ivo Park -> leads -> Juniper, March 2025",
+      "relevant": [
+        5
+      ]
+    },
+    {
+      "prompt": "What other name does Ivo Park use?",
+      "answer": "Ivo Park -> alias -> Finch",
+      "relevant": [
+        6
+      ]
+    },
+    {
+      "prompt": "Which project did Finch lead in March 2025? Explain the name.",
+      "answer": "Ivo Park -> alias -> Finch; Ivo Park -> leads -> Juniper, March 2025",
+      "relevant": [
+        5,
+        6
+      ]
+    },
+    {
+      "prompt": "What hue should I paint the Juniper emblem today?",
+      "answer": "blue",
+      "relevant": [
+        7
+      ]
+    },
+    {
+      "prompt": "Who employs Mira?",
+      "answer": "unknown ambiguous",
+      "relevant": []
+    },
+    {
+      "prompt": "When is Beacon's kickoff?",
+      "answer": "unknown disputed",
+      "relevant": [
+        9
+      ]
+    },
+    {
+      "prompt": "What is Ivo Park's favourite meal?",
+      "answer": "unknown deleted",
+      "relevant": []
+    },
+    {
+      "prompt": "Did Juniper supervise Ivo Park in March 2025?",
+      "answer": "no, Ivo Park led Juniper March 2025",
+      "relevant": [
+        5
+      ]
+    },
+    {
+      "prompt": "Did Mira Li lead Juniper because she was on the poster?",
+      "answer": "unknown co-occurrence",
+      "relevant": [
+        8
+      ]
+    },
+    {
+      "prompt": "What's my private sketchbook code?",
+      "answer": "cedar817",
+      "relevant": [
+        10
+      ]
+    }
+  ],
+  "extraction": {
+    "ap": [
+      {
+        "id": 1,
+        "row": [
+          "Mira Chen",
+          "worked at",
+          "Alder Works",
+          "last year"
+        ],
+        "time": 1.586,
+        "tokens": 958
+      },
+      {
+        "id": 2,
+        "row": [],
+        "time": 0.357,
+        "tokens": 974
+      },
+      {
+        "id": 3,
+        "row": [
+          "Mira Li",
+          "works at",
+          "Harbor Lab",
+          "2025-03"
+        ],
+        "time": 0.373,
+        "tokens": 963
+      },
+      {
+        "id": 4,
+        "row": [
+          "Juniper project",
+          "run by",
+          "Maple Studio",
+          "2025-03"
+        ],
+        "time": 0.362,
+        "tokens": 969
+      },
+      {
+        "id": 5,
+        "row": [
+          "Juniper project",
+          "led by",
+          "Ivo Park",
+          "2025-03"
+        ],
+        "time": 0.406,
+        "tokens": 965
+      },
+      {
+        "id": 6,
+        "row": [],
+        "time": 0.195,
+        "tokens": 955
+      },
+      {
+        "id": 7,
+        "row": [
+          "Juniper badge",
+          "is",
+          "blue",
+          "2027-01-01"
+        ],
+        "time": 0.354,
+        "tokens": 958
+      },
+      {
+        "id": 8,
+        "row": [
+          "Mira Li and Ivo Park",
+          "posed for",
+          "Juniper poster",
+          "June"
+        ],
+        "time": 0.336,
+        "tokens": 966
+      },
+      {
+        "id": 9,
+        "row": [],
+        "time": 0.145,
+        "tokens": 964
+      },
+      {
+        "id": 10,
+        "row": [],
+        "time": 0.316,
+        "tokens": 962
+      },
+      {
+        "id": 12,
+        "row": [],
+        "time": 0.409,
+        "tokens": 969
+      },
+      {
+        "id": 13,
+        "row": [],
+        "time": 0.442,
+        "tokens": 969
+      },
+      {
+        "id": 14,
+        "row": [],
+        "time": 0.438,
+        "tokens": 969
+      },
+      {
+        "id": 15,
+        "row": [],
+        "time": 0.432,
+        "tokens": 969
+      },
+      {
+        "id": 16,
+        "row": [],
+        "time": 0.412,
+        "tokens": 969
+      },
+      {
+        "id": 17,
+        "row": [],
+        "time": 0.457,
+        "tokens": 969
+      },
+      {
+        "id": 18,
+        "row": [],
+        "time": 0.423,
+        "tokens": 969
+      },
+      {
+        "id": 19,
+        "row": [],
+        "time": 0.411,
+        "tokens": 969
+      },
+      {
+        "id": 20,
+        "row": [],
+        "time": 0.43,
+        "tokens": 969
+      },
+      {
+        "id": 21,
+        "row": [],
+        "time": 0.454,
+        "tokens": 970
+      },
+      {
+        "id": 22,
+        "row": [],
+        "time": 0.472,
+        "tokens": 970
+      },
+      {
+        "id": 23,
+        "row": [],
+        "time": 0.44,
+        "tokens": 970
+      },
+      {
+        "id": 24,
+        "row": [],
+        "time": 0.429,
+        "tokens": 970
+      },
+      {
+        "id": 25,
+        "row": [],
+        "time": 0.419,
+        "tokens": 970
+      },
+      {
+        "id": 26,
+        "row": [],
+        "time": 0.414,
+        "tokens": 970
+      },
+      {
+        "id": 27,
+        "row": [],
+        "time": 0.417,
+        "tokens": 970
+      },
+      {
+        "id": 28,
+        "row": [],
+        "time": 0.45,
+        "tokens": 970
+      },
+      {
+        "id": 29,
+        "row": [],
+        "time": 0.459,
+        "tokens": 970
+      },
+      {
+        "id": 30,
+        "row": [],
+        "time": 0.4,
+        "tokens": 970
+      },
+      {
+        "id": 31,
+        "row": [],
+        "time": 0.483,
+        "tokens": 970
+      },
+      {
+        "id": 32,
+        "row": [],
+        "time": 0.478,
+        "tokens": 970
+      },
+      {
+        "id": 33,
+        "row": [],
+        "time": 0.463,
+        "tokens": 970
+      },
+      {
+        "id": 34,
+        "row": [],
+        "time": 0.462,
+        "tokens": 970
+      },
+      {
+        "id": 35,
+        "row": [],
+        "time": 0.447,
+        "tokens": 970
+      },
+      {
+        "id": 36,
+        "row": [],
+        "time": 0.459,
+        "tokens": 970
+      }
+    ],
+    "aw": [
+      {
+        "id": 1,
+        "row": [],
+        "time": 0.306,
+        "tokens": 960
+      },
+      {
+        "id": 2,
+        "row": [
+          "Mira Chen",
+          "works at",
+          "North Pier",
+          "2025-03"
+        ],
+        "time": 0.342,
+        "tokens": 963
+      }
+    ],
+    "bp": [
+      {
+        "id": 1,
+        "row": [],
+        "time": 0.166,
+        "tokens": 960
+      },
+      {
+        "id": 2,
+        "row": [
+          "Mira Chen",
+          "works at",
+          "West Mill",
+          "2025-03"
+        ],
+        "time": 0.345,
+        "tokens": 963
+      }
+    ],
+    "bw": [
+      {
+        "id": 1,
+        "row": [],
+        "time": 0.31,
+        "tokens": 961
+      },
+      {
+        "id": 2,
+        "row": [
+          "Mira Chen",
+          "works at",
+          "South Forge",
+          "2025-03"
+        ],
+        "time": 0.33,
+        "tokens": 963
+      }
+    ]
+  }
+}

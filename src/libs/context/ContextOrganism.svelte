@@ -1,5 +1,7 @@
 <script lang="ts">
   import { ButtonAtom } from '../ui/button';
+  import ContinuityMolecule from './ContinuityMolecule.svelte';
+  import type { Compression } from '../native';
   import { contextUsage } from './contextUsage';
 
   let {
@@ -10,6 +12,10 @@
     source,
     busy,
     restart,
+    renew,
+    handoff,
+    compression,
+    refresh,
     hasDraft,
     observed = null,
     lastInput = null,
@@ -22,6 +28,10 @@
     source: string | null;
     busy: boolean;
     restart: (expected: string) => Promise<void>;
+    renew?: (expected: string, note: string) => Promise<void>;
+    handoff?: string | null;
+    compression?: (expected: string, percent?: number, previous?: number) => Promise<Compression>;
+    refresh?: () => Promise<void>;
     hasDraft: boolean;
     observed?: number | null;
     lastInput?: number | null;
@@ -96,6 +106,12 @@
     <summary>Session details</summary>
     <p>Session: {session || 'Unknown'}</p>
   </details>
+  {#if handoff}
+    <article>
+      <h4>Next message includes this handoff</h4>
+      <p style="white-space: pre-wrap; overflow-wrap: anywhere">{handoff}</p>
+    </article>
+  {/if}
   {#if confirming}
     <p>
       Start a fresh conversation? Messages, approvals and handoff do not transfer. Your profile, usage, memory
@@ -104,6 +120,9 @@
     <ButtonAtom disabled={pending} onclick={() => (confirming = false)}>Cancel</ButtonAtom>
     <ButtonAtom disabled={pending || busy || !session} onclick={start}>Start fresh conversation</ButtonAtom>
   {:else}
+    {#key session}
+      <ContinuityMolecule {session} {busy} {renew} {compression} {refresh} />
+    {/key}
     <ButtonAtom disabled={pending || busy || !session} onclick={() => (confirming = true)}
       >Start fresh…</ButtonAtom
     >

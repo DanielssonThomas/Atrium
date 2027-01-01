@@ -101,6 +101,7 @@ impl Session {
                 payload["api_text"] = format!("{prefix}{message}").into();
             }
         }
+        self.carry_handoff(db, &mut payload)?;
         if turn.text.starts_with('/') {
             Self::admit_skill_text(&turn.text, &mut payload, turn.png.is_some())?;
         }
@@ -121,7 +122,9 @@ impl Session {
             let fingerprint = if turn.text.starts_with('/') {
                 field(&payload, "text")?
             } else {
-                payload["api_text"].as_str().unwrap_or(&turn.text)
+                payload["api_text"]
+                    .as_str()
+                    .unwrap_or(field(&payload, "text")?)
             };
             db.begin(&turn.operation, &self.id, fingerprint)?;
         }

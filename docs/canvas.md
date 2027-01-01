@@ -26,6 +26,10 @@ When narration focuses a browser, expand it from its anchor and move or resize n
 
 On cue end, interruption or exit, restore untouched bounds. Preserve changes made by the user during narration. Keep the same live instances and keyboard focus unless the user moves focus. Respect reduced motion. The scene controller chooses bounds and the native adapter confirms them. A browser page never positions its neighbors.
 
+With `--workspace-mcp`, a browser card's `source` is an HTTPS URL with a dotted hostname and no credentials, or `atrium:sample` for the local fixture. Opening a card presents the address for review. Only a local click starts the private WebView2 instance. Changing the content requires fresh approval. Two cards can show the same address independently. Cross-origin navigation, device permissions, downloads and pop-ups are blocked. A blocked request is marked on that card. Review the source before opening a replacement.
+
+Use `focus` to expand the anchor, `full` for the whole safe area and `restore` to return. A snapshot reports each live page's status, focus, denied requests and measured bounds without exposing its contents. A layout receipt confirms geometry separately from page readiness.
+
 ## Lotus and activity
 *Motion follows real input, work and output independently.*
 

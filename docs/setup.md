@@ -94,6 +94,10 @@ Hermes stages the bytes under the active profile. The GUI worker reads admitted 
 
 Beside input show the actual model and a quiet context ring. Expand for session, source, timestamp, used, capacity, remaining and separate last-turn usage. Use the same definitions as [Statistics](statistics.md#measurement-rules). Distinguish a configured or estimated limit from measured usage. Unknown is never empty.
 
+In **Context**, review the local handoff note before choosing **Renew conversation**. Automatic renewal is off. Unresolved foreground work or decisions block renewal. Atrium rechecks the original conversation and protects the reviewed note and journal references with Windows user encryption in the profile database. Renewal sends no prompt. Your next message includes the note in Hermes history. Keep credentials and approval instructions out of it. **Start fresh** skips the note and keeps the original conversation in history.
+
+Compression settings change the local profile default for new conversations. Check the model threshold and token cap for overrides. Hermes may summarize earlier messages and omit details. Saving does not force a summary. Use **Refresh context** to read the latest reported window.
+
 | Action | Contract |
 |---|---|
 | [Native compaction](https://hermesagent.com/docs/developer-guide/context-compression-and-caching) | Keep supported threshold controls. Show effective settings, changed context and summary risk. Compression may preserve logical session identity. Record overhead separately. |

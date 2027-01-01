@@ -1,3 +1,5 @@
+pub mod dock;
+mod policy;
 use crate::{
     pages::Pages,
     placement::{Pane, Placement, Tile},

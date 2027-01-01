@@ -47,11 +47,13 @@ fn main() {
         .manage(Mutex::new(BrowserPair::default()))
         .manage(runtime::Broker::default())
         .manage(workspace::Bridge::default())
+        .manage(browser::dock::Dock::default())
         .manage(speech::Speech::default())
         .manage(wake::Wake::default())
         .manage(loopback::Monitor::default())
         .invoke_handler(tauri::generate_handler![
             lab_mode,
+            browser::dock::workspace_browsers,
             workspace::workspace_connect,
             workspace::workspace_disconnect,
             workspace::workspace_reply,
@@ -70,6 +72,7 @@ fn main() {
             runtime::server::import::register_model,
             runtime::set_preference_sharing,
             runtime::memory_report,
+            runtime::kanban::board_check,
             runtime::read_activity,
             runtime::forget_counts,
             loopback::start_output,
@@ -92,6 +95,7 @@ fn main() {
             runtime::reopen_session,
             runtime::read_skills,
             runtime::restart_session,
+            runtime::compression_policy,
             runtime::send_turn,
             runtime::resolve_turn,
             runtime::cancel_turn

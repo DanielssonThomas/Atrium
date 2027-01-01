@@ -18,6 +18,7 @@
   import ControlsOrganism from './ControlsOrganism.svelte';
   import SetupOrganism from './SetupOrganism.svelte';
   import HistoryOrganism from './HistoryOrganism.svelte';
+  import ActivityOrganism from './activity/ActivityOrganism.svelte';
   import StatisticsOrganism from './StatisticsOrganism.svelte';
   import { Appearance } from './appearance.svelte';
   import WorkspaceCanvasMolecule from './WorkspaceCanvasMolecule.svelte';
@@ -25,7 +26,7 @@
   import SettingsTabsMolecule from './SettingsTabsMolecule.svelte';
   import SettingsPreviewMolecule from './SettingsPreviewMolecule.svelte';
   import type { Section } from './settings';
-  import { commands, navigate, type Panel } from './panels';
+  import { commands, fullPage, navigate, type Panel } from './panels';
   import { ContextOrganism } from '../context';
 
   let {
@@ -47,11 +48,7 @@
   const look = new Appearance(id);
   const preview = $derived(panel === 'Appearance');
   const compact = $derived(panel === 'History' || (preview && look.compact));
-  const page = $derived(
-    panel === 'Memory' || panel === 'Statistics' || panel === 'Connection' || panel === 'Settings'
-      ? panel
-      : null,
-  );
+  const page = $derived(fullPage(panel));
   const drawer = $derived(!page && !!panel && panel !== 'History');
   const mode = $derived(
     desk.activity ??
@@ -141,6 +138,10 @@
       limit={session.snapshot?.context.limit ?? null}
       source={session.snapshot?.context.source ?? null}
       hasDraft={!!session.draft}
+      handoff={session.snapshot?.context?.handoff}
+      renew={(expected, note) => session.restart(expected, undefined, undefined, note)}
+      compression={(expected, percent, previous) => services.compression(id, expected, percent, previous)}
+      refresh={() => session.connect()}
       restart={(id) => session.restart(id)}
     />
   {:else if section === 'Data'}
@@ -218,6 +219,8 @@
               services.setPreferenceSharing(id, session.snapshot?.session ?? '', enabled)}
             forget={() => services.forgetCounts(id)}
           />
+        {:else if page === 'Activity'}
+          <ActivityOrganism profile={id} name={profiles.current.name} request={services.kanban} />
         {:else if page === 'Settings'}
           <SettingsTabsMolecule bind:active={() => tab, selectTab}>
             {#snippet children(section)}{@render preferences(section)}{/snippet}

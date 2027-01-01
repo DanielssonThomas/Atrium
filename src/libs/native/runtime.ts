@@ -15,8 +15,8 @@ export function createRuntime(profile: string, guidance: () => string) {
     reopen: (expected: string, target: string) =>
       invoke<Snapshot>('reopen_session', { profile, expected, target }),
     resume: () => invoke<Snapshot>('resume_session', { profile }),
-    restart: (expected: string, model?: string, provider?: Provider) =>
-      invoke<Snapshot>('restart_session', { profile, expected, model, provider }),
+    restart: (expected: string, model?: string, provider?: Provider, handoff?: string) =>
+      invoke<Snapshot>('restart_session', { profile, expected, model, provider, handoff }),
     resolve: (recovery: string) => invoke<Snapshot>('resolve_turn', { profile, recovery }),
     cancel: (operation: string, recovered: boolean) =>
       invoke<void>('cancel_turn', { profile, operation, recovered }),

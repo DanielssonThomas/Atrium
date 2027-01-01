@@ -14,7 +14,7 @@ use windows::Win32::{
     },
 };
 
-fn with_controller(
+pub(crate) fn with_controller(
     view: &Webview,
     action: impl FnOnce(ICoreWebView2Controller) -> windows::core::Result<()> + Send + 'static,
 ) -> Result<(), String> {

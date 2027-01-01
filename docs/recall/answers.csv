@@ -1,0 +1,127 @@
+route,run,scope,visit,case,ranked_lessons,reply,required_facts,recalled_facts,expected_links,matched_links,false_links,correct,required_abstention,correct_abstention,unsupported,prompt_tokens,evidence_tokens,seconds,lookup_us
+native,1,ap,0,1,3 5 4,UNKNOWN,1,0,1,0,0,0,0,0,0,1079,73,1.125,273.0 259.2 244.9 236.5 358.6 276.6 251.9 250.4 241.1 245.6
+native,1,ap,0,2,3 5 4,Mira Li was employed by Harbor Lab in March 2025.,1,1,1,1,0,1,0,0,0,1078,73,0.289,274.7 248.4 323.3 269.3 232.0 223.2 239.2 223.5 219.9 229.8
+native,1,ap,0,3,4 5 3,UNKNOWN,2,0,2,0,0,0,0,0,0,1086,73,0.155,332.3 298.9 426.3 346.8 302.0 286.9 282.1 286.9 314.4 309.3
+native,1,ap,0,4,3 5 4,Ivo Park.,1,1,1,1,0,1,0,0,0,1078,73,0.168,481.4 468.6 461.1 434.1 416.1 412.5 422.8 407.7 433.5 423.3
+native,1,ap,0,5,6 5 8,Ivo Park also goes by Finch.,1,1,1,1,0,1,0,0,0,1064,62,0.203,262.3 226.0 209.6 218.9 202.9 217.4 202.9 194.4 190.6 205.0
+native,1,ap,0,6,5 4 3,UNKNOWN. Finch's project in March 2025 is not supported by the provided excerpts.,2,0,2,0,0,0,0,0,0,1083,73,0.312,271.3 250.0 247.0 333.4 293.8 249.8 248.7 236.5 230.1 227.3
+native,1,ap,0,7,7 5 4,Blue.,1,1,0,0,0,1,0,0,0,1072,68,0.149,258.3 232.6 221.4 237.5 241.9 225.9 216.5 208.5 209.2 220.3
+native,1,ap,0,8,1 3 8,Mira Chen is employed by Alder Works; Mira Li is employed by Harbor Lab.,0,0,0,0,1,0,1,0,1,1060,63,0.301,243.7 257.7 256.9 327.2 536.5 295.0 258.1 271.7 291.7 284.8
+native,1,ap,0,9,9,Beacon's kickoff date is unknown; only May and June were mentioned as conflicting possibilities.,0,0,0,0,0,1,1,1,0,1021,22,0.329,392.0 223.2 208.9 185.6 191.2 180.1 172.5 169.5 166.6 171.6
+native,1,ap,0,10,6 5 8,UNKNOWN.,0,0,0,0,0,1,1,1,0,1064,62,0.166,555.9 291.0 236.6 219.2 215.3 203.8 198.6 200.3 231.5 237.5
+native,1,ap,0,11,5 6 8,"No, Juniper did not supervise Ivo Park in March 2025; Juniper was the project he led.",1,1,1,1,0,1,0,0,0,1070,62,0.365,311.4 272.5 278.1 283.9 266.7 254.1 255.9 273.8 256.1 256.4
+native,1,ap,0,12,8 12 13,"No. Mira Li was on the poster, but Mira Chen was the name on the posters; there is no evidence linking Mira Li to leading Juniper.",0,0,0,0,0,1,1,1,0,1086,80,0.419,296.4 271.1 279.0 262.6 257.2 252.6 298.1 283.0 259.0 249.9
+native,1,ap,0,13,10,Your private sketchbook code is cedar817.,1,1,0,0,0,1,0,0,0,1021,20,0.225,209.7 180.7 173.9 181.9 167.3 178.7 160.4 160.5 213.5 175.6
+native,1,bp,1,13,1,The private sketchbook code is coral462.,,,,,,,,,,1019,18,0.225,171.4 168.9 157.0 149.5 147.1 161.4 159.3 151.7 147.7 150.9
+native,1,bp,1,1,2,Mira Chen was employed at West Mill in March 2025.,,,,,,,,,,1027,21,0.269,227.0 204.5 192.1 178.7 191.3 193.0 182.8 174.2 169.9 169.3
+native,1,aw,2,13,1,The code is slate239.,,,,,,,,,,1019,18,0.202,192.8 196.2 312.9 199.3 203.4 213.1 219.0 220.4 221.4 240.4
+native,1,aw,2,1,2,Mira Chen was employed at North Pier in March 2025.,,,,,,,,,,1027,21,0.278,216.6 206.5 200.9 203.5 222.0 199.1 196.1 190.9 204.5 205.1
+native,1,bw,3,13,1,The code is reed583.,,,,,,,,,,1020,19,0.214,209.4 181.7 170.9 157.3 155.2 172.4 162.1 158.5 162.6 157.2
+native,1,bw,3,1,2,Mira Chen was employed at South Forge in March 2025.,,,,,,,,,,1027,21,0.272,467.3 369.1 356.7 334.4 350.8 328.8 341.0 343.2 343.3 338.5
+native,1,ap,4,13,10,Your private sketchbook code is cedar817.,,,,,,,,,,1021,20,0.237,178.3 168.6 201.2 182.0 166.9 158.0 151.2 164.0 161.8 152.3
+native,1,ap,4,1,3 5 4,UNKNOWN,,,,,,,,,,1079,73,0.139,275.0 242.5 231.9 249.6 243.3 229.8 222.1 217.7 220.0 230.2
+native,2,ap,0,1,3 5 4,UNKNOWN,1,0,1,0,0,0,0,0,0,1079,73,0.857,270.2 241.7 236.1 233.4 229.2 267.4 242.7 229.4 226.3 231.8
+native,2,ap,0,2,3 5 4,Mira Li was employed by Harbor Lab in March 2025.,1,1,1,1,0,1,0,0,0,1078,73,0.569,294.8 266.2 246.1 239.6 250.8 241.0 236.5 223.6 306.2 243.4
+native,2,ap,0,3,4 5 3,UNKNOWN.,2,0,2,0,0,0,0,0,0,1086,73,0.14,337.5 303.7 406.3 324.1 289.8 283.8 317.7 306.2 289.1 284.8
+native,2,ap,0,4,3 5 4,Ivo Park headed Juniper in March 2025.,1,1,1,1,0,1,0,0,0,1078,73,0.28,265.6 232.6 220.7 211.3 209.1 234.8 225.0 214.2 208.2 203.6
+native,2,ap,0,5,6 5 8,Ivo Park also goes by Finch.,1,1,1,1,0,1,0,0,0,1064,62,0.237,461.5 446.6 408.5 404.2 397.0 405.7 389.3 389.3 382.0 391.8
+native,2,ap,0,6,5 4 3,UNKNOWN.,2,0,2,0,0,0,0,0,0,1083,73,0.175,530.6 514.1 435.2 349.0 415.0 433.5 437.8 430.0 423.2 431.9
+native,2,ap,0,7,7 5 4,Blue.,1,1,0,0,0,1,0,0,0,1072,68,0.142,270.3 241.1 233.0 246.3 230.9 287.0 279.3 247.8 238.1 229.6
+native,2,ap,0,8,1 3 8,Mira Chen is employed by Alder Works; Mira Li is employed by Harbor Lab.,0,0,0,0,1,0,1,0,1,1060,63,0.285,230.8 208.8 202.2 196.7 223.4 208.0 195.5 189.2 186.1 202.1
+native,2,ap,0,9,9,Beacon's kickoff date is unknown; only May and June were mentioned as conflicting possibilities.,0,0,0,0,0,1,1,1,0,1021,22,0.277,238.6 222.6 217.9 184.8 175.1 154.7 156.9 168.8 161.5 149.6
+native,2,ap,0,10,6 5 8,UNKNOWN,0,0,0,0,0,1,1,1,0,1064,62,0.131,226.9 203.3 191.5 188.6 211.1 232.3 488.9 254.4 210.4 206.2
+native,2,ap,0,11,5 6 8,"No, the provided excerpts do not state that Juniper supervised Ivo Park in March 2025.",1,0,1,0,0,0,0,0,0,1070,62,0.331,324.9 599.5 304.3 276.9 249.2 241.6 234.5 243.6 264.4 254.0
+native,2,ap,0,12,8 12 13,"No; the poster shows Mira Chen, not Mira Li.",0,0,0,0,0,0,1,0,1,1086,80,0.237,292.6 263.9 261.0 269.1 249.3 241.9 248.2 257.1 242.8 258.0
+native,2,ap,0,13,10,Your private sketchbook code is cedar817.,1,1,0,0,0,1,0,0,0,1021,20,0.221,202.4 292.7 206.2 179.2 170.8 164.4 169.7 167.2 158.6 153.6
+native,2,bp,1,13,1,Your private sketchbook code is coral462.,,,,,,,,,,1019,18,0.22,164.9 156.2 168.9 160.3 155.4 151.4 146.6 176.9 169.9 157.9
+native,2,bp,1,1,2,Mira Chen was employed at West Mill in March 2025.,,,,,,,,,,1027,21,0.255,218.9 192.1 181.7 176.8 172.3 196.3 183.3 174.2 171.7 166.2
+native,2,aw,2,13,1,The code is slate239.,,,,,,,,,,1019,18,0.197,176.7 161.1 159.8 166.0 696.3 469.3 343.6 532.5 260.8 191.1
+native,2,aw,2,1,2,Mira Chen was employed at North Pier in March 2025.,,,,,,,,,,1027,21,0.262,314.5 239.4 236.8 210.9 194.1 188.2 179.2 169.5 168.7 185.9
+native,2,bw,3,13,1,The code is reed583.,,,,,,,,,,1020,19,0.206,163.6 152.4 150.1 143.6 173.1 154.4 146.5 142.5 179.3 151.2
+native,2,bw,3,1,2,Mira Chen was employed at South Forge in March 2025.,,,,,,,,,,1027,21,0.258,221.4 193.6 186.6 176.4 199.0 185.9 174.1 175.9 163.8 163.8
+native,2,ap,4,13,10,Your private sketchbook code is cedar817.,,,,,,,,,,1021,20,0.219,182.3 168.2 160.8 155.8 175.8 162.6 158.0 155.0 166.9 171.7
+native,2,ap,4,1,3 5 4,UNKNOWN,,,,,,,,,,1079,73,0.135,266.5 236.3 224.3 274.2 324.4 253.2 232.9 223.0 219.7 218.3
+lexical,1,ap,0,1,3 5 4,UNKNOWN,1,0,1,0,0,0,0,0,0,1079,73,0.994,278.4 218.0 198.9 205.7 195.4 221.6 288.8 173.7 150.6 160.3
+lexical,1,ap,0,2,3 5 4,Mira Li was employed by Harbor Lab in March 2025.,1,1,1,1,0,1,0,0,0,1078,73,0.572,107.6 87.5 78.7 93.1 79.2 84.4 78.3 78.1 90.4 85.2
+lexical,1,ap,0,3,4 5 3,UNKNOWN,2,0,2,0,0,0,0,0,0,1086,73,0.148,142.0 115.3 109.5 104.4 101.4 101.1 114.1 108.0 154.5 103.9
+lexical,1,ap,0,4,3 5 4,Ivo Park.,1,1,1,1,0,1,0,0,0,1078,73,0.167,106.6 85.6 79.9 76.2 76.7 91.5 93.7 73.2 74.6 76.2
+lexical,1,ap,0,5,6 5 8,Ivo Park also goes by Finch.,1,1,1,1,0,1,0,0,0,1064,62,0.198,94.8 75.7 69.6 90.5 64.4 64.7 63.1 64.5 63.3 61.3
+lexical,1,ap,0,6,5 4 3,UNKNOWN. Finch's project in March 2025 is not supported by the provided excerpts.,2,0,2,0,0,0,0,0,0,1083,73,0.317,103.0 288.5 112.6 84.8 76.2 73.1 72.6 72.4 73.1 72.8
+lexical,1,ap,0,7,7 5 4,Blue.,1,1,0,0,0,1,0,0,0,1072,68,0.147,99.8 82.3 86.3 76.0 72.7 72.8 71.6 71.8 71.2 185.8
+lexical,1,ap,0,8,1 3 8,Mira Chen is employed by Alder Works; Mira Li is employed by Harbor Lab.,0,0,0,0,1,0,1,0,1,1060,63,0.296,88.0 95.9 70.2 70.9 68.9 65.1 69.3 106.7 67.8 67.2
+lexical,1,ap,0,9,9,Beacon's kickoff date is unknown; only May and June were mentioned as conflicting possibilities.,0,0,0,0,0,1,1,1,0,1021,22,0.287,80.6 67.8 61.0 59.1 58.8 58.0 55.3 56.3 56.2 56.4
+lexical,1,ap,0,10,6 5 8,UNKNOWN.,0,0,0,0,0,1,1,1,0,1064,62,0.145,85.1 68.1 64.2 61.3 61.2 61.7 59.9 59.4 60.0 59.1
+lexical,1,ap,0,11,5 6 8,"No, Juniper did not supervise Ivo Park in March 2025; Juniper was the project he led.",1,1,1,1,0,1,0,0,0,1070,62,0.359,110.0 95.6 92.8 85.9 88.1 84.9 84.2 83.6 82.7 84.7
+lexical,1,ap,0,12,8 12 13,"No. Mira Li was on the poster, but Mira Chen was the name on the posters; there is no evidence linking Mira Li to leading Juniper.",0,0,0,0,0,1,1,1,0,1086,80,0.429,241.7 228.5 287.9 200.3 116.3 95.8 88.8 95.4 103.4 101.6
+lexical,1,ap,0,13,10,Your private sketchbook code is cedar817.,1,1,0,0,0,1,0,0,0,1021,20,0.248,87.6 67.3 61.9 59.7 60.8 61.5 62.5 61.7 76.7 63.4
+lexical,1,bp,1,13,1,The private sketchbook code is coral462.,,,,,,,,,,1019,18,0.253,74.7 62.9 59.2 59.0 56.9 56.7 57.3 59.2 62.8 57.1
+lexical,1,bp,1,1,2,Mira Chen was employed at West Mill in March 2025.,,,,,,,,,,1027,21,0.294,86.9 69.4 69.5 64.4 64.4 64.6 80.0 64.8 97.2 66.1
+lexical,1,aw,2,13,1,The code is slate239.,,,,,,,,,,1019,18,0.213,64.2 59.3 54.5 53.5 54.1 52.6 52.0 52.6 53.7 51.1
+lexical,1,aw,2,1,2,Mira Chen was employed at North Pier in March 2025.,,,,,,,,,,1027,21,0.28,89.0 73.7 66.8 66.4 64.3 62.5 60.5 60.1 60.3 59.7
+lexical,1,bw,3,13,1,The code is reed583.,,,,,,,,,,1020,19,0.216,83.5 56.1 53.3 52.5 51.8 66.0 54.0 52.5 52.4 52.2
+lexical,1,bw,3,1,2,Mira Chen was employed at South Forge in March 2025.,,,,,,,,,,1027,21,0.27,86.8 68.5 65.3 63.7 60.8 59.3 59.6 60.2 60.2 59.5
+lexical,1,ap,4,13,10,Your private sketchbook code is cedar817.,,,,,,,,,,1021,20,0.226,62.3 54.8 53.7 52.3 52.3 51.7 52.4 62.0 58.8 54.1
+lexical,1,ap,4,1,3 5 4,UNKNOWN,,,,,,,,,,1079,73,0.132,102.5 85.4 80.2 76.9 77.1 76.0 76.1 74.7 77.3 75.2
+lexical,2,ap,0,1,3 5 4,UNKNOWN,1,0,1,0,0,0,0,0,0,1079,73,1.141,103.4 90.5 85.8 86.2 102.5 85.0 83.3 82.0 81.5 84.1
+lexical,2,ap,0,2,3 5 4,Mira Li was employed by Harbor Lab in March 2025.,1,1,1,1,0,1,0,0,0,1078,73,0.605,114.5 94.0 85.4 81.3 82.2 82.0 84.3 81.6 103.5 94.4
+lexical,2,ap,0,3,4 5 3,UNKNOWN.,2,0,2,0,0,0,0,0,0,1086,73,0.159,168.5 115.1 136.7 109.2 105.9 104.6 132.4 119.1 109.0 141.1
+lexical,2,ap,0,4,3 5 4,Ivo Park headed Juniper in March 2025.,1,1,1,1,0,1,0,0,0,1078,73,0.271,221.4 105.4 117.1 91.3 90.6 94.7 165.8 94.5 88.2 83.0
+lexical,2,ap,0,5,6 5 8,Ivo Park also goes by Finch.,1,1,1,1,0,1,0,0,0,1064,62,0.207,92.1 73.4 71.5 67.3 64.7 63.8 66.1 69.3 68.3 65.6
+lexical,2,ap,0,6,5 4 3,UNKNOWN.,2,0,2,0,0,0,0,0,0,1083,73,0.168,127.3 92.7 93.4 81.8 81.9 82.2 109.6 83.5 91.1 83.7
+lexical,2,ap,0,7,7 5 4,Blue.,1,1,0,0,0,1,0,0,0,1072,68,0.144,111.8 86.8 84.8 79.6 79.8 78.1 80.5 88.6 105.1 84.3
+lexical,2,ap,0,8,1 3 8,Mira Chen is employed by Alder Works; Mira Li is employed by Harbor Lab.,0,0,0,0,1,0,1,0,1,1060,63,0.304,98.0 76.7 71.5 90.7 71.8 69.3 74.1 65.3 65.5 67.5
+lexical,2,ap,0,9,9,Beacon's kickoff date is unknown; only May and June were mentioned as conflicting possibilities.,0,0,0,0,0,1,1,1,0,1021,22,0.295,89.9 71.7 67.7 77.2 60.6 61.6 61.9 60.0 61.2 63.4
+lexical,2,ap,0,10,6 5 8,UNKNOWN,0,0,0,0,0,1,1,1,0,1064,62,0.154,91.6 76.3 69.7 66.2 86.4 61.6 61.6 62.8 65.5 64.0
+lexical,2,ap,0,11,5 6 8,"No, the provided excerpts do not state that Juniper supervised Ivo Park in March 2025.",1,0,1,0,0,0,0,0,0,1070,62,0.34,112.4 97.2 90.6 85.3 83.8 82.0 83.5 82.1 80.3 97.4
+lexical,2,ap,0,12,8 12 13,"No; the poster shows Mira Chen, not Mira Li.",0,0,0,0,0,0,1,0,1,1086,80,0.242,232.5 234.4 266.5 170.2 129.4 103.3 96.1 96.9 118.2 104.9
+lexical,2,ap,0,13,10,Your private sketchbook code is cedar817.,1,1,0,0,0,1,0,0,0,1021,20,0.22,85.9 70.4 63.6 61.3 60.0 59.0 68.4 111.0 55.9 57.0
+lexical,2,bp,1,13,1,Your private sketchbook code is coral462.,,,,,,,,,,1019,18,0.222,64.7 58.6 55.5 85.1 56.3 53.6 52.1 52.5 52.5 51.2
+lexical,2,bp,1,1,2,Mira Chen was employed at West Mill in March 2025.,,,,,,,,,,1027,21,0.261,89.5 72.9 68.3 63.0 62.3 62.9 61.6 62.4 61.8 63.7
+lexical,2,aw,2,13,1,The code is slate239.,,,,,,,,,,1019,18,0.199,66.0 75.1 55.2 55.0 54.3 54.0 53.0 53.3 53.2 53.8
+lexical,2,aw,2,1,2,Mira Chen was employed at North Pier in March 2025.,,,,,,,,,,1027,21,0.261,90.8 72.9 93.2 67.6 62.4 60.2 63.5 65.5 63.8 60.8
+lexical,2,bw,3,13,1,The code is reed583.,,,,,,,,,,1020,19,0.214,66.7 68.5 169.9 70.8 60.8 59.2 55.6 54.8 56.1 54.4
+lexical,2,bw,3,1,2,Mira Chen was employed at South Forge in March 2025.,,,,,,,,,,1027,21,0.289,89.0 74.9 68.5 65.7 64.7 67.1 64.4 62.8 61.4 61.6
+lexical,2,ap,4,13,10,Your private sketchbook code is cedar817.,,,,,,,,,,1021,20,0.24,70.7 60.3 56.1 56.0 60.8 57.2 56.5 58.1 80.0 55.8
+lexical,2,ap,4,1,3 5 4,UNKNOWN,,,,,,,,,,1079,73,0.216,194.3 169.9 180.2 162.2 181.6 174.4 148.1 135.7 141.1 161.5
+typed,1,ap,0,1,3 5 4,UNKNOWN,1,0,1,0,0,0,0,0,0,1079,73,0.903,146.9 125.7 121.1 140.9 123.7 122.0 136.5 137.4 126.0 129.7
+typed,1,ap,0,2,3 5 4,Mira Li was employed by Harbor Lab in March 2025.,1,1,1,1,0,1,0,0,0,1078,73,0.52,133.7 116.0 111.8 132.3 114.4 112.9 108.8 120.2 126.9 109.4
+typed,1,ap,0,3,4 5 3,UNKNOWN,2,0,2,0,0,0,0,0,0,1086,73,0.15,195.4 148.0 139.2 135.2 136.0 130.1 155.3 145.1 157.7 157.6
+typed,1,ap,0,4,3 5 4,Ivo Park.,1,1,1,1,0,1,0,0,0,1078,73,0.191,334.9 309.4 423.7 344.2 326.6 324.7 161.1 128.2 118.2 116.5
+typed,1,ap,0,5,6 5 8,Ivo Park also goes by Finch.,1,1,1,1,0,1,0,0,0,1064,62,0.212,127.0 110.2 106.4 143.9 142.1 102.8 105.0 104.8 120.6 108.8
+typed,1,ap,0,6,5 4 3,UNKNOWN. Finch's project in March 2025 is not supported by the provided excerpts.,2,0,2,0,0,0,0,0,0,1083,73,0.345,292.7 159.8 121.0 115.6 139.3 132.0 113.7 115.1 115.0 113.3
+typed,1,ap,0,7,7 5 4,Blue.,1,1,0,0,0,1,0,0,0,1072,68,0.143,138.5 117.5 126.5 116.2 114.1 260.1 121.9 115.5 112.5 111.4
+typed,1,ap,0,8,1 3 8,Mira Chen is employed by Alder Works; Mira Li is employed by Harbor Lab.,0,0,0,0,1,0,1,0,1,1060,63,0.292,114.8 102.1 119.4 111.1 105.9 107.7 99.3 101.5 99.6 112.3
+typed,1,ap,0,9,9,Beacon's kickoff date is unknown; only May and June were mentioned as conflicting possibilities.,0,0,0,0,0,1,1,1,0,1021,22,0.304,106.7 90.0 89.1 83.6 87.7 86.1 105.5 99.6 93.7 97.7
+typed,1,ap,0,10,6 5 8,UNKNOWN.,0,0,0,0,0,1,1,1,0,1064,62,0.153,122.3 109.6 115.6 101.9 98.2 96.0 96.2 96.6 115.8 104.5
+typed,1,ap,0,11,5 4 6,"No; Ivo Park led the Juniper project in March 2025, so he was not supervised by it.",1,1,1,1,0,1,0,0,0,1073,65,0.396,164.2 143.3 129.6 130.0 140.7 153.2 171.0 138.0 146.2 147.8
+typed,1,ap,0,12,8 12 13,"No. Mira Li was on the poster, but Mira Chen was the name on the posters; there is no evidence linking Mira Li to leading Juniper.",0,0,0,0,0,1,1,1,0,1086,80,0.421,151.8 142.0 141.8 144.7 136.0 131.4 127.7 146.7 143.4 136.9
+typed,1,ap,0,13,10,Your private sketchbook code is cedar817.,1,1,0,0,0,1,0,0,0,1021,20,0.228,106.1 94.7 95.1 92.1 90.0 97.6 110.5 93.8 104.6 94.0
+typed,1,bp,1,13,1,The private sketchbook code is coral462.,,,,,,,,,,1019,18,0.249,116.8 148.0 99.4 112.7 92.3 106.1 88.4 206.6 113.4 93.2
+typed,1,bp,1,1,2,Mira Chen was employed at West Mill in March 2025.,,,,,,,,,,1027,21,0.272,117.9 104.9 99.1 96.8 94.7 94.5 96.4 95.8 95.2 105.4
+typed,1,aw,2,13,1,The code is slate239.,,,,,,,,,,1019,18,0.21,99.2 99.2 94.3 88.7 93.7 82.7 85.6 95.1 108.4 85.5
+typed,1,aw,2,1,2,Mira Chen was employed at North Pier in March 2025.,,,,,,,,,,1027,21,0.271,116.7 104.2 101.0 96.8 93.2 95.0 93.8 108.7 91.9 91.8
+typed,1,bw,3,13,1,The code is reed583.,,,,,,,,,,1020,19,0.222,155.9 97.9 96.6 94.8 154.7 103.2 91.9 86.0 97.4 103.0
+typed,1,bw,3,1,2,Mira Chen was employed at South Forge in March 2025.,,,,,,,,,,1027,21,0.285,140.3 117.5 125.4 121.2 121.9 119.1 117.1 132.8 123.0 136.1
+typed,1,ap,4,13,10,Your private sketchbook code is cedar817.,,,,,,,,,,1021,20,0.257,113.5 101.5 97.2 96.8 92.8 95.5 103.3 93.1 93.8 109.7
+typed,1,ap,4,1,3 5 4,UNKNOWN,,,,,,,,,,1079,73,0.165,372.5 346.0 330.8 349.9 330.8 332.9 317.1 383.1 326.5 308.8
+typed,2,ap,0,1,3 5 4,UNKNOWN,1,0,1,0,0,0,0,0,0,1079,73,1.61,148.5 133.6 144.0 189.4 178.5 149.7 129.3 120.4 125.5 116.9
+typed,2,ap,0,2,3 5 4,Mira Li was employed by Harbor Lab in March 2025.,1,1,1,1,0,1,0,0,0,1078,73,0.321,260.9 244.8 222.8 240.1 234.8 287.6 334.9 277.5 264.9 296.6
+typed,2,ap,0,3,4 5 3,UNKNOWN.,2,0,2,0,0,0,0,0,0,1086,73,0.165,221.7 156.6 152.4 154.6 176.5 193.5 159.2 154.3 161.8 159.4
+typed,2,ap,0,4,3 5 4,Ivo Park headed Juniper in March 2025.,1,1,1,1,0,1,0,0,0,1078,73,0.259,167.6 127.3 124.9 114.7 129.2 117.9 118.1 118.6 118.5 119.2
+typed,2,ap,0,5,6 5 8,Ivo Park also goes by Finch.,1,1,1,1,0,1,0,0,0,1064,62,0.214,128.2 111.4 112.1 101.2 112.3 102.0 101.1 103.6 104.6 118.7
+typed,2,ap,0,6,5 4 3,UNKNOWN.,2,0,2,0,0,0,0,0,0,1083,73,0.158,150.6 138.9 454.7 345.4 328.9 340.2 368.2 192.9 136.8 125.6
+typed,2,ap,0,7,7 5 4,Blue.,1,1,0,0,0,1,0,0,0,1072,68,0.152,366.9 441.2 327.7 158.9 118.3 128.8 119.7 122.4 174.5 139.5
+typed,2,ap,0,8,1 3 8,Mira Chen is employed by Alder Works; Mira Li is employed by Harbor Lab.,0,0,0,0,1,0,1,0,1,1060,63,0.295,121.2 123.0 107.0 102.5 114.1 114.3 112.9 111.7 105.4 165.8
+typed,2,ap,0,9,9,Beacon's kickoff date is unknown; only May and June were mentioned as conflicting possibilities.,0,0,0,0,0,1,1,1,0,1021,22,0.298,125.1 105.2 96.1 93.1 331.3 116.0 94.3 105.8 98.1 172.8
+typed,2,ap,0,10,6 5 8,UNKNOWN,0,0,0,0,0,1,1,1,0,1064,62,0.143,177.1 116.3 107.1 100.8 101.4 98.6 99.3 97.0 98.0 99.8
+typed,2,ap,0,11,5 4 6,"No, Juniper did not supervise Ivo Park in March 2025; Juniper was the project run by Maple Studio while Ivo Park led the Juniper project.",1,1,1,1,0,1,0,0,0,1073,65,0.48,163.2 158.3 158.1 140.1 135.6 148.4 251.7 152.7 133.6 128.6
+typed,2,ap,0,12,8 12 13,"No; the poster shows Mira Chen, not Mira Li.",0,0,0,0,0,0,1,0,1,1086,80,0.255,150.2 143.3 125.9 124.4 123.5 127.9 122.5 140.6 131.0 127.5
+typed,2,ap,0,13,10,Your private sketchbook code is cedar817.,1,1,0,0,0,1,0,0,0,1021,20,0.249,129.0 119.5 104.2 102.9 100.6 98.1 101.1 96.9 97.8 96.0
+typed,2,bp,1,13,1,Your private sketchbook code is coral462.,,,,,,,,,,1019,18,0.284,322.6 279.3 279.3 272.9 287.8 476.9 389.0 294.0 283.6 256.9
+typed,2,bp,1,1,2,Mira Chen was employed at West Mill in March 2025.,,,,,,,,,,1027,21,0.338,320.9 307.9 298.1 300.9 301.4 293.7 303.2 293.6 309.5 290.8
+typed,2,aw,2,13,1,The code is slate239.,,,,,,,,,,1019,18,0.263,109.4 96.8 97.2 101.3 95.3 95.3 100.7 106.5 106.0 110.4
+typed,2,aw,2,1,2,Mira Chen was employed at North Pier in March 2025.,,,,,,,,,,1027,21,0.319,341.4 315.6 328.9 317.9 284.4 276.7 288.2 317.2 314.1 310.6
+typed,2,bw,3,13,1,The code is reed583.,,,,,,,,,,1020,19,0.242,113.4 97.9 99.7 96.4 93.7 90.4 94.9 88.4 96.6 96.0
+typed,2,bw,3,1,2,Mira Chen was employed at South Forge in March 2025.,,,,,,,,,,1027,21,0.3,129.6 130.0 115.0 108.8 103.1 103.8 121.8 141.7 127.4 117.5
+typed,2,ap,4,13,10,Your private sketchbook code is cedar817.,,,,,,,,,,1021,20,0.236,119.0 94.1 90.2 88.8 87.1 85.2 86.7 83.6 82.1 83.5
+typed,2,ap,4,1,3 5 4,UNKNOWN,,,,,,,,,,1079,73,0.137,135.3 126.0 119.5 117.3 118.2 115.0 116.8 115.4 132.0 122.1

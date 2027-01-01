@@ -22,6 +22,7 @@
     voice: Voice;
   } = $props();
   const tabs = [
+    ['Activity', 'M2 12h5l3-9 4 18 3-9h5'],
     ['Memory', 'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0'],
     ['History', 'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v6l3 2'],
     ['Statistics', 'M4 20V11M10 20V5M16 20V9M22 20V2'],

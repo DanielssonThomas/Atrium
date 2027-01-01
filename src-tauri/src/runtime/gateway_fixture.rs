@@ -56,6 +56,30 @@ pub(super) fn empty_conversation(
         {
             return Err("Failed to resume the same empty conversation".into());
         }
+        if !b.automatic && std::env::var_os("ATRIUM_RENEWAL_SMOKE").is_some() {
+            let marker = launch::home(b, root)?.join("memories/USER.md");
+            std::fs::create_dir_all(marker.parent().ok_or(FAILED)?).map_err(|_| FAILED)?;
+            let note = "Synthetic continuity marker";
+            std::fs::write(&marker, note).map_err(|_| FAILED)?;
+            let next = viewer.renew(db, &resumed.session, note)?;
+            drop(viewer);
+            let (mut viewer, restored) = Session::connect(root, b, db)?;
+            if next.session != restored.session
+                || next.session == state.session
+                || restored.context.handoff.as_deref() != Some(note)
+                || !restored.history.is_empty()
+            {
+                return Err("Renewed session failed to resume".into());
+            }
+            let clear = viewer.restart(db, &restored.session)?;
+            if clear.session == restored.session
+                || clear.context.handoff.is_some()
+                || std::fs::read_to_string(marker).as_deref().ok() != Some(note)
+            {
+                return Err("Clean restart failed".into());
+            }
+            eprintln!("Verified renewal, reconnect and clean restart with synthetic memory");
+        }
         eprintln!("Verified empty Hermes session creation and resume");
         Ok(())
     };

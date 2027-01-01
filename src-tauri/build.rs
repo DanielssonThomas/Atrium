@@ -1,6 +1,7 @@
 fn main() {
     let manifest = tauri_build::AppManifest::new().commands(&[
         "place_views",
+        "workspace_browsers",
         "workspace_connect",
         "workspace_disconnect",
         "workspace_reply",
@@ -18,6 +19,7 @@ fn main() {
         "register_model",
         "set_preference_sharing",
         "memory_report",
+        "board_check",
         "read_activity",
         "forget_counts",
         "start_output",
@@ -40,6 +42,7 @@ fn main() {
         "reopen_session",
         "read_skills",
         "restart_session",
+        "compression_policy",
         "send_turn",
         "resolve_turn",
         "cancel_turn",

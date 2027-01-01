@@ -11,6 +11,13 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 function render(restart = vi.fn(async (_session: string) => {})) {
+  const renew = vi.fn(async (_id: string, _note: string) => {});
+  const compression = vi.fn(async (_id: string, percent?: number, _previous?: number) => ({
+    enabled: true,
+    ratio: (percent ?? 60) / 100,
+    selected: 0.45,
+    cap: 30000,
+  }));
   const state = new SvelteMap<string, string | number | boolean | null>([
     ['session', 'one'],
     ['tokens', 100],
@@ -40,11 +47,13 @@ function render(restart = vi.fn(async (_session: string) => {})) {
         return state.get('busy') as boolean;
       },
       restart,
+      renew,
+      compression,
       hasDraft: true,
     },
   });
   flushSync();
-  return { target, state, restart };
+  return { target, state, restart, renew, compression };
 }
 function button(target: HTMLElement, label: string) {
   const found = [...target.querySelectorAll('button')].find((item) => item.textContent?.trim() === label);
@@ -142,4 +151,43 @@ it('explains a missing live gauge once on a cold session', () => {
   expect(target.textContent?.match(/unknown/gi)).toHaveLength(1);
   expect(target.textContent).toMatch(/Hermes/);
   expect(target.querySelector('progress')).toBeNull();
+});
+
+it('separates opt-in continuity and native compression from a clean restart', () => {
+  const { target, state, restart } = render();
+  click(target, 'Preserve and renew…');
+  expect(target.querySelector('textarea')).not.toBeNull();
+  expect(target.textContent).toMatch(/approvals stay/i);
+  expect(button(target, 'Renew conversation').disabled).toBe(true);
+  state.set('session', 'two');
+  flushSync();
+  expect(target.querySelector('textarea')).toBeNull();
+  click(target, 'Compress with Hermes…');
+  expect(target.textContent).toMatch(/summary/i);
+  expect(target.querySelector('input[type=number]')).not.toBeNull();
+  expect(restart).not.toHaveBeenCalled();
+});
+
+it('scopes a reviewed note and checks previous settings when saving', async () => {
+  const { target, renew, compression, restart } = render();
+  function enter(selector: string, value: string) {
+    const field = target.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector);
+    if (!field) throw new Error(selector);
+    field.value = value;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+  }
+  click(target, 'Preserve and renew…');
+  enter('textarea', '  test goal  ');
+  click(target, 'Renew conversation');
+  expect(renew).toHaveBeenCalledWith('one', 'test goal');
+  await vi.waitFor(() => expect(button(target, 'Back').disabled).toBe(false));
+  click(target, 'Back');
+  click(target, 'Compress with Hermes…');
+  await vi.waitFor(() => expect(target.textContent).toContain('45% for this model'));
+  enter('input', '75');
+  click(target, 'Save threshold');
+  expect(compression).toHaveBeenLastCalledWith('one', 75, 0.6);
+  await vi.waitFor(() => expect(target.textContent).toContain('Saved.'));
+  expect(restart).not.toHaveBeenCalled();
 });

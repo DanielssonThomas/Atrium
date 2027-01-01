@@ -29,6 +29,7 @@
           ],
           "permissions": [
             "allow-place-views",
+            "allow-workspace-browsers",
             "allow-workspace-connect",
             "allow-workspace-disconnect",
             "allow-workspace-reply",
@@ -46,6 +47,7 @@
             "allow-register-model",
             "allow-set-preference-sharing",
             "allow-memory-report",
+            "allow-board-check",
             "allow-read-activity",
             "allow-forget-counts",
             "allow-start-output",
@@ -68,6 +70,7 @@
             "allow-reopen-session",
             "allow-read-skills",
             "allow-restart-session",
+            "allow-compression-policy",
             "allow-send-turn",
             "allow-resolve-turn",
             "allow-cancel-turn",

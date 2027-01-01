@@ -65,7 +65,8 @@
       <p role="status">Choose a start date on or before the end date.</p>
     {:else}
       <p>
-        <strong>{turns.toLocaleString()}</strong> turns ·
+        <strong>{turns.toLocaleString()}</strong>
+        {turns === 1 ? 'turn' : 'turns'} ·
         <strong>{covered ? tokens.toLocaleString() : 'unknown'}</strong> reported tokens
       </p>
       <p>
@@ -84,7 +85,8 @@
               ></progress>
             {/if}
             <span class="values"
-              >{day.turns.toLocaleString()} turns · {day.tokens === null
+              >{day.turns.toLocaleString()}
+              {day.turns === 1 ? 'turn' : 'turns'} · {day.tokens === null
                 ? 'tokens unknown'
                 : `${day.tokens.toLocaleString()} tokens`}</span
             >

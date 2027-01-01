@@ -30,6 +30,7 @@ function change(input: HTMLInputElement, value: string) {
   flushSync();
 }
 const report = {
+  historical: [],
   observations: [],
   days: [
     { date: '2026-01-01', turns: 2, tokens: 10 },
@@ -63,6 +64,16 @@ it('filters source entries without inventing relationships', async () => {
   expect(target.textContent).not.toContain('Hello');
 });
 
+it('keeps older observations out of the selected memory store', async () => {
+  const target = await render(async () => ({
+    ...report,
+    historical: [{ date: '2025-01-03', preferences: 8, notes: 23 }],
+  }));
+  expect(target.querySelector('details')?.textContent).toContain('2025-01-03');
+  expect(target.querySelector('details')?.textContent).toContain('Notes 23');
+  expect(target.querySelector('[aria-label="Memory growth"]')?.textContent).not.toContain('2025-01-03');
+});
+
 it('compares selected UTC dates by summing retained turns', async () => {
   const target = await render(async () => report);
   const dates = target.querySelectorAll('input[type="date"]');
@@ -89,7 +100,13 @@ it('discards a late response after the profile changes', async () => {
   const read = vi
     .fn()
     .mockReturnValueOnce(pending)
-    .mockResolvedValueOnce({ observations: [], days: [], preferences: ['New profile'], notes: [] });
+    .mockResolvedValueOnce({
+      historical: [],
+      observations: [],
+      days: [],
+      preferences: ['New profile'],
+      notes: [],
+    });
   instance = mount(MemoryOrganism, {
     target,
     props: {
@@ -115,7 +132,10 @@ it('discards a late response after the profile changes', async () => {
 });
 
 it('distinguishes empty source layers from search results', async () => {
-  const target = await render(async () => ({ observations: [], days: [], preferences: [], notes: [] }), []);
+  const target = await render(
+    async () => ({ historical: [], observations: [], days: [], preferences: [], notes: [] }),
+    [],
+  );
   expect(target.textContent).toContain('No conversation entries yet.');
   expect(target.textContent).toContain('No durable preferences yet.');
   expect(target.textContent).toContain('No memory notes yet.');

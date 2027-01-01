@@ -27,7 +27,7 @@
       ></circle>
     {/if}
   </svg>
-  <span>{usage.percent == null ? 'Unknown' : `${usage.percent}%`}</span>
+  <span>{usage.percent == null ? 'Context unknown' : `${usage.percent}%`}</span>
 </button>
 
 <style>

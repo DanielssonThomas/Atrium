@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { providerLabels } from './providers';
   import type { Snippet } from 'svelte';
   import { ButtonAtom } from '../ui/button';
   import type { Conversation } from '../runtime';
@@ -41,11 +42,7 @@
     <span role="status">{session.label}</span>
     {#if session.setup?.selected}
       <span class="route" title={session.setup.selected}>
-        {session.setup.provider === 'chatgpt'
-          ? 'ChatGPT'
-          : session.setup.provider === 'hermes'
-            ? 'Hermes Local'
-            : 'Ollama'}
+        {providerLabels[session.setup.provider]}
         <span class="model"> · {session.setup.selected}</span>
       </span>
     {/if}

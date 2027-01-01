@@ -70,21 +70,28 @@
 </script>
 
 <section aria-label="Conversation context">
-  <h3>Context · {profile}</h3>
-  <p>Reported tokens: {usage.used?.toLocaleString() ?? 'Unknown'}</p>
-  <p>Source: {source || 'Unknown'}</p>
-  <p>Observed: {observation ?? 'Unknown'}</p>
-  <p>Context window: {usage.capacity?.toLocaleString() ?? 'Unknown'}</p>
-  <p>Remaining: {usage.remaining?.toLocaleString() ?? 'Unknown'}</p>
+  <h3>{profile}</h3>
   {#if usage.percent != null && usage.capacity != null && usage.used != null}
-    <p>{usage.percent}% occupied</p>
+    <strong>{usage.percent}% occupied</strong>
     <progress aria-label="Context occupancy" value={Math.min(usage.used, usage.capacity)} max={usage.capacity}
     ></progress>
-  {:else}
-    <p>Occupancy: Unknown</p>
+  {:else if usage.used == null}
+    <p class="notice">Context usage is unknown. Hermes hasn’t reported a live reading for this session.</p>
   {/if}
-  <p>Last turn input: {input?.toLocaleString() ?? 'Unknown'}</p>
-  <p>Last turn output: {output?.toLocaleString() ?? 'Unknown'}</p>
+  {#if usage.used != null}<p>Reported tokens: {usage.used.toLocaleString()}</p>{/if}
+  {#if usage.capacity != null || usage.used != null}
+    <p>Context window: {usage.capacity?.toLocaleString() ?? 'Unknown'}</p>
+  {/if}
+  {#if usage.remaining != null}<p>Remaining: {usage.remaining.toLocaleString()}</p>{/if}
+  {#if source}<p>Source: {source}</p>{/if}
+  {#if observation}<p>Observed: {observation}</p>{/if}
+  {#if input != null || output != null}
+    <div class="turn">
+      <p>Last turn input: {input?.toLocaleString() ?? 'Unavailable'}</p>
+      <p>Last turn output: {output?.toLocaleString() ?? 'Unavailable'}</p>
+      <small>These token counts cover one turn. Window usage can differ.</small>
+    </div>
+  {/if}
   <details>
     <summary>Session details</summary>
     <p>Session: {session || 'Unknown'}</p>
@@ -108,6 +115,25 @@
   section {
     width: 295px;
     max-width: 100%;
+  }
+  h3 {
+    margin-top: 0;
+  }
+  .notice,
+  small {
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .turn {
+    border-block: 1px solid #ffffff20;
+    padding-bottom: 14px;
+  }
+  details {
+    margin-block: 16px;
+    overflow-wrap: anywhere;
+  }
+  summary {
+    cursor: pointer;
   }
   progress {
     width: 100%;

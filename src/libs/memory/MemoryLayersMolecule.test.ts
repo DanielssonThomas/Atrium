@@ -19,6 +19,7 @@ async function render(provider?: Provider, available = true) {
       history: available ? [{ role: 'user', text: 'Tea' }] : undefined,
       read: async () => ({
         days: [],
+        historical: [],
         observations: [],
         preferences: available ? ['Tea', 'Coffee'] : null,
         notes: [],

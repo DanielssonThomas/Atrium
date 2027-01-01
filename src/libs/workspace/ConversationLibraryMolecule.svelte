@@ -15,7 +15,7 @@
     fresh: () => Promise<void>;
   } = $props();
 
-  const destinations = { hermes: 'Hermes Local', chatgpt: 'ChatGPT', ollama: 'Ollama' };
+  import { providerLabels as destinations } from './providers';
   const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
   let view = $state<'closed' | 'library' | 'fresh'>('closed');
   let entries = $state.raw<Entry[]>([]);

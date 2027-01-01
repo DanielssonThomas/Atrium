@@ -13,8 +13,8 @@
   const activity = $derived(usage?.settled && !session.operation ? session.activity() : null);
 </script>
 
-<section aria-label="Local conversation usage">
-  <h3>{profile} <span>· Local conversation</span></h3>
+<section aria-label="Conversation usage across providers">
+  <h3>{profile} <span>· All saved conversations</span></h3>
   {#if usage}
     <dl>
       {#each [['Settled turns', usage.settled], ['Reported tokens', usage.tokens], ['Input tokens', usage.input], ['Output tokens', usage.output]] as [label, value]}

@@ -133,3 +133,13 @@ it('shows remaining, optional last turn and observation time with session in det
   expect(target.querySelector('details')?.textContent).toContain('session-one');
   expect(target.querySelector('details')?.open).toBe(false);
 });
+
+it('explains a missing live gauge once on a cold session', () => {
+  const { target, state } = render();
+  state.set('tokens', null);
+  state.set('source', null);
+  flushSync();
+  expect(target.textContent?.match(/unknown/gi)).toHaveLength(1);
+  expect(target.textContent).toMatch(/Hermes/);
+  expect(target.querySelector('progress')).toBeNull();
+});

@@ -19,8 +19,8 @@
     <span class="badge">OBSERVED</span>
   </div>
   <p>
-    Visits save the latest available entry counts per UTC day. Earlier history and gaps are unknown. Counts
-    measure volume only.
+    Visits save the latest available entry counts per UTC day for this memory store. Earlier history and gaps
+    are unknown. Counts measure volume only.
   </p>
   <div class="current">
     <strong>{messages === null ? 'Messages unknown' : `${messages.toLocaleString()} messages`}</strong><span

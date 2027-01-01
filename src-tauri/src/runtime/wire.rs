@@ -29,6 +29,7 @@ pub struct Activity {
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 pub struct MemoryReport {
+    pub historical: Vec<Observation>,
     pub observations: Vec<Observation>,
     pub days: Vec<Day>,
     pub preferences: Option<Vec<String>>,

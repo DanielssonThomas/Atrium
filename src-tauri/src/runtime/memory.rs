@@ -59,6 +59,7 @@ pub(super) fn read(scope: &Access) -> Result<MemoryReport> {
         |v: &Option<Vec<String>>| v.as_ref().and_then(|list| u32::try_from(list.len()).ok());
     Ok(MemoryReport {
         observations: scope.db.observe(count(&preferences), count(&notes))?,
+        historical: scope.db.historical_counts()?,
         days: scope.db.activity()?,
         preferences,
         notes,

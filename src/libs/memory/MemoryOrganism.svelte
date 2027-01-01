@@ -60,11 +60,25 @@
     <div class="overview">
       <div class="panel growth">
         <GrowthMolecule observations={report.observations} messages={history?.length ?? null} />
-        {#if forget && report.observations.length}
+        {#if report.historical.length}
+          <details>
+            <summary>Earlier counts · store unknown</summary>
+            <p>
+              Earlier versions didn’t record which memory store supplied these counts. They’re kept separate
+              from current comparisons.
+            </p>
+            <ul>
+              {#each report.historical as day}<li>
+                  {day.date} · Preferences {day.preferences ?? '—'} · Notes {day.notes ?? '—'}
+                </li>{/each}
+            </ul>
+          </details>
+        {/if}
+        {#if forget}
           <RetentionMolecule
             {forget}
             onClear={() => {
-              if (report) report.observations = [];
+              if (report) report = { ...report, observations: [], historical: [] };
             }}
           />
         {/if}

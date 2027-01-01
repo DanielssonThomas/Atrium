@@ -21,8 +21,8 @@
 
 {#if confirm}
   <p>
-    Remove this assistant’s dated memory counts? Entries in Hermes and usage statistics stay intact. The next
-    visit can record a new observation.
+    Remove this assistant’s dated memory counts across all stores, including earlier counts? Entries in Hermes
+    and usage statistics stay intact. The next visit can record a new observation.
   </p>
   <ButtonAtom disabled={busy} onclick={() => (confirm = false)}>Keep counts</ButtonAtom>
   <ButtonAtom disabled={busy} onclick={clear}>Clear counts</ButtonAtom>

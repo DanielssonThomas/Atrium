@@ -6,7 +6,7 @@
   let { rows }: { rows: Route[] } = $props();
   let model = $state('');
   let provider = $state('');
-  const providerLabels = { hermes: 'Hermes Local', ollama: 'Ollama', chatgpt: 'ChatGPT' };
+  import { providerLabels } from './providers';
   let outcome = $state('');
   let start = $state('');
   let end = $state('');

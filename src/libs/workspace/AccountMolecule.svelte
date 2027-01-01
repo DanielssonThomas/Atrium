@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { providerLabels } from './providers';
   import { ButtonAtom } from '../ui/button';
   import type { ModelConnection } from './model-connection.svelte';
   import type { Conversation } from '../runtime';
@@ -33,7 +34,7 @@
   <div>
     <strong>{setup?.selected ?? 'Choose a model'}</strong>
     <p>
-      {setup?.provider === 'chatgpt' ? 'ChatGPT' : setup?.provider === 'ollama' ? 'Ollama' : 'Hermes Local'} ·
+      {providerLabels[setup?.provider ?? 'hermes']} ·
       {setup?.selected
         ? connected
           ? session.active

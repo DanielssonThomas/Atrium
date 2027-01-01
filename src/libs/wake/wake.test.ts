@@ -95,6 +95,7 @@ it('keeps only derived calibration per profile, input and phrase and supports de
     await vi.waitFor(() => expect(wake.count).toBe(i));
   }
   expect(wake.ready).toBe(true);
+  expect(wake.status).toContain('-38 dBFS');
   expect(request).not.toHaveBeenCalled();
   wake.apply();
   expect(wake.calibrated).toBe(true);

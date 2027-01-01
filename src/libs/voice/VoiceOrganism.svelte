@@ -150,17 +150,13 @@
     min-width: 0;
     text-overflow: ellipsis;
   }
-  input,
   meter {
     min-width: 0;
     flex: 1;
   }
-  input {
-    height: 36px;
-    padding: 0 var(--space);
-    border-radius: var(--radius);
-    background: var(--canvas);
-    border: 1px solid var(--line);
-    color: inherit;
+  input[type='checkbox'] {
+    width: 15px;
+    height: 15px;
+    flex: none;
   }
 </style>

@@ -1,7 +1,11 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { ButtonAtom } from '../ui/button';
   import type { WakeControls } from './controls';
   let { wake }: { wake: WakeControls } = $props();
+  onDestroy(() => {
+    if (wake.calibrating) wake.cancel();
+  });
 </script>
 
 <section aria-labelledby="wake-title">
@@ -24,7 +28,7 @@
     Use longer phrase: “Hey {wake.name}”
   </label>
   <p aria-live="polite">{wake.status} · {wake.device} · {wake.hits} detections</p>
-  <ButtonAtom disabled={wake.busy || (!wake.enabled && !wake.available)} onclick={() => wake.toggle()}>
+  <ButtonAtom disabled={!wake.enabled && (wake.busy || !wake.available)} onclick={() => wake.toggle()}>
     {wake.enabled ? 'Disable wake' : 'Enable wake'}
   </ButtonAtom>
   <p>
@@ -38,7 +42,7 @@
     >
     <ButtonAtom disabled={wake.busy || !wake.ready} onclick={() => wake.apply()}>Apply calibration</ButtonAtom
     >
-    <ButtonAtom disabled={wake.busy} onclick={() => wake.cancel()}>Cancel</ButtonAtom>
+    <ButtonAtom onclick={() => wake.cancel()}>Cancel</ButtonAtom>
   {:else}
     <ButtonAtom disabled={wake.busy || !wake.available} onclick={() => wake.calibrate()}
       >{wake.calibrated ? 'Redo calibration' : 'Calibrate'}</ButtonAtom

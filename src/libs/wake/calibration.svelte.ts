@@ -27,12 +27,17 @@ export class Calibration {
       return 0;
     }
   }
-  save() {
-    if (this.count !== 5) return false;
+  get proposed() {
+    if (this.count !== 5) return 0;
     // Robust against one loud example. A wake still needs an acoustic keyword match.
     const median = [...this.readings].sort((a, b) => a - b)[2];
+    return Math.max(75, Math.min(6000, Math.round(median / 5)));
+  }
+  save() {
+    const proposed = this.proposed;
+    if (!proposed) return false;
     try {
-      localStorage.setItem(this.key(), String(Math.max(75, Math.min(6000, Math.round(median / 5)))));
+      localStorage.setItem(this.key(), String(proposed));
       this.revision++;
       this.clear();
       return true;

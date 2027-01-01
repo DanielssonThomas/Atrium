@@ -40,7 +40,7 @@ function button(label: string) {
   return found;
 }
 afterEach(() => {
-  if (component) unmount(component);
+  if (component && document.body.childNodes.length) unmount(component);
   document.body.innerHTML = '';
 });
 it('explains experimental opt-in and delegates the controls', () => {
@@ -82,4 +82,19 @@ it('prevents enabling without a device and recording while busy', () => {
   expect(button('Enable wake').disabled).toBe(true);
   expect(button('Record example').disabled).toBe(true);
   expect(button('Apply calibration').disabled).toBe(true);
+});
+
+it('allows immediate cancellation during calibration and stops sampling when the drawer closes', async () => {
+  const wake = controls({ calibrating: true, busy: true });
+  show(wake);
+  expect(button('Cancel').disabled).toBe(false);
+  await unmount(component);
+  expect(wake.cancel).toHaveBeenCalledOnce();
+});
+
+it('can disable wake while the detector is still starting', () => {
+  const wake = controls({ enabled: true, busy: true });
+  show(wake);
+  button('Disable wake').click();
+  expect(wake.toggle).toHaveBeenCalledOnce();
 });

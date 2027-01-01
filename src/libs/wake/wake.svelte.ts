@@ -56,7 +56,7 @@ export class Wake implements WakeControls {
     return !!this.calibration.floor;
   }
   get ready() {
-    return this.count === 5;
+    return this.calibration.proposed > 0;
   }
   setLonger(value: boolean) {
     this.disable();
@@ -161,7 +161,10 @@ export class Wake implements WakeControls {
   }
   private finishExample(status: string) {
     this.release();
-    this.status = status;
+    const proposed = this.calibration.proposed;
+    this.status = proposed
+      ? `Proposed minimum volume · ${Math.round(20 * Math.log10(proposed / 32768))} dBFS. Quieter detections will be ignored.`
+      : status;
   }
   apply() {
     if (!this.ready || this.busy) return;

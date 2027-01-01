@@ -1,10 +1,10 @@
-//! Only plain text skills enter the normal durable submit path. Never expose a
+//! Only verified skill directives enter the normal durable submit path. Never expose a
 //! general command runner to the renderer or include expanded instructions in UI.
 use super::*;
 use std::collections::BTreeSet;
 
 const UNAVAILABLE: &str = "Hermes could not verify this skill. Refresh the list before sending.";
-const INVALID: &str = "Use one available Hermes text skill at a time.";
+const INVALID: &str = "Use one available Hermes skill at a time.";
 
 fn names(catalog: &Value) -> Result<Vec<String>> {
     // User aliases, built-ins and plugin commands can take precedence over a
@@ -41,7 +41,40 @@ fn names(catalog: &Value) -> Result<Vec<String>> {
     Ok(allowed.into_iter().collect())
 }
 
+// The GUI worker reads only the admitted text.
+// Keep the original invocation on one escaped line for transcript projection.
+const HEADER: &str = "[Atrium skill] ";
+
+pub(super) fn invocation(text: &str) -> Option<String> {
+    let (quoted, _) = text.strip_prefix(HEADER)?.split_once("\n\n")?;
+    let draft: String = serde_json::from_str(quoted).ok()?;
+    draft.starts_with('/').then_some(draft)
+}
+
 impl Session {
+    pub(in crate::runtime) fn admit_skill_text(
+        draft: &str,
+        payload: &mut Value,
+        has_image: bool,
+    ) -> Result<()> {
+        let expanded = payload["api_text"]
+            .as_str()
+            .ok_or(INVALID)?
+            .replace('@', r"\u0040");
+        let invocation = json!(draft).to_string().replace('@', r"\u0040");
+        let text = format!("{HEADER}{invocation}\n\n{expanded}");
+        if text.len() > 65536 {
+            return Err("The expanded skill exceeds 64 KiB. Shorten the request.".into());
+        }
+        payload["text"] = text.into();
+        if has_image {
+            payload.as_object_mut().ok_or(INVALID)?.remove("api_text");
+        } else {
+            payload["api_text"] = expanded.into();
+        }
+        Ok(())
+    }
+
     pub(in crate::runtime) fn skill_names(
         &mut self,
         db: &Journal,
@@ -59,6 +92,9 @@ impl Session {
     }
 
     pub(in crate::runtime) fn expand_skill(&mut self, db: &Journal, draft: &str) -> Result<String> {
+        if self.provider == Provider::Chatgpt {
+            return Err("Hermes skills include local instructions and paths. Choose a local model before sending.".into());
+        }
         let body = draft.strip_prefix('/').ok_or(INVALID)?;
         let (name, arg) = body.split_once(char::is_whitespace).unwrap_or((body, ""));
         if arg.trim_start().starts_with('/') || name.is_empty() || arg.contains('\0') {

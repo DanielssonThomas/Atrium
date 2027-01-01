@@ -146,3 +146,33 @@ it('keeps blocked drafts and their attachments', async () => {
   expect(input.value).toBe('/review');
   expect(onSubmit).not.toHaveBeenCalled();
 });
+it('sends one PNG only with an explicit skill and retains it until admission', async () => {
+  const { edit, input, onSubmit, send, scope } = setup();
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  const file = new File([Uint8Array.from(atob(png), (c) => c.charCodeAt(0))], 'petal.png', {
+    type: 'image/png',
+  });
+  const paste = new Event('paste', { bubbles: true, cancelable: true });
+  Object.defineProperty(paste, 'clipboardData', { value: { files: [file] } });
+  input.dispatchEvent(paste);
+  await vi.waitFor(() => expect(document.body.textContent).toContain('petal.png'));
+  edit('plain');
+  send();
+  expect(onSubmit).not.toHaveBeenCalled();
+  edit('/review "blue"');
+  await vi.waitFor(() => expect(document.body.textContent).not.toContain('Loading Hermes skills'));
+  send();
+  flushSync();
+  expect(onSubmit).toHaveBeenCalledExactlyOnceWith('/review "blue"', png);
+  expect(input.value).toBe('/review "blue"');
+  expect(document.querySelector('img')?.src).toBe(`data:image/png;base64,${png}`);
+  scope.current = 'other';
+  flushSync();
+  await vi.waitFor(() => expect(document.body.textContent).not.toContain('Loading Hermes skills'));
+  send();
+  flushSync();
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+  expect(document.querySelector('[role=alert]')?.textContent).toContain('this conversation');
+  expect(input.value).toBe('/review "blue"');
+  expect(document.querySelector('img')?.src).toBe(`data:image/png;base64,${png}`);
+});

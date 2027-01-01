@@ -236,7 +236,7 @@ pub async fn send_turn(
     profile: String,
     operation: String,
     session: String,
-    text: String,
+    draft: turn::Draft,
     guidance: String,
     updates: Channel<Progress>,
 ) -> Result<Snapshot> {
@@ -251,7 +251,8 @@ pub async fn send_turn(
             turn::Turn {
                 operation,
                 session,
-                text,
+                text: draft.text,
+                png: draft.png,
                 guidance,
                 preferences: None,
                 updates,

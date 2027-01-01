@@ -9,7 +9,15 @@ use serde_json::{json, Value};
 use std::sync::Mutex;
 use tauri::ipc::Channel;
 
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Draft {
+    pub text: String,
+    pub png: Option<String>,
+}
+
 pub struct Turn {
+    pub png: Option<String>,
     pub operation: String,
     pub session: String,
     pub text: String,
@@ -57,6 +65,9 @@ impl Session {
             return Err("Resolve the current operation before sending another.".into());
         }
         self.provider.validate(root, &before.model)?;
+        if turn.png.is_some() {
+            self.require_vision(root, db, &turn.text)?;
+        }
         turn.preferences = super::memory::for_turn(root, db, &self.id, self.provider)?;
         self.submit(db, turn, stop)
     }
@@ -90,11 +101,30 @@ impl Session {
                 payload["api_text"] = format!("{prefix}{message}").into();
             }
         }
-        db.begin(
-            &turn.operation,
-            &self.id,
-            payload["api_text"].as_str().unwrap_or(&turn.text),
-        )?;
+        if turn.text.starts_with('/') {
+            Self::admit_skill_text(&turn.text, &mut payload, turn.png.is_some())?;
+        }
+        // The gateway stages bytes without submitting a turn. Keep them immutable
+        // through admission and include media in the local operation fingerprint.
+        let staged = turn
+            .png
+            .as_deref()
+            .map(|png| self.attach_png(png, &turn.text, &mut payload))
+            .transpose()?;
+        if let Some((_, digest)) = &staged {
+            db.begin(
+                &turn.operation,
+                &self.id,
+                &json!([&payload["text"], digest]).to_string(),
+            )?;
+        } else {
+            let fingerprint = if turn.text.starts_with('/') {
+                field(&payload, "text")?
+            } else {
+                payload["api_text"].as_str().unwrap_or(&turn.text)
+            };
+            db.begin(&turn.operation, &self.id, fingerprint)?;
+        }
         let mut early = Vec::new();
         let mut interrupted = false;
         let result = self.socket.rpc("prompt.submit", payload, &mut |e| {
@@ -104,6 +134,7 @@ impl Session {
                 interrupted = true;
             }
         })?;
+        drop(staged);
         let admission = check_receipt(&result, &self.socket.profile, &self.id, None)?.to_owned();
         db.admit(&turn.operation, &admission)?;
         let request = json!({"session_id":self.id,"admission_id":admission});

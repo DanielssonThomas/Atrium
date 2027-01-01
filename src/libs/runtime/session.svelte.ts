@@ -1,5 +1,5 @@
 import { Reconnect } from './reconnect.svelte';
-import type { Runtime, Provider, Setup, Snapshot } from '../native';
+import type { Progress, Runtime, Provider, Setup, Snapshot } from '../native';
 
 type Connection = 'checking' | 'setup' | 'connecting' | 'ready' | 'offline';
 export class Conversation {
@@ -76,13 +76,10 @@ export class Conversation {
   }
   private available(model: string, provider: Provider) {
     const s = this.setup;
-    if (provider === 'chatgpt') return !!s && !!model;
-    return (
-      !!s &&
-      (provider === 'hermes'
-        ? !!s.local.port && s.local.models.includes(model)
-        : s.online && s.models.includes(model))
-    );
+    if (!s) return false;
+    if (provider === 'chatgpt') return !!model;
+    if (provider === 'hermes') return !!s.local.port && s.local.models.includes(model);
+    return s.online && s.models.includes(model);
   }
   get modelAvailable() {
     return !!this.setup?.selected && this.available(this.setup.selected, this.setup.provider);
@@ -165,7 +162,7 @@ export class Conversation {
     }
     await this.connect();
   }
-  async send(text: string) {
+  async send(text: string, png?: string) {
     if (!this.canSend || !this.snapshot || !text.trim()) return;
     const id = crypto.randomUUID();
     const originalDraft = this.draft;
@@ -174,13 +171,14 @@ export class Conversation {
     this.submitted = text;
     this.issue = '';
     try {
-      const answer = await this.api.submit(id, this.snapshot.session, text, (chunk) => {
+      const publish = (chunk: Progress) => {
         if (this.disposed || this.operation !== id || chunk.operation !== id) return;
         if (!this.admitted && this.draft === originalDraft) this.draft = '';
         this.accepted = id;
         this.admitted = true;
         this.partial = chunk.text;
-      });
+      };
+      const answer = await this.api.submit(id, this.snapshot.session, text, publish, png);
       if (!this.disposed) {
         if (!this.admitted && !answer.uncertain && this.draft === originalDraft) this.draft = '';
         if (!answer.uncertain) this.accepted = id;

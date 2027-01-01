@@ -2,7 +2,7 @@
   import { discoverSkills, type ReadSkills } from './suggestions/skills.svelte';
   import { ButtonAtom } from '../ui/button';
   import AttachmentMolecule from './attachments/AttachmentMolecule.svelte';
-  import { formatAttachments, readAttachment, type StagedFile } from './attachments/attachments';
+  import { prepareDraft, readAttachment, type StagedFile } from './attachments/attachments';
   import CommandsMolecule from './suggestions/CommandsMolecule.svelte';
   import { commandMatches, parseCommand, type Command } from './suggestions/commands';
 
@@ -19,7 +19,7 @@
   }: {
     draft: string;
     disabled: boolean;
-    onSubmit: (text: string) => void;
+    onSubmit: (text: string, png?: string) => void;
     assistant?: string;
     commands?: Command[];
     onCommand?: (name: string, args: string) => boolean | undefined;
@@ -61,7 +61,7 @@
       return;
     }
     pending += selected.length;
-    const results = await Promise.all(selected.map((file) => readAttachment(file, nextId++)));
+    const results = await Promise.all(selected.map((file) => readAttachment(file, nextId++, skillScope)));
     files = [...files, ...results];
     pending -= selected.length;
   }
@@ -73,13 +73,14 @@
   }
   function submit() {
     if (unavailable || !draft.trim() || pending || files.some((file) => file.error)) return;
+    const message = prepareDraft(draft, files, parsed?.command?.skill, skillScope);
+    if ('error' in message) {
+      error = message.error;
+      return;
+    }
     if (draft.startsWith('/')) {
       if (!parsed?.command || (!parsed.command.skill && !onCommand)) {
         error = hidden || !skills.status ? 'Unknown command' : '';
-        return;
-      }
-      if (files.length) {
-        error = 'Remove staged files before running a command';
         return;
       }
       if (parsed.command.skill && parsed.args.trimStart().startsWith('/')) {
@@ -97,15 +98,11 @@
       }
     }
     error = '';
-    const text = files.length ? draft + '\n\n' + formatAttachments(files) : draft;
-    if (new TextEncoder().encode(text).length > 65536) {
-      error = 'Reduce the draft and files to 64 KiB in total.';
-      return;
-    }
     atSubmission = accepted;
     submittedIds = files.map((file) => file.id);
     try {
-      onSubmit(text);
+      if (message.png) onSubmit(message.text, message.png);
+      else onSubmit(message.text);
     } catch {
       submittedIds = undefined;
       error = 'Message could not be sent';
@@ -178,11 +175,11 @@
         }
       }}
     ></textarea>
-    <label class="attach" title="Attach text files"
+    <label class="attach" title="Attach text files or a skill PNG (2 MiB maximum)"
       ><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
         ><path d="M12 5v14M5 12h14" /></svg
       ><input
-        aria-label="Attach text files"
+        aria-label="Attach text files or a skill PNG"
         type="file"
         multiple
         onchange={(event) => {

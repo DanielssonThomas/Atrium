@@ -47,7 +47,7 @@ export function discoverSkills(scope: () => string | undefined, read: () => Read
       );
       return [...new Set(request?.names)]
         .filter((name) => /^[^/\s]+$/.test(name) && !reserved.has(name.toLowerCase()))
-        .map((name) => ({ name, description: 'Hermes skill', aliases: [], skill: true }));
+        .map((name) => ({ name, description: 'Hermes skill · local model only', aliases: [], skill: true }));
     },
   };
 }

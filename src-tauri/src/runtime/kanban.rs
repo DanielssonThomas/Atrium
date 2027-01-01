@@ -94,7 +94,11 @@ fn run(exe: &Path, home: &Path, request: Request) -> Result<Option<Check>> {
     // A worker reports its first heartbeat, then continues on its own even if
     // this process exits. No inherited UI streams, sockets, or execution input.
     let mut child = paths::interpreter(exe, home)?
-        .arg(include_str!("kanban/check.py"))
+        .arg(concat!(
+            include_str!("governance/admission.py"),
+            "\n",
+            include_str!("kanban/check.py")
+        ))
         .arg(project)
         .arg(action)
         .arg(previous)

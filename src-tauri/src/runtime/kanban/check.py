@@ -94,6 +94,14 @@ def worker(db):
 
     def deny():
         board.block_task(db, task, reason="Check refused", kind="needs_input", expected_run_id=run)
+        # A modified card cannot convert the continuity check to a coding job.
+        # Record the refusal in this process even after the desktop has gone.
+        ledger = worker_ledger(Path(os.environ["HERMES_HOME"]).resolve().parent)
+        try:
+            binding = ledger.prepare("kanban", key, run, b"", b"")
+            ledger.guard(binding, lambda: None, None)
+        finally:
+            ledger.db.close()
 
     if not approved(claimed) or not adopt_worker_pid(db, task, run, os.getpid()):
         deny()

@@ -6,11 +6,13 @@ import { listen } from '@tauri-apps/api/event';
 import { createRuntime, readMemory, speech } from './runtime';
 export { labMode, type Runtime } from './runtime';
 import { kanban } from './kanban';
+import { governance } from './governance';
 export type { BoardCheck } from './kanban';
 import { workspace } from './workspace';
 export type { BrowserLayout, BrowserReceipt, BrowserSlot } from './workspace';
 export const services = {
   kanban,
+  governance,
   workspace,
   compression: (profile: string, expected: string, percent?: number, previous?: number) =>
     invoke<Compression>('compression_policy', { profile, expected, percent, previous }),

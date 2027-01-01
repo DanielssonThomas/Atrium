@@ -73,6 +73,7 @@ fn main() {
             runtime::set_preference_sharing,
             runtime::memory_report,
             runtime::kanban::board_check,
+            runtime::governance::worker_governance,
             runtime::read_activity,
             runtime::forget_counts,
             loopback::start_output,

@@ -19,6 +19,7 @@
   import SetupOrganism from './SetupOrganism.svelte';
   import HistoryOrganism from './HistoryOrganism.svelte';
   import ActivityOrganism from './activity/ActivityOrganism.svelte';
+  import GovernanceMolecule from './activity/GovernanceMolecule.svelte';
   import StatisticsOrganism from './StatisticsOrganism.svelte';
   import { Appearance } from './appearance.svelte';
   import WorkspaceCanvasMolecule from './WorkspaceCanvasMolecule.svelte';
@@ -144,6 +145,8 @@
       refresh={() => session.connect()}
       restart={(id) => session.restart(id)}
     />
+  {:else if section === 'Governance'}
+    <GovernanceMolecule profile={id} request={services.governance} />
   {:else if section === 'Data'}
     <SettingsDataMolecule {toggle} />
   {:else if section === 'Voice'}
@@ -220,7 +223,7 @@
             forget={() => services.forgetCounts(id)}
           />
         {:else if page === 'Activity'}
-          <ActivityOrganism profile={id} name={profiles.current.name} request={services.kanban} />
+          <ActivityOrganism profile={id} name={profiles.current.name} {services} />
         {:else if page === 'Settings'}
           <SettingsTabsMolecule bind:active={() => tab, selectTab}>
             {#snippet children(section)}{@render preferences(section)}{/snippet}

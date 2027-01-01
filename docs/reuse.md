@@ -41,3 +41,21 @@ Qualify each host, runtime, plugin, policy digest, model and worker type indepen
 In Settings show approved, installed and actually loaded versions separately, with compatibility, last check and a recovery action. Check upstream releases independently of Atrium updates. A desktop upgrade cannot silently change the approved Axiom version. A compatible Axiom update needs no new desktop build.
 
 Review the change, stage it in an isolated profile, repeat qualification and the per-worker check, then promote the verified version for new work. Allow existing attempts to finish on their approved version. If versions cannot coexist, defer the switch until those attempts settle. Revalidate queued work against the active version before release. Invalidate outdated evidence on reinstall or rollback. Restore the last approved compatible version and settings on failure, then verify it afresh before reopening coding. Never downgrade policy to satisfy a check.
+
+## Coding route evidence
+*No coding route qualified for release in the Windows and WSL trials.*
+
+In **Settings → Governance**, check local state for the current assistant. The check compares five route categories in a separate process without dispatching a task. **Activity** retains the latest five decisions, including refusals from the independent board worker. A worker check creates diagnostic session and run IDs. It does not launch a coding model or test a live delegation. A blocked or unverified route has no chat, shell, external harness or Kanban fallback. Ordinary chat uses safe mode, empty toolsets and no inherited profile tools.
+
+The installed field reads the named worker's `governance/profiles/worker/plugins/axiom` directory under the active assistant's local root. It checks the bundle inventory, file hashes and paths without running staged code. This field describes local files only. A compatible approval and a measured worker load are separate requirements. No task, release selection, capability token or worker testimony enters through the desktop command.
+
+| Isolated trial | Observation |
+| --- | --- |
+| Windows x64, Hermes 0.23.5 | Pinned v1.0.0 native bundle staged disabled, then enabled. Fresh registration exposed the three hooks, two middleware callbacks and two policy sections. An invalid delegation was blocked. |
+| Ubuntu on WSL2 x64, Hermes 0.23.3 | Same result with the release's Linux archive and Node 24.22.3. |
+| Upgrade on both hosts | Built disposable policy v2 bundles from [d15781e3](https://github.com/DanielssonThomas/Axiom/tree/d15781e31eddd539d9e4401082613640931a6444) with `ui-atomic`, using local adapter labels 0.2.0 and 0.2.1. Upstream pinned replacements selected bundle digests `a75a3436…`, `08bcd496…`, then `a75a3436…` after rollback. Each fresh process reported the intended digest. Profile configuration hashes stayed equal. These labels are local test builds. |
+| Ordering on both hosts | Called the installed subagent start hook and execution middleware with a synthetic child and a stub in place of a provider. The first delegated receipt appeared only after the stub returned. The plugin instance ID persisted across replacement. Neither value can authorize a task. |
+
+For a repeat, verify the [upstream checksums and Git pin](https://github.com/DanielssonThomas/Axiom/blob/d15781e31eddd539d9e4401082613640931a6444/docs/releases/v1.md) and follow the named-profile installation and update procedure above in an empty home. Keep the desktop closed. Compare fresh hook registration, policy sections and config hashes for each pin. Never grant a live route from a local bundle or this inventory.
+
+Set `ATRIUM_KANBAN_SMOKE=1` with a supported Hermes launcher and run `./tools/verify.ps1`. The independent admission fixtures exercise refusal before effects, duplicate delivery, queued revalidation, reinstall, upgrade and rollback. The synthetic allowed action counts a single effect. The installed board test also checks the receipt after a changed instruction. In the isolated desktop trial the worker blocked that change after desktop exit. No completion event appeared. Activity showed the matching run and attempt after reopen. Live pre-provider proof, managed worker execution, concurrent upgrades and an independent permitted coding effect remain open in [#46](https://github.com/DanielssonThomas/Atrium/issues/46).

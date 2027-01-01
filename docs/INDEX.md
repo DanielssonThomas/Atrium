@@ -70,6 +70,7 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Axiom qualification](reuse.md#axiom-qualification) | 19–28 | Consume the upstream native plugin and verify its effective version at each execution boundary. |
 | [Worker verification](reuse.md#worker-verification) | 30–36 | Require fresh evidence from the actual worker before releasing any coding task. |
 | [Axiom updates](reuse.md#axiom-updates) | 38–43 | Upgrade the upstream plugin independently of the desktop application. |
+| [Coding route evidence](reuse.md#coding-route-evidence) | 45–61 | No coding route qualified for release in the Windows and WSL trials. |
 
 ## Runtime contracts
 

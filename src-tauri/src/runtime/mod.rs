@@ -3,6 +3,7 @@ mod catalog;
 mod gateway_fixture;
 #[cfg(test)]
 mod gateway_tests;
+pub mod governance;
 mod journal;
 pub mod kanban;
 mod launch;

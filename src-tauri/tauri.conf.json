@@ -48,6 +48,7 @@
             "allow-set-preference-sharing",
             "allow-memory-report",
             "allow-board-check",
+            "allow-worker-governance",
             "allow-read-activity",
             "allow-forget-counts",
             "allow-start-output",

@@ -114,6 +114,10 @@ impl Session {
             }
             || route["safe_mode"] != true
             || route["toolsets"] != json!([])
+            || !matches!(
+                route.get("follow_profile_config"),
+                None | Some(Value::Bool(false))
+            )
             || (info["model"].is_string() && info["model"] != self.model)
         {
             return Err(MISMATCH.into());

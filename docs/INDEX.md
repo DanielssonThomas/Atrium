@@ -83,7 +83,7 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Profile appearance](setup.md#profile-appearance) | 45–60 | Customize colors and finishes for one assistant or mode without changing its artwork or other profiles. |
 | [Emblem size](setup.md#emblem-size) | 62–67 | Preview independent center and corner sizes against the current window. |
 | [Routes and connections](setup.md#routes-and-connections) | 69–82 | Discover capabilities without treating configuration as authorization. |
-| [Composer and continuity](setup.md#composer-and-continuity) | 84–99 | Preserve native commands, attachments and deliberate context boundaries. |
+| [Composer and continuity](setup.md#composer-and-continuity) | 84–103 | Preserve native commands, attachments and deliberate context boundaries. |
 
 ## Statistics
 

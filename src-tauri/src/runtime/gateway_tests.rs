@@ -70,9 +70,20 @@ fn peer(script: Vec<(&'static str, Value)>) -> (Socket, thread::JoinHandle<()>) 
                 assert!(params["api_text"].as_str().unwrap().contains("linden-147"));
                 return;
             }
+            if method == "image.attach_bytes" {
+                assert_eq!(
+                    req["params"],
+                    json!({"session_id":"s","content_base64":skills::PNG,"filename":"skill.png"})
+                );
+            }
+            if method == "fixture.lost_image_ack" {
+                assert_eq!(req["method"], "prompt.submit");
+                assert_eq!(req["params"], result);
+                return;
+            }
             if method == "fixture.lost_skill_ack" {
                 assert_eq!(req["method"], "prompt.submit");
-                assert_eq!(req["params"]["text"], skills::DRAFT);
+                assert_eq!(req["params"]["text"], skills::ADMITTED);
                 assert_eq!(req["params"]["api_text"], "Expanded skill instructions");
                 assert_eq!(req["params"]["session_id"], "s");
                 return;
@@ -152,6 +163,7 @@ fn turn(chunks: Arc<Mutex<Vec<String>>>) -> Turn {
         operation: uuid::Uuid::new_v4().to_string(),
         session: "s".into(),
         text: "question".into(),
+        png: None,
         guidance: String::new(),
         preferences: None,
         updates: Channel::new(move |body| {

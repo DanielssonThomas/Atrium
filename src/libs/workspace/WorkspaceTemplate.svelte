@@ -64,11 +64,11 @@
     if (target === 'Settings') tab = 'Connection';
     panel = panel === target ? null : target;
   }
-  function submit(text: string) {
+  function submit(text: string, png?: string) {
     if (!session.canSend) return;
     toggle(null);
     panel = 'History';
-    void session.send(text).then(voice.reader());
+    void session.send(text, png).then(voice.reader());
   }
 </script>
 

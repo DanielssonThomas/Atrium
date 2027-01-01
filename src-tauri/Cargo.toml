@@ -8,6 +8,8 @@ publish = false
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+base64 = "0.22"
+png = "0.18"
 junction = "1"
 sentencepiece-rs = "0.2.2"
 sherpa-onnx = { version = "=2.0.4", default-features = false, features = ["shared"] }

@@ -43,7 +43,7 @@ Idle petals occupy distinct XYZ poses with individual phases, real perspective, 
 
 | State | Evidence | Display |
 |---|---|---|
-| Idle | No foreground interaction | Scattered petals drift at different depths. Show passive wake, mute or device loss separately. |
+| Idle | No foreground interaction | Scattered petals drift at different depths. Keep full detail while visible, including partial cover or loss of focus. Pause drawing when minimized, hidden, entirely outside the displays or fully covered by opaque windows. Resume from the last pose. Show passive wake, mute or device loss separately. |
 | Listening | Confirmed capture of a user turn | Assemble the lotus. Show an input contour with a microphone indicator and the actual local or cloud destination. Passive wake monitoring alone never counts. |
 | Thinking | Accepted active computation, search, tool or skill creation | Gently shrink and dim the assembled lotus as a thin silver ring turns. Expand and fade the ring on work exit. Show the observed activity without an invented completion percentage. |
 | Audio visualizer | Opted-in local playback analysis | Apply the optional [audio visualizer](#audio-visualizer) to Idle. Keep the same scattered pose, with translucent petals, individual glints and a bass wave. Pause for conversation, work or alerts. Never treat playback as a wake or permission to listen. |

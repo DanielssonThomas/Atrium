@@ -29,6 +29,7 @@
           ],
           "permissions": [
             "allow-place-views",
+            "allow-window-exposed",
             "allow-workspace-browsers",
             "allow-workspace-connect",
             "allow-workspace-disconnect",

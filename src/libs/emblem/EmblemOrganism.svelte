@@ -1,14 +1,15 @@
 <script lang="ts">
   import { playback } from './playback';
   import type { Scene } from './scene';
-  let props: Scene = $props();
+  import type { Services } from '../native';
+  let props: Scene & Pick<Services, 'watchVisibility'> = $props();
   let canvas = $state<HTMLCanvasElement>();
   let ring: HTMLElement;
   let player = $state.raw<ReturnType<typeof playback>>();
 
   $effect(() => {
     if (!canvas) return;
-    const view = playback(canvas, ring, props.art);
+    const view = playback(canvas, ring, props.art, props.watchVisibility);
     player = view;
     return view.dispose;
   });

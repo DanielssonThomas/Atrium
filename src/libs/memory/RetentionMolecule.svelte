@@ -1,16 +1,21 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { ButtonAtom } from '../ui/button';
   let { forget, onClear }: { forget: () => Promise<void>; onClear: () => void } = $props();
   let confirm = $state(false);
   let busy = $state(false);
   let error = $state(false);
+  let active = true;
+  onDestroy(() => {
+    active = false;
+  });
   async function clear() {
     if (!confirm || busy) return;
     busy = true;
     error = false;
     try {
       await forget();
-      onClear();
+      if (active) onClear();
     } catch {
       error = true;
     } finally {

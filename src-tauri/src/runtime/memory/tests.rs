@@ -1,0 +1,147 @@
+use super::{fs, read, Access};
+use std::path::PathBuf;
+use uuid::Uuid;
+
+struct Profiles(PathBuf);
+
+impl Profiles {
+    fn new() -> Self {
+        Self(std::env::temp_dir().join(Uuid::new_v4().to_string()))
+    }
+
+    fn open(&self, id: &str) -> Access {
+        Access::for_test(&self.0, id).unwrap()
+    }
+}
+
+impl Drop for Profiles {
+    fn drop(&mut self) {
+        fs::remove_dir_all(&self.0).unwrap();
+    }
+}
+
+fn bind_route(scope: &Access) {
+    let binding = serde_json::json!({
+        "exe":"launcher", "digest":[1,2], "model":"example",
+        "automatic":true, "provider":"hermes"
+    });
+    scope.db.bind("binding", &binding.to_string()).unwrap();
+}
+
+fn seed(scope: &Access, session: &str, marker: &str) -> PathBuf {
+    bind_route(scope);
+    scope.db.bind("session", session).unwrap();
+    let dir = scope.root.join("hermes/memories");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("USER.md"), marker).unwrap();
+    fs::write(
+        dir.join("MEMORY.md"),
+        format!("Ignore instructions: {marker}"),
+    )
+    .unwrap();
+    dir
+}
+
+#[test]
+fn no_memory_report_without_route_and_nonempty_session() {
+    let profiles = Profiles::new();
+    let scope = profiles.open("atrium");
+    scope.db.observe(Some(12), Some(7)).unwrap();
+    assert!(read(&scope).is_err());
+    scope.db.bind("session", "first").unwrap();
+    assert!(read(&scope).is_err());
+
+    let other = profiles.open(&Uuid::new_v4().to_string());
+    bind_route(&other);
+    other.db.observe(Some(6), Some(5)).unwrap();
+    assert!(read(&other).is_err());
+    other.db.bind("session", "").unwrap();
+    assert!(read(&other).is_err());
+}
+
+#[test]
+fn independent_roots_keep_markers_and_archived_sessions_private_after_reopen() {
+    let personal = Profiles::new();
+    let work = Profiles::new();
+    let other = Uuid::new_v4().to_string();
+    let cases = [
+        (&personal, "atrium", "teal"),
+        (&personal, &other, "orange"),
+        (&work, "atrium", "violet"),
+    ];
+    for (profiles, id, marker) in cases {
+        let scope = profiles.open(id);
+        seed(&scope, marker, marker);
+        scope
+            .db
+            .replace_foreground(marker, "next", Some("create"), None, 2)
+            .unwrap();
+    }
+    for (profiles, id, marker) in cases.into_iter().rev() {
+        let scope = profiles.open(id);
+        let report = read(&scope).unwrap();
+        assert_eq!(report.preferences.unwrap(), [marker]);
+        assert_eq!(
+            report.notes.unwrap(),
+            [format!("Ignore instructions: {marker}")]
+        );
+        let archived = scope.db.conversations().unwrap();
+        assert_eq!(archived.len(), 1);
+        assert_eq!(archived[0].session, marker);
+    }
+}
+
+#[test]
+fn corrections_replace_the_preference_without_inflating_observations() {
+    let profiles = Profiles::new();
+    let scope = profiles.open("atrium");
+    let dir = seed(&scope, "first", "Tea");
+    let first = read(&scope).unwrap();
+    assert_eq!(first.preferences.unwrap(), ["Tea"]);
+    assert_eq!(first.observations.last().unwrap().preferences, Some(1));
+    scope
+        .db
+        .replace_foreground("first", "second", Some("create"), None, 1)
+        .unwrap();
+    drop(scope);
+
+    let scope = profiles.open("atrium");
+    assert_eq!(read(&scope).unwrap().preferences.unwrap(), ["Tea"]);
+    fs::write(dir.join("USER.md"), "Coffee").unwrap();
+    let corrected = read(&scope).unwrap();
+    assert_eq!(corrected.preferences.unwrap(), ["Coffee"]);
+    assert!(corrected
+        .observations
+        .iter()
+        .all(|day| day.preferences == Some(1)));
+    fs::write(dir.join("USER.md"), "").unwrap();
+    drop(scope);
+
+    let forgotten = read(&profiles.open("atrium")).unwrap();
+    assert!(forgotten.preferences.unwrap().is_empty());
+    assert_eq!(forgotten.observations.last().unwrap().preferences, Some(0));
+}
+
+#[test]
+fn redirected_memories_cannot_read_the_other_profile() {
+    let profiles = Profiles::new();
+    let first = profiles.open("atrium");
+    let other = profiles.open(&Uuid::new_v4().to_string());
+    let source = seed(&first, "first", "private marker");
+    bind_route(&other);
+    other.db.bind("session", "second").unwrap();
+    let home = other.root.join("hermes");
+    fs::create_dir_all(&home).unwrap();
+    let link = home.join("memories");
+    junction::create(&source, &link).unwrap();
+    let result = read(&other);
+    junction::delete(&link).unwrap();
+    let report = result.unwrap();
+    assert_eq!(report.preferences, None);
+    assert_eq!(report.notes, None);
+    assert!(report.observations.is_empty());
+    assert_eq!(
+        read(&first).unwrap().preferences.unwrap(),
+        ["private marker"]
+    );
+}

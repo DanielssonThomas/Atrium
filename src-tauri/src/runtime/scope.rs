@@ -61,6 +61,11 @@ pub(super) struct Access {
     pub db: Journal,
 }
 impl Access {
+    #[cfg(test)]
+    pub(super) fn for_test(base: &Path, profile: &str) -> Result<Self> {
+        Self::open(base, profile)
+    }
+
     fn open(base: &Path, profile: &str) -> Result<Self> {
         validate(profile)?;
         let service = service_lease(base, false)?;

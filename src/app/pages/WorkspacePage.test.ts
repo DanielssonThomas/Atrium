@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
+import { runtimeFixture } from './runtime.fixture';
 import { Profiles } from '../../libs/profiles';
-import type { Services, Runtime } from '../../libs/native';
 
 it('keeps one live session across mode changes, isolates drafts and retains mute across profiles', async () => {
   localStorage.clear();
@@ -32,70 +32,7 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
   });
   library.select(id);
   library.choose('one');
-  const createRuntime = vi.fn<Services['createRuntime']>();
-  const usage = { tokens: null, covered: 0, settled: 0, input: null, output: null };
-  const api: Runtime = {
-    inspect: vi.fn(async () => ({
-      launcher: null,
-      models: [],
-      catalog: [],
-      min_context: 64000,
-      provider: 'ollama' as const,
-      local: { installed: true, port: null, models: [] },
-      online: false,
-      selected: null,
-      automatic: false,
-      usage,
-    })),
-    clearUsage: vi.fn(),
-    activity: vi.fn(),
-    resume: vi.fn(),
-    reopen: vi.fn(),
-    conversations: vi.fn(),
-    reasoning: vi.fn(),
-    restart: vi.fn(),
-    configure: vi.fn(),
-    submit: vi.fn(),
-    cancel: vi.fn(),
-    resolve: vi.fn(),
-  };
-  createRuntime.mockReturnValue(api);
-  const connector = vi.fn().mockRejectedValue(new Error('unavailable'));
-  const services: Services = {
-    connector,
-    compression: vi.fn(),
-    migrate: vi.fn(),
-    kanban: vi.fn(),
-    governance: vi.fn(),
-    server: {
-      install: vi.fn(),
-      cloud: vi.fn(async () => ({ state: 'signin', models: [] as string[] })),
-      signIn: vi.fn(),
-      loaded: vi.fn(async () => [] as string[]),
-      startLocal: vi.fn(),
-      stopLocal: vi.fn(),
-      owns: vi.fn(),
-      stop: vi.fn(),
-      register: vi.fn(),
-      locate: vi.fn(async () => null),
-      start: vi.fn(),
-    },
-    limits: { rehearse: vi.fn(), read: vi.fn(), save: vi.fn() },
-    wake: { start: vi.fn(), stop: vi.fn(), frame: vi.fn(), reveal: vi.fn() },
-    createRuntime,
-    setPreferenceSharing: vi.fn(),
-    readMemory: vi.fn(async () => ({
-      historical: [],
-      observations: [],
-      days: [],
-      preferences: [],
-      notes: [],
-    })),
-    forgetCounts: vi.fn(),
-    readSkills: vi.fn(async () => []),
-    playbackSource: { start: vi.fn() },
-    speech: { prepare: vi.fn(), release: vi.fn(), transcribe: vi.fn() },
-  };
+  const { api, ready, createRuntime, services, connector } = runtimeFixture();
   const root = document.createElement('div');
   document.body.append(root);
   const page = mount(WorkspacePage, { target: root, props: { services } });
@@ -139,6 +76,7 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
     await vi.waitFor(() => expect(root.textContent).toContain('Access unavailable'));
     expect(connector).toHaveBeenCalledWith(id, { action: 'inspect' });
     button('Voice & wake');
+    button('No voice');
     button('Mute');
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     flushSync();
@@ -186,6 +124,55 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
     button('Activate');
     expect(find('textarea[aria-label="Message"]').value).toBe('private unsent');
     expect(api.submit).not.toHaveBeenCalled();
+    const turn = await ready();
+    openSettings('Profiles');
+    choose(`${profilePanel} select`, 'atrium');
+    button('Activate');
+    await vi.waitFor(() => expect(api.resume).toHaveBeenCalledOnce());
+    openSettings('Profiles');
+    choose(`${profilePanel} select`, id);
+    button('Activate');
+    await vi.waitFor(() => expect(api.resume).toHaveBeenCalledTimes(2));
+    expect(find('textarea[aria-label="Message"]').value).toBe('private unsent');
+    expect(api.submit).not.toHaveBeenCalled();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    flushSync();
+    const send = find('button[aria-label="Send message"]');
+    await vi.waitFor(() => expect(send.disabled).toBe(false));
+    let publish!: (value: string) => void;
+    let finish!: () => void;
+    vi.mocked(api.submit).mockImplementationOnce(async (operation, _, text, progress) => {
+      publish = (value) => progress({ operation, admission: 'a', text: value });
+      await new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      return {
+        ...turn,
+        outcome: 'completed',
+        history: [
+          { role: 'user', text },
+          { role: 'assistant', text: 'final answer' },
+        ],
+      };
+    });
+    send.click();
+    flushSync();
+    expect(api.submit).toHaveBeenCalledOnce();
+    expect(find('nav button[title="History"]').getAttribute('aria-pressed')).toBe('false');
+    expect(find('.surface-layer').hidden).toBe(false);
+    find('nav button[title="Settings"]').click();
+    flushSync();
+    publish('late text');
+    finish();
+    await tick();
+    await tick();
+    flushSync();
+    expect(find('[data-page="Settings"]')).toBeTruthy();
+    find('nav button[title="History"]').click();
+    flushSync();
+    expect(root.querySelectorAll('[role=log] article')).toHaveLength(2);
+    expect(root.querySelector('[role=log]')?.textContent?.split('final answer')).toHaveLength(2);
+    expect(api.submit).toHaveBeenCalledOnce();
     expect(api.cancel).not.toHaveBeenCalled();
     expect(services.playbackSource.start).not.toHaveBeenCalled();
   } finally {

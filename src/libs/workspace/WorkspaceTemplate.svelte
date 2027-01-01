@@ -69,8 +69,7 @@
   providePin(session, () => toggle(null));
   function submit(text: string, png?: string) {
     if (!session.canSend) return;
-    toggle(null);
-    panel = 'History';
+    if (!voice.preferences.silent && !voice.muted && panel === null) panel = 'History';
     void session.send(text, png).then(voice.reader());
   }
 </script>

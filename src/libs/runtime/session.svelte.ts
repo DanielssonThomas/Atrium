@@ -1,3 +1,4 @@
+import { Turn } from './turn.svelte';
 import { Reconnect } from './reconnect.svelte';
 import type { Progress, Runtime, Provider, Setup, Snapshot, RouteFilter } from '../native';
 
@@ -6,6 +7,10 @@ export class Conversation {
   setup = $state.raw<Setup>();
   snapshot = $state.raw<Snapshot>();
   phase = $state<Connection>('checking');
+  private turn = new Turn();
+  get reply() {
+    return this.turn.reply;
+  }
   draft = $state('');
   submitted = $state('');
   partial = $state('');
@@ -115,6 +120,7 @@ export class Conversation {
     this.reconnect.failed(this.issue);
   }
   private accept(s: Snapshot) {
+    this.turn.reconcile(s);
     this.snapshot = s;
     this.phase = 'ready';
     this.issue = '';
@@ -166,35 +172,28 @@ export class Conversation {
     if (!this.canSend || !this.snapshot || !text.trim()) return;
     const id = crypto.randomUUID();
     const originalDraft = this.draft;
-    const previousLength = this.snapshot.history.length;
+    const before = this.snapshot;
+    this.turn.begin(id, before.session);
     this.operation = id;
     this.submitted = text;
     this.issue = '';
     try {
       const publish = (chunk: Progress) => {
-        if (this.disposed || this.operation !== id || chunk.operation !== id) return;
+        if (this.disposed || this.operation !== id || !this.turn.update(chunk)) return;
         if (!this.admitted && this.draft === originalDraft) this.draft = '';
         this.accepted = id;
         this.admitted = true;
         this.partial = chunk.text;
       };
-      const answer = await this.api.submit(id, this.snapshot.session, text, publish, png);
+      const answer = await this.api.submit(id, before.session, text, publish, png);
       if (!this.disposed) {
         if (!this.admitted && !answer.uncertain && this.draft === originalDraft) this.draft = '';
         if (!answer.uncertain) this.accepted = id;
         this.accept(answer);
-        const last = answer.history.at(-1);
-        if (
-          answer.history.length > previousLength &&
-          last?.role === 'assistant' &&
-          answer.outcome === 'completed' &&
-          !answer.uncertain &&
-          !answer.running &&
-          !answer.pending
-        )
-          return last.text;
+        return this.turn.finish(before, text, answer);
       }
     } catch (error) {
+      this.turn.reconcile();
       this.failed(error);
     } finally {
       this.operation = '';
@@ -295,6 +294,7 @@ export class Conversation {
   }
   dispose() {
     this.disposed = true;
+    this.turn.clear();
     this.reconnect.clear();
   }
 }

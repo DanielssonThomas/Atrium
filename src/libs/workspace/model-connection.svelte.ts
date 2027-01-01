@@ -15,6 +15,10 @@ export class ModelConnection {
     private server: Services['server'],
     private session: Conversation,
   ) {}
+  get busy() {
+    const { phase, operation } = this.session;
+    return !!this.pending || this.signingIn || phase === 'checking' || phase === 'connecting' || !!operation;
+  }
   get connected() {
     const { phase, snapshot, setup, modelAvailable } = this.session;
     return (

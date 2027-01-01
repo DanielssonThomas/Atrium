@@ -11,6 +11,7 @@
   import LocalServiceMolecule from './LocalServiceMolecule.svelte';
   import ModelLibraryMolecule from './ModelLibraryMolecule.svelte';
   import ConnectionDetailsMolecule from './ConnectionDetailsMolecule.svelte';
+  import ReasoningMolecule from './ReasoningMolecule.svelte';
   import ModelReviewMolecule from './ModelReviewMolecule.svelte';
   let {
     session,
@@ -31,12 +32,7 @@
   const cloud = $derived(connection.cloud.models);
   const connected = $derived(connection.connected);
   const picker = new ModelPicker();
-  const busy = $derived(
-    !!connection.pending ||
-      session.phase === 'checking' ||
-      session.phase === 'connecting' ||
-      !!session.operation,
-  );
+  const busy = $derived(connection.busy);
   const rows = $derived(setup ? picker.visible(setup, cloud) : []);
   const selected = $derived(picker.selected(rows, setup));
 </script>
@@ -44,10 +40,7 @@
 <div class="connection">
   <AccountMolecule
     filtered={picker.source === 'chatgpt'}
-    toggleCloud={() => {
-      picker.source = picker.source === 'chatgpt' ? 'all' : 'chatgpt';
-      picker.query = '';
-    }}
+    toggleCloud={() => picker.toggleCloud()}
     {connection}
     {session}
     {connected}
@@ -101,7 +94,15 @@
                 {server}
                 {importer}
                 {busy}
-              />
+              >
+                {#snippet reasoning(id)}
+                  <ReasoningMolecule
+                    disabled={busy || !session.settled}
+                    read={() => session.reasoning(id)}
+                    apply={(level) => session.reasoning(id, level)}
+                  />
+                {/snippet}
+              </ModelReviewMolecule>
             {/key}
           {/key}
         {/if}

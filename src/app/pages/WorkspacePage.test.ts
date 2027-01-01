@@ -50,6 +50,7 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
     clearUsage: vi.fn(),
     activity: vi.fn(),
     resume: vi.fn(),
+    reasoning: vi.fn(),
     restart: vi.fn(),
     configure: vi.fn(),
     submit: vi.fn(),

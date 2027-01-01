@@ -86,6 +86,12 @@ pub enum Provider {
 }
 #[derive(Serialize, serde::Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Reasoning {
+    pub levels: Vec<String>,
+    pub current: Option<String>,
+}
+#[derive(Serialize, serde::Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
 pub struct Subscription {
     pub state: String,
     pub models: Vec<String>,
@@ -151,6 +157,7 @@ fn runtime_types_match_renderer() {
         LocalModel::decl(),
         Provider::decl(),
         Subscription::decl(),
+        Reasoning::decl(),
         LocalService::decl(),
         Setup::decl(),
         Snapshot::decl(),

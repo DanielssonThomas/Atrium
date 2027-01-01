@@ -116,7 +116,7 @@
     padding: 0 10px 0 14px;
   }
   .route {
-    color: var(--pearl);
+    color: inherit;
     max-width: min(21vw, 320px);
     overflow: hidden;
     white-space: nowrap;

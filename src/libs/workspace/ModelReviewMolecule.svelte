@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack, onMount } from 'svelte';
+  import { untrack, onMount, type Snippet } from 'svelte';
   import type { Services, Setup } from '../native';
   import type { Conversation } from '../runtime';
   import { ButtonAtom } from '../ui/button';
@@ -15,6 +15,7 @@
     connection,
     connected,
     busy,
+    reasoning,
   }: {
     model: ModelChoice;
     setup: Setup;
@@ -24,6 +25,7 @@
     connection: ModelConnection;
     connected: boolean;
     busy: boolean;
+    reasoning: Snippet<[string]>;
   } = $props();
   let automatic = $state(true);
   let confirming = $state(false);
@@ -71,6 +73,7 @@
     <p class="active">
       {session.active ? 'Running · Processing this turn' : 'Connected · Ready for messages'}
     </p>
+    {#if original && !session.active}{@render reasoning(original)}{/if}
   {:else}
     {#if short}
       <p>

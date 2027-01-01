@@ -58,6 +58,7 @@
             "allow-clear-usage",
             "allow-configure-runtime",
             "allow-resume-session",
+            "allow-reasoning",
             "allow-restart-session",
             "allow-send-turn",
             "allow-resolve-turn",

@@ -47,7 +47,7 @@ pub(super) fn create(
     result
 }
 
-fn clear(state: &Snapshot) -> bool {
+pub(super) fn clear(state: &Snapshot) -> bool {
     !state.running && state.pending.is_none() && !state.uncertain && state.decisions == 0
 }
 

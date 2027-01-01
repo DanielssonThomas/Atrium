@@ -46,6 +46,10 @@ export class ModelPicker {
   query = $state('');
   source = $state('all');
   private choice = $state('');
+  toggleCloud() {
+    this.source = this.source === 'chatgpt' ? 'all' : 'chatgpt';
+    this.query = '';
+  }
   choose(model: ModelChoice) {
     this.choice = key(model);
   }

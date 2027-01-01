@@ -11,6 +11,7 @@ use serde_json::{json, Value};
 use std::path::Path;
 use uuid::Uuid;
 
+pub(super) mod effort;
 mod transition;
 const LOCAL: &str = "http://127.0.0.1:11434/v1";
 pub struct Session {
@@ -81,6 +82,10 @@ impl Session {
         Ok(())
     }
     pub fn refresh(&mut self, db: &Journal) -> Result<Snapshot> {
+        let v = self.resume(db)?;
+        self.project(db, v)
+    }
+    fn resume(&mut self, db: &Journal) -> Result<Value> {
         if db.get("session")?.as_deref() != Some(&self.id) {
             return Err("The conversation changed. Reconnect.".into());
         }
@@ -96,7 +101,7 @@ impl Session {
             .socket
             .rpc("session.resume", json!({"session_id":self.id}), &mut |_| {})?;
         self.check(&v)?;
-        self.project(db, v)
+        Ok(v)
     }
     fn project(&mut self, db: &Journal, v: Value) -> Result<Snapshot> {
         self.epoch = field(&v, "replay_epoch")?.into();

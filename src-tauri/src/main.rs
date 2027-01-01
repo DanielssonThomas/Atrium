@@ -80,6 +80,7 @@ fn main() {
             runtime::clear_usage,
             runtime::configure_runtime,
             runtime::resume_session,
+            runtime::reasoning,
             runtime::restart_session,
             runtime::send_turn,
             runtime::resolve_turn,

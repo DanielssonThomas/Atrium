@@ -32,6 +32,8 @@ Connecting to ChatGPT creates an isolated, named Hermes profile for this assista
 
 Atrium discovers the Windows Hermes launcher in `HERMES_HOME\bin` or `%USERPROFILE%\.hermes\bin`. The direct route expects the managed Windows checkout with its installed engine, tools and selected Python environment. Each assistant uses its own gateway home. Atrium shares the engine’s local state across these homes using Windows junctions. The launcher fingerprint and model are saved on connection.
 
+After connecting, select the active row and review **Reasoning effort** on the right. When Hermes lists supported levels, choose a level and click **Apply**. Atrium checks that the conversation is idle and asks Hermes to confirm the effective value. It stays with the current conversation across reconnects. A fresh conversation uses its own defaults. This does not change microphone, speech or voice preferences.
+
 Services started from this build stay available when you close Atrium. Return to **Models & services** to stop one and release its port. Finish active or unresolved turns in every profile first. Ollama also needs to have unloaded its models. If Atrium cannot verify ownership, use the service’s own controls. An existing Ollama connection keeps its saved route.
 
 To change a connected model, select a new row, click **Connect** and confirm **Switch and start fresh** after the current turn and any decisions settle. The new model and foreground conversation are saved together only after Hermes verifies an empty session. Old records, profile memory and unsent drafts remain. Reopening historical sessions and changing a pinned launcher still require separate support.

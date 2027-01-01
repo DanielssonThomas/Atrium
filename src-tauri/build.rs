@@ -30,6 +30,7 @@ fn main() {
         "clear_usage",
         "configure_runtime",
         "resume_session",
+        "reasoning",
         "restart_session",
         "send_turn",
         "resolve_turn",

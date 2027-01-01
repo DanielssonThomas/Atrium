@@ -221,6 +221,16 @@ export class Conversation {
       this.busy = false;
     }
   }
+  async reasoning(expected: string, effort?: string) {
+    if (this.snapshot?.session !== expected || !this.settled)
+      throw new Error('Wait for a settled conversation and retry.');
+    if (effort) this.busy = true;
+    try {
+      return await this.api.reasoning(expected, effort);
+    } finally {
+      if (effort) this.busy = false;
+    }
+  }
   async stop() {
     const operation = this.stoppable;
     if (this.stopping || !operation) return;

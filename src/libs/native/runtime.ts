@@ -1,5 +1,5 @@
 import { Channel, invoke } from '@tauri-apps/api/core';
-import type { Activity, Recognizer } from './wire';
+import type { Reasoning, Activity, Recognizer } from './wire';
 import type { Provider, Setup, Progress, Snapshot, Usage, MemoryReport } from './wire';
 
 export function createRuntime(profile: string, guidance: () => string) {
@@ -9,6 +9,8 @@ export function createRuntime(profile: string, guidance: () => string) {
     clearUsage: () => invoke<Usage>('clear_usage', { profile }),
     configure: (launcher: string, model: string, automatic: boolean, provider: Provider) =>
       invoke<void>('configure_runtime', { profile, launcher, model, automatic, provider }),
+    reasoning: (expected: string, effort?: string) =>
+      invoke<Reasoning>('reasoning', { profile, expected, effort }),
     resume: () => invoke<Snapshot>('resume_session', { profile }),
     restart: (expected: string, model?: string, provider?: Provider) =>
       invoke<Snapshot>('restart_session', { profile, expected, model, provider }),

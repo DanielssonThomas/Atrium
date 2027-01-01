@@ -112,6 +112,22 @@ fn round_trip(
         {
             return Err(FAILED.into());
         }
+        let levels = super::session::effort::levels(root, &saved)?;
+        let before = viewer.reasoning(db, &saved, levels.clone(), None)?;
+        let pick = levels
+            .iter()
+            .find(|name| name.as_str() != "none" && Some(*name) != before.current.as_ref())
+            .ok_or(FAILED)?;
+        let changed = viewer.reasoning(db, &saved, levels.clone(), Some(pick))?;
+        drop(viewer);
+        let (mut viewer, resumed) = Session::connect(root, &saved, db)?;
+        if resumed.session != again.session
+            || !resumed.history.is_empty()
+            || viewer.reasoning(db, &saved, levels, None)?.current != changed.current
+        {
+            return Err(FAILED.into());
+        }
+        eprintln!("Verified reasoning mutation and readback after reconnection");
         b.provider.validate(root, &b.model)?;
         let back = viewer.switch_model(root, db, &again.session, &b.model, b.provider)?;
         if back.session == first.session

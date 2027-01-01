@@ -38,6 +38,7 @@ export type Services = typeof services;
 export type {
   Provider,
   Subscription,
+  Reasoning,
   Route,
   LocalModel,
   Setup,

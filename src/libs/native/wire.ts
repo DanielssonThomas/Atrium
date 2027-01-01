@@ -8,6 +8,7 @@ export type Line = { role: string, text: string, };
 export type LocalModel = { name: string, file: string | null, size_mib: number | null, architecture: string | null, context: number | null, alias: string | null, parts: number, };
 export type Provider = "hermes" | "ollama" | "chatgpt";
 export type Subscription = { state: string, models: Array<string>, };
+export type Reasoning = { levels: Array<string>, current: string | null, };
 export type LocalService = { installed: boolean, port: number | null, models: Array<string>, };
 export type Setup = { provider: Provider, local: LocalService, min_context: number, catalog: Array<LocalModel>, launcher: string | null, models: Array<string>, selected: string | null, automatic: boolean, online: boolean, usage: Usage, };
 export type Snapshot = { context: Context, session: string, model: string, history: Array<Line>, pending: string | null, running: boolean, uncertain: boolean, recovery: string | null, decisions: number, outcome: string | null, usage: Usage, };

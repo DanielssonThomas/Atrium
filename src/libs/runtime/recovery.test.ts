@@ -18,6 +18,7 @@ it('requires a current review, resolves once and never submits a replacement', a
     usage,
   };
   const api: Runtime = {
+    reasoning: vi.fn(),
     restart: vi.fn(),
     inspect: vi.fn(async () => ({
       launcher: 'approved',

@@ -36,6 +36,7 @@ it.each([true, false])('routes a verified subscription through Hermes, signed in
       usage: setup.usage,
     }),
     submit: vi.fn(),
+    reasoning: vi.fn(async () => ({ levels: ['low', 'medium', 'high'], current: 'medium' })),
   };
   const session = new Conversation(api as unknown as Runtime);
   const server = {
@@ -88,6 +89,8 @@ it.each([true, false])('routes a verified subscription through Hermes, signed in
     expect(api.configure).toHaveBeenCalledExactlyOnceWith('hermes', 'account-model', true, 'chatgpt');
     expect(session.canSend).toBe(true);
     expect(target.querySelector('[data-active="true"]')?.textContent).toContain('Connected');
+    expect(api.reasoning).toHaveBeenCalledExactlyOnceWith('s', undefined);
+    expect(target.querySelector('article select')?.textContent).toContain('high');
     const rows = target.querySelectorAll<HTMLButtonElement>('button.row');
     rows[1].click();
     await flush();

@@ -30,6 +30,7 @@ function adapter() {
       automatic: true,
       usage,
     })),
+    reasoning: vi.fn(),
     configure: vi.fn(),
     activity: vi.fn(async () => ({ days: [], routes: [] })),
     clearUsage: vi.fn(async () => usage),

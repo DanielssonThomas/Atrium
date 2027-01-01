@@ -119,6 +119,30 @@ pub async fn restart_session(
 }
 
 #[tauri::command]
+pub async fn reasoning(
+    webview: Webview,
+    profile: String,
+    expected: String,
+    effort: Option<String>,
+) -> Result<wire::Reasoning> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let a = access(&webview, &profile)?;
+        let b = setup::binding(&a.db)?.ok_or(protocol::MISMATCH)?;
+        let levels = session::effort::levels(&a.root, &b)?;
+        let state = webview.state::<Broker>().viewer(&profile)?;
+        let mut slot = state.session.try_lock().map_err(|_| "Session is busy.")?;
+        let view = slot
+            .as_mut()
+            .ok_or("Reconnect before reviewing reasoning.")?;
+        if view.id != expected || a.db.get("session")?.as_deref() != Some(&expected) {
+            return Err("The conversation changed. Reopen model settings.".into());
+        }
+        view.reasoning(&a.db, &b, levels, effort.as_deref())
+    })
+    .await
+    .map_err(|_| "Reconnect to check reasoning.")?
+}
+#[tauri::command]
 pub async fn resume_session(webview: Webview, profile: String) -> Result<Snapshot> {
     tauri::async_runtime::spawn_blocking(move || {
         let access = access(&webview, &profile)?;

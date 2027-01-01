@@ -44,6 +44,7 @@ it.each([6, 7])(
     document.body.append(target);
     const scope = { profile: 'atrium', version: 1 };
     let send!: (name: string, args: unknown) => object;
+    localStorage.clear();
     const voice = new Voice({ prepare: vi.fn(), release: vi.fn(), transcribe: vi.fn() }, vi.fn());
     const client: Services['workspace'] = {
       connect: async (_, __, dispatch) => {
@@ -147,6 +148,43 @@ it.each([6, 7])(
       button('Narrate cards')?.click();
       expect(speak.mock.calls.at(-1)?.[0].text).toContain('unavailable');
       expect(speak.mock.calls.at(-1)?.[0].text).not.toContain('do not speak');
+      const queued = speak.mock.calls.at(-1)?.[0];
+      queued.onstart();
+      voice.setSilent(true);
+      await settle();
+      expect(target.querySelector('[data-narrated]')).toBeNull();
+      expect(button('Narrate cards')).toBeFalsy();
+      const count = speak.mock.calls.length;
+      const beforeReview = snapshot();
+      expect(button('Review cards')).toBeTruthy();
+      button('Review cards')?.click();
+      await settle();
+      const review = () => target.querySelector('[aria-label="Card review"]')?.textContent;
+      expect(review()).toContain('Fixture');
+      expect(review()).toContain('Sample unavailable');
+      expect(review()).toContain('do not speak');
+      expect(target.querySelector('[data-reference]')?.getAttribute('data-surface')).toBe('s0');
+      button('Next')?.click();
+      await settle();
+      expect(review()).toContain('Evidence 1');
+      button('Previous')?.click();
+      await settle();
+      expect(review()).toContain('Sample unavailable');
+      expect(snapshot().revision).toBe(beforeReview.revision);
+      expect(target.querySelector('video[src],audio[src]')).toBeFalsy();
+      expect(speak.mock.calls.length).toBe(count);
+      first?.querySelector<HTMLButtonElement>('[aria-label="Unpin card"]')?.click();
+      await settle();
+      expect(review()).toBeUndefined();
+      const replay = { ...scope, epoch, revision: beforeReview.revision, operation: 'replace', mutations };
+      expect(send('workspace.apply', replay)).toMatchObject({ status: 'conflict' });
+      await settle();
+      expect(target.textContent).toContain('Layout conflict');
+      expect(target.querySelectorAll('[data-surface]')).toHaveLength(size);
+      voice.setSilent(false);
+      queued.onend();
+      await settle();
+      expect(speak).toHaveBeenCalledTimes(count);
     } finally {
       await unmount(app);
       voice.dispose();

@@ -118,7 +118,7 @@ export class Pages {
           if (Math.abs(actual[k] - r.bounds[k]) > 1) return null;
       }
       item.page = { focused: r.focused, status: r.status, denied: r.denied, bounds: r.bounds };
-      item.ready = r.status === 'ready';
+      item.ready = !r.denied && r.status === 'ready';
       if (r.focused) view.focus = item.id;
       else if (
         view.focus === item.id &&

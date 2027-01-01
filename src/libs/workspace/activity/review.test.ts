@@ -47,7 +47,13 @@ async function open() {
     connector,
     governance: vi.fn(async () => ({ receipts: [] })),
   } as unknown as Services;
-  const voice = { read: vi.fn(), stop: vi.fn(), speech: { selectedVoice: {} } };
+  const voice = {
+    canSpeak: true,
+    preferences: { silent: false },
+    read: vi.fn(),
+    stop: vi.fn(),
+    speech: { selectedVoice: {} },
+  };
   const props = { profile: 'atrium', name: 'Atrium', services, voice: voice as unknown as Voice };
   app = mount(Activity, { target, props });
   flushSync();

@@ -14,7 +14,11 @@
     profile,
   }: { profile?: string; voice: Voice; latest: string; limits?: Services['limits'] } = $props();
   const mic = $derived(voice.mic);
+  const silent = $derived(voice.preferences.silent);
   const speech = $derived(voice.speech);
+  const testDisabled = $derived(
+    voice.muted || voice.pending || voice.recording || voice.transcribing || !speech.selectedVoice,
+  );
   let guided = $state(true);
   const testing = $derived(!!voice.wake?.testing && !voice.wake.busy);
   const status = $derived(
@@ -88,48 +92,53 @@
       {/if}
     </TrialModeMolecule>
   {/if}
-  <label
-    >Local playback · System output
-    <select
-      value={speech.selected}
-      onchange={(e) => {
-        voice.stop();
-        voice.preferences.selectVoice(e.currentTarget.value);
-      }}
-    >
-      {#if !speech.selectedVoice}<option value={speech.selected} disabled
-          >{speech.selected ? 'Selected voice unavailable' : 'No local voice available'}</option
-        >{/if}
-      {#each speech.voices as v (v.voiceURI)}
-        <option value={v.voiceURI}>{v.name} · {v.lang}</option>
-      {/each}
-    </select>
-  </label>
-  <ButtonAtom
-    disabled={!voice.speaking && (voice.muted || !latest.trim() || !speech.selectedVoice)}
-    onclick={() => (voice.speaking ? voice.stop() : voice.read(latest))}
-    >{voice.speaking ? 'Stop playback' : 'Read latest'}</ButtonAtom
-  >
-  <p role="status">{status} {voice.message}</p>
-  {#if !voice.speaking}
+  <ButtonAtom aria-pressed={silent} onclick={() => voice.setSilent(!silent)}>
+    {silent ? 'Enable speech' : 'No voice'}
+  </ButtonAtom>
+  {#if silent}
+    <p>Speech off · Type or dictate.</p>
+    {#if latest}<details><summary>Latest answer</summary>{latest}</details>{/if}
+  {:else}
+    <label
+      >Local playback · System output
+      <select
+        value={speech.selected}
+        onchange={(e) => {
+          voice.stop();
+          voice.preferences.selectVoice(e.currentTarget.value);
+        }}
+      >
+        {#if !speech.selectedVoice}<option value={speech.selected} disabled
+            >{speech.selected ? 'Selected voice unavailable' : 'No local voice available'}</option
+          >{/if}
+        {#each speech.voices as v (v.voiceURI)}
+          <option value={v.voiceURI}>{v.name} · {v.lang}</option>
+        {/each}
+      </select>
+    </label>
     <ButtonAtom
-      disabled={voice.muted ||
-        voice.pending ||
-        voice.recording ||
-        voice.transcribing ||
-        !speech.selectedVoice}
-      onclick={() => voice.read('You are hearing the selected local voice.')}>Test voice</ButtonAtom
+      disabled={!voice.speaking && (voice.muted || !latest.trim() || !speech.selectedVoice)}
+      onclick={() => (voice.speaking ? voice.stop() : voice.read(latest))}
+      >{voice.speaking ? 'Stop playback' : 'Read latest'}</ButtonAtom
     >
+
+    {#if !voice.speaking}
+      <ButtonAtom
+        disabled={testDisabled}
+        onclick={() => voice.read('You are hearing the selected local voice.')}>Test voice</ButtonAtom
+      >
+    {/if}
+    <PlaybackMolecule {voice} />
   {/if}
-  <PlaybackMolecule preferences={voice.preferences} />
-  {#if !voice.preferences.saved}<p role="alert">Could not save this assistant’s audio choices.</p>{/if}
-  <div>
-    <input id="read-replies" type="checkbox" bind:checked={voice.autoRead} disabled={!speech.selectedVoice} />
-    <label for="read-replies">Read new replies aloud this session</label>
-  </div>
+  <p role="status">{status} {voice.message}</p>
+  {#if !voice.preferences.saved}<p role="alert">Audio choices unsaved. Changes apply here only.</p>{/if}
   <ResourcesMolecule {voice} {status} />
   {#if limits}<LiveLimitsMolecule {...limits} />{/if}
-  {#if profile && limits}<TrialMolecule broker={limits.rehearse} {profile} muted={voice.muted} />{/if}
+  {#if profile && limits && !silent}<TrialMolecule
+      broker={limits.rehearse}
+      {profile}
+      muted={voice.muted}
+    />{/if}
 </section>
 
 <style>
@@ -174,10 +183,5 @@
   meter {
     min-width: 0;
     flex: 1;
-  }
-  input[type='checkbox'] {
-    width: 15px;
-    height: 15px;
-    flex: none;
   }
 </style>

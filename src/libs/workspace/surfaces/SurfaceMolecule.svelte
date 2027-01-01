@@ -57,6 +57,7 @@
 
 <article
   data-surface={card.id}
+  data-reference={narration.reference?.id === card.id ? true : undefined}
   data-narrated={narration.cue?.id === card.id ? true : undefined}
   data-pinned={pinned ? true : undefined}
   data-version={card.contentVersion}
@@ -144,6 +145,10 @@
     z-index: 2;
     border-color: var(--focus);
     box-shadow: inset 0 0 0 2px var(--focus);
+  }
+  article[data-reference] {
+    outline: 2px solid var(--focus);
+    outline-offset: -3px;
   }
   article[data-pinned] {
     z-index: 3;

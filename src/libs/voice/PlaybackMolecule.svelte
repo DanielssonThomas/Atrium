@@ -1,11 +1,21 @@
 <script lang="ts">
   import { ButtonAtom } from '../ui/button';
   import { controls, normalizePlayback } from './playback';
-  import type { audioPreferences } from './preferences.svelte';
+  import type { Voice } from './voice.svelte';
 
-  let { preferences }: { preferences: ReturnType<typeof audioPreferences> } = $props();
+  let { voice }: { voice: Voice } = $props();
+  const preferences = $derived(voice.preferences);
 </script>
 
+<div>
+  <input
+    id="read-replies"
+    type="checkbox"
+    bind:checked={voice.autoRead}
+    disabled={!voice.speech.selectedVoice}
+  />
+  <label for="read-replies">Read new replies aloud this session</label>
+</div>
 <fieldset>
   <legend>Next playback</legend>
   {#each controls as { key, label, min, max } (key)}
@@ -31,6 +41,19 @@
 </fieldset>
 
 <style>
+  div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  div input {
+    width: 15px;
+    height: 15px;
+    flex: none;
+  }
+  div label {
+    display: block;
+  }
   fieldset {
     min-width: 0;
     margin: 0;

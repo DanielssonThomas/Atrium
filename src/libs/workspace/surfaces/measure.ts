@@ -47,7 +47,11 @@ export function measure(
       contentVersion: card.contentVersion,
       bounds,
       visibility: bounds ? 'visible' : 'minimized',
-      ready: !!bounds && (card.content.kind === 'note' || !!element.querySelector('[data-media="ready"]')),
+      ready:
+        !!bounds &&
+        (card.plot
+          ? !!element.querySelector('[data-statistics]')
+          : card.content.kind === 'note' || !!element.querySelector('[data-media="ready"]')),
     });
   }
   const rank = (id: string) => (pins?.has(id) ? 2 : Number(id === attention));

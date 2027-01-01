@@ -49,13 +49,16 @@ it('reports failed reads and writes while preserving the explicit in-memory choi
   const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw Error();
   });
+  prefs.setSilent(true);
+  expect([prefs.silent, prefs.saved]).toEqual([true, false]);
   prefs.selectInput('mic');
   expect([mic.selected, prefs.saved]).toEqual(['mic', false]);
   set.mockRestore();
   prefs.selectVoice('voice');
   expect(prefs.saved).toBe(true);
   const nextMic = { selected: '' };
-  audioPreferences('one', nextMic, { selected: '' });
+  expect(audioPreferences('one', nextMic, { selected: '' }).silent).toBe(true);
+  expect(audioPreferences('two', { selected: '' }, { selected: '' }).silent).toBe(false);
   expect(nextMic.selected).toBe('mic');
 });
 

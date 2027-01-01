@@ -11,9 +11,12 @@ export class Speech {
   lastPlayback = $state('');
   private observe?: Observer;
   private current?: SpeechSynthesisUtterance;
-  private synth = window.speechSynthesis;
+  private synth?: SpeechSynthesis;
 
-  constructor(private done: (message: string) => void) {
+  constructor(private done: (message: string) => void) {}
+
+  enable() {
+    this.synth = window.speechSynthesis;
     this.synth?.addEventListener('voiceschanged', this.refresh);
     navigator.mediaDevices?.addEventListener('devicechange', this.changed);
     this.refresh();
@@ -42,7 +45,7 @@ export class Speech {
   read(text: string, observe?: Observer) {
     this.refresh();
     const voice = this.selectedVoice;
-    if (!voice || !text.trim()) {
+    if (!this.synth || !voice || !text.trim()) {
       observe?.('failed');
       this.done(voice ? 'No answer to read.' : 'Install a local system voice or use text.');
       return;
@@ -92,7 +95,11 @@ export class Speech {
     this.lastPlayback = 'Interrupted';
     const observe = this.observe;
     this.observe = undefined;
-    this.synth.cancel();
+    try {
+      this.synth?.cancel();
+    } catch {
+      this.done('Playback cancellation failed. Check the system output.');
+    }
     observe?.('interrupted');
   }
 
@@ -100,5 +107,7 @@ export class Speech {
     this.stop();
     this.synth?.removeEventListener('voiceschanged', this.refresh);
     navigator.mediaDevices?.removeEventListener('devicechange', this.changed);
+    this.synth = undefined;
+    this.voices = [];
   }
 }

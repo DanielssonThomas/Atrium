@@ -1,20 +1,9 @@
 import type { Voice } from '../../voice';
-import type { Scene, Card } from './layout';
+import type { Scene } from './layout';
 
+import { describe, reference } from './review';
+import type { View } from './broker';
 type Cue = { utterance: number; segment: number; id: string; caption: string; base: Scene };
-function describe(card: Card, stage: HTMLElement) {
-  const { title, body, kind } = card.content;
-  const node = stage.querySelector<HTMLElement>(`[data-surface="${card.id}"]`);
-  if (!node || node.hidden) return 'Reference unavailable.';
-  if (card.plot) {
-    const { value, unit, label, covered, total } = card.plot;
-    const totalLabel = value === null ? 'Unknown' : `${value} ${unit}`;
-    return `${label}. ${totalLabel}. ${covered} of ${total} turns reported.`;
-  }
-  if (kind === 'browser') return `Browser reference. ${title}`;
-  if (kind !== 'note' && !node.querySelector('[data-media="ready"]')) return `Sample unavailable. ${title}`;
-  return `${title}. ${body.slice(0, 200)}`;
-}
 
 // The scene object is the immutable layout revision. Never write temporary focus to it.
 export class Narration {
@@ -23,7 +12,26 @@ export class Narration {
   cue = $state.raw<Cue>();
   message = $state('');
   pins = $state.raw(new Set<string>());
-  constructor(private read: () => { voice?: Voice; scene: Scene; stage: HTMLElement; hidden: boolean }) {}
+  reference = $state.raw<ReturnType<typeof reference> & { index: number }>();
+  constructor(
+    private read: () => {
+      voice?: Voice;
+      scene: Scene;
+      stage: HTMLElement;
+      hidden: boolean;
+      measure: () => View | null;
+    },
+  ) {}
+  inspect(index: number) {
+    this.stop();
+    const { scene, stage, hidden, measure } = this.read();
+    const card = scene.cards[index];
+    if (!card || hidden || document.hidden) return;
+    this.reference = { ...reference(card, stage, measure()), index };
+  }
+  refresh() {
+    if (this.reference) this.inspect(this.reference.index);
+  }
 
   toggle(id: string) {
     this.stop();
@@ -37,6 +45,7 @@ export class Narration {
     this.pins = new Set([...this.pins].filter((id) => next.cards.some((c) => c.id === id)));
   }
   stop() {
+    this.reference = undefined;
     if (!this.active) return;
     ++this.generation;
     this.cue = undefined;
@@ -49,7 +58,7 @@ export class Narration {
     if (
       !voice ||
       hidden ||
-      voice.muted ||
+      !voice.canSpeak ||
       voice.recording ||
       voice.transcribing ||
       voice.pending ||
@@ -59,13 +68,21 @@ export class Narration {
       return;
     const cards = scene.cards.filter((c) => !c.minimized && (!scene.full || scene.full === c.id));
     if (!cards.length) return;
+    this.reference = undefined;
     this.message = '';
     this.active = true;
     const utterance = ++this.generation;
     const next = (segment: number) => {
       if (utterance !== this.generation) return;
       const view = this.read();
-      if (view.scene !== scene || view.hidden || document.hidden || !cards[segment] || voice.speaking) {
+      if (
+        !voice.canSpeak ||
+        view.scene !== scene ||
+        view.hidden ||
+        document.hidden ||
+        !cards[segment] ||
+        voice.speaking
+      ) {
         this.active = false;
         return;
       }

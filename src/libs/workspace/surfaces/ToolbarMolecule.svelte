@@ -3,6 +3,7 @@
   import type { Broker } from './broker';
   import type { Scene } from './layout';
   import type { Voice } from '../../voice';
+  import CardReviewAtom from './CardReviewAtom.svelte';
   import ShareAtom from './ShareAtom.svelte';
   let {
     scene,
@@ -10,6 +11,7 @@
     voice,
     attached,
     granted,
+    notice,
     chartId,
     narration,
     allow,
@@ -20,6 +22,7 @@
     voice?: Voice;
     attached: boolean;
     granted: boolean;
+    notice?: string;
     chartId?: string;
     narration: Narration;
     allow: () => void;
@@ -28,8 +31,8 @@
   let dismissed = $state(false);
 </script>
 
-<aside aria-label="Local workspace tools">
-  {#if voice && scene.cards.some((c) => !c.minimized)}
+<aside data-workspace-tools aria-label="Local workspace tools">
+  {#if voice && !voice.preferences.silent && scene.cards.some((c) => !c.minimized)}
     <button
       type="button"
       disabled={!narration.active &&
@@ -48,7 +51,7 @@
   {#if granted}
     <span>Layout access active</span>
     {#if chartId}
-      {#key chartId}<ShareAtom id={chartId} share={(id) => broker.share(id)} />{/key}
+      {#key chartId}<ShareAtom id={chartId} {broker} />{/key}
     {/if}
     <button type="button" onclick={stop}>Revoke</button>
   {:else if attached && !dismissed}
@@ -59,6 +62,8 @@
     <button type="button" onclick={allow}>Allow layout tools</button>
     <button type="button" onclick={() => (dismissed = true)}>Dismiss</button>
   {/if}
+  {#if notice}<span role="status">{notice}</span>{/if}
+  {#if scene.cards.length}<CardReviewAtom {narration} total={scene.cards.length} />{/if}
   {#each scene.cards.filter((c) => c.minimized) as item (item.id)}
     <button type="button" onclick={() => broker.manual({ action: 'restore', id: item.id })}
       >Restore {item.content.title}</button
@@ -77,6 +82,9 @@
     z-index: 1;
     max-height: 56px;
     font-size: 13px;
+  }
+  :global(main:has([aria-label='Current reply'])) aside {
+    left: 190px;
   }
   span {
     max-width: 510px;

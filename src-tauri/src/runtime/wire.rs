@@ -176,6 +176,8 @@ pub struct Snapshot {
     pub session: String,
     pub model: String,
     pub history: Vec<Line>,
+    #[cfg_attr(test, ts(optional = nullable))]
+    pub submitted_index: Option<u32>,
     pub pending: Option<String>,
     pub running: bool,
     #[cfg_attr(test, ts(optional = nullable))]

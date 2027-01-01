@@ -24,6 +24,7 @@
   import { providePin } from './statistics/pin.svelte';
   import StatisticsOrganism from './StatisticsOrganism.svelte';
   import { Appearance } from './appearance.svelte';
+  import ReplyMolecule from './ReplyMolecule.svelte';
   import WorkspaceCanvasMolecule from './WorkspaceCanvasMolecule.svelte';
   import SettingsDataMolecule from './SettingsDataMolecule.svelte';
   import SettingsTabsMolecule from './SettingsTabsMolecule.svelte';
@@ -42,7 +43,7 @@
   const { id, session, voice, visualizer } = desk;
   const client = $derived(services.workspace);
   const style = $derived(profiles.mode ?? profiles.current);
-  const assistant = $derived(profiles.current.name + (profiles.mode ? ' · ' + profiles.mode.name : ''));
+  const reply = $state({ expanded: false });
   let panel = $state<Panel>(null);
   let tab = $state<Section>('Connection');
   function selectTab(section: Section) {
@@ -69,9 +70,8 @@
   providePin(session, () => toggle(null));
   function submit(text: string, png?: string) {
     if (!session.canSend) return;
-    toggle(null);
-    panel = 'History';
-    void session.send(text, png).then(voice.reader());
+    if (!voice.preferences.silent && !voice.muted && panel === null) panel = 'History';
+    desk.submit(text, png);
   }
 </script>
 
@@ -85,17 +85,7 @@
 <svelte:window
   ononline={() => session.wake()}
   onfocus={() => session.wake()}
-  onkeydown={(e) => {
-    if (e.defaultPrevented) return;
-    if (e.key === 'Escape') {
-      if (voice.recording || voice.pending || voice.speaking || voice.transcribing) voice.stop();
-      else toggle(null);
-    }
-    if (!e.repeat && e.altKey && e.code === 'KeyV' && !preview && !page) {
-      e.preventDefault();
-      voice.toggle();
-    }
-  }}
+  onkeydown={(e) => desk.shortcut(e, () => toggle(null), !preview && !page)}
 />
 {#snippet lotus(compact: boolean, sample = false)}
   <EmblemOrganism
@@ -176,11 +166,18 @@
   {/snippet}
   <ControlsOrganism
     corner={page || panel === 'History' ? corner : undefined}
-    {assistant}
+    assistant={desk.assistant}
     {voice}
     {session}
     {panel}
     {toggle}
+  />
+  <ReplyMolecule
+    reply={panel === 'History' ? undefined : session.reply}
+    compact={!!panel}
+    open={toggle}
+    bind:expanded={reply.expanded}
+    stopFirst={desk.audioActive}
   />
   <WorkspaceCanvasMolecule {voice} {session} {drawer} page={!!page} {panel} {look} {toggle}>
     <div class={['emblem', 'art', { compact, anchored: panel === 'History' }]}>
@@ -208,7 +205,13 @@
       />
     {/snippet}
   </WorkspaceCanvasMolecule>
-  <SurfacesOrganism {voice} profile={id} {client} hidden={!!panel} context={desk.surfaceScope} />
+  <SurfacesOrganism
+    {voice}
+    profile={id}
+    {client}
+    hidden={!!panel || reply.expanded}
+    context={desk.surfaceScope}
+  />
   {#if drawer}
     <DrawerMolecule title={panel ?? 'Settings'} close={() => toggle(null)}>
       {@render preferences(panel)}
@@ -217,16 +220,9 @@
     {#key page}
       <FullPageMolecule title={page} close={() => toggle(null)}>
         {#if page === 'Memory'}
-          <MemoryOrganism
-            {...desk.memoryPanel}
-            back={() => toggle(null)}
-            read={() => services.readMemory(id)}
-            saveSharing={(enabled) =>
-              services.setPreferenceSharing(id, session.snapshot?.session ?? '', enabled)}
-            forget={() => services.forgetCounts(id)}
-          />
+          <MemoryOrganism {...desk.memoryPanel} back={() => toggle(null)} />
         {:else if page === 'Activity'}
-          <ActivityOrganism profile={id} name={assistant} {services} {session} {voice} />
+          <ActivityOrganism profile={id} name={desk.assistant} {services} {session} {voice} />
         {:else if page === 'Settings'}
           <SettingsTabsMolecule bind:active={() => tab, selectTab}>
             {#snippet children(section)}{@render preferences(section)}{/snippet}

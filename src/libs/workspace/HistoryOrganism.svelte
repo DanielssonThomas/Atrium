@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import type { Conversation } from '../runtime';
 
   import ConversationLibraryMolecule from './ConversationLibraryMolecule.svelte';
@@ -20,6 +21,14 @@
   const term = $derived(query.trim().toLowerCase());
   const matches = $derived(term ? history.filter((line) => line.text.toLowerCase().includes(term)) : history);
   let log: HTMLElement;
+  async function jump() {
+    query = '';
+    await tick();
+    const row = log.querySelector<HTMLElement>('[data-reply-line]');
+    log.focus();
+    if (row) row.scrollIntoView?.({ block: 'nearest' });
+    else log.scrollTop = log.scrollHeight;
+  }
   $effect(() => {
     const changed = session.partial || session.snapshot?.history.length;
     if (changed && !term) log.scrollTop = log.scrollHeight;
@@ -43,9 +52,15 @@
   {:else if session.snapshot?.uncertain}
     <p role="alert">Delivery is unconfirmed. Review the original turn in Connection before trying again.</p>
   {/if}
-  <section bind:this={log} aria-label="Conversation history" role="log">
+  {#if session.reply}<button type="button" onclick={jump}>Jump to reply</button>{/if}
+  <section tabindex="-1" bind:this={log} aria-label="Conversation history" role="log">
     {#each matches as line}
-      <article class={{ own: line.role === 'user' }}>
+      <article
+        data-reply-line={session.reply?.index !== undefined && history[session.reply.index] === line
+          ? true
+          : undefined}
+        class={{ own: line.role === 'user' }}
+      >
         <strong>{line.role === 'user' ? 'You' : assistant}</strong>{line.text}
       </article>
     {:else}
@@ -54,7 +69,7 @@
         </p>{/if}
     {/each}
     {#if session.submitted}<article class="own"><strong>You</strong>{session.submitted}</article>{/if}
-    {#if session.partial}<article><strong>{assistant}</strong>{session.partial}</article>{/if}
+    {#if session.partial}<article data-reply-line><strong>{assistant}</strong>{session.partial}</article>{/if}
     {#if session.snapshot?.decisions}<p>
         Review {session.snapshot.decisions} pending decisions in Hermes.
       </p>{/if}

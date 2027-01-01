@@ -40,6 +40,17 @@ class Fixture:
                 "connector": "drive", "label": "Hosted", "active": True, "status": "active",
                 "connectionId": "123", "createdAt": "2027-01-01", "updatedAt": "2027-01-01"
             }]})
+        if url.endswith("/calendars/primary"):
+            return Response({"id": "a@example.invalid"})
+        if url.endswith("/primary/events"):
+            params = options["params"]
+            assert params["singleEvents"] == "true"
+            assert params["timeMin"] < params["timeMax"]
+            return Response(dict(items=[
+                dict(status="cancelled"),
+                dict(summary="Briefing", start={"dateTime":params["timeMin"]},
+                     end={"dateTime":params["timeMax"]}, transparency="transparent")
+            ], nextPageToken="more"))
         if url == module["GMAIL"]:
             assert headers["Authorization"] == "Bearer a-test"
             return Response(dict(emailAddress="a@example.invalid", messagesTotal=7, threadsTotal=5))
@@ -105,6 +116,20 @@ def verify():
     assert check(a, "hosted")["hosted"] == [dict(connector="drive", label="Hosted", status="active")]
     blocked(b, "hosted")
     assert not (b / "auth.json").exists()
+    grant(a, "calendar.readonly")
+    revision = check(a, "inspect")["revision"]
+    assert revision
+    account = check(a, "connect", revision=revision)["account"]
+    assert account == "a@example.invalid"
+    blocked(a, "today", revision=revision, account="other")
+    assert transport.calls[-1].endswith("/calendars/primary")
+    blocked(a, "read", revision=revision, account=account)
+    day = check(a, "today", revision=revision, account=account)["today"]
+    assert day["partial"] and len(day["events"]) == 1
+    assert day["events"][0]["busy"] is False
+    assert day["start"] == day["events"][0]["start"] < day["end"]
+    grant(a, "gmail.readonly")
+    blocked(a, "today", revision=revision, account=account)
 
 
 try:

@@ -58,3 +58,20 @@ it('reports failed reads and writes while preserving the explicit in-memory choi
   audioPreferences('one', nextMic, { selected: '' });
   expect(nextMic.selected).toBe('mic');
 });
+
+it('restores tuning independently, repairs malformed fields and preserves legacy choices on reset', () => {
+  const key = 'atrium.voice.preferences.one';
+  localStorage.setItem(key, JSON.stringify({ input: 'mic', voice: 'local' }));
+  const restore = (profile: string) => audioPreferences(profile, { selected: '' }, { selected: '' });
+  const defaults = { rate: 1, pitch: 1, volume: 1 };
+  const prefs = restore('one');
+  expect(prefs.playback).toEqual(defaults);
+  const tuned = { rate: 1.2, pitch: 0.8, volume: 0.4 };
+  prefs.setPlayback(tuned);
+  expect(restore('one').playback).toEqual(tuned);
+  expect(restore('two').playback).toEqual(defaults);
+  prefs.setPlayback(defaults);
+  expect(JSON.parse(localStorage.getItem(key) ?? '{}')).toMatchObject({ input: 'mic', voice: 'local' });
+  localStorage.setItem(key, JSON.stringify({ playback: { rate: '2', pitch: 100, volume: 0 } }));
+  expect(restore('one').playback).toEqual(defaults);
+});

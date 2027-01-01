@@ -1,4 +1,7 @@
+import { normalizePlayback } from './playback';
+
 export class Speech {
+  playback = $state.raw(normalizePlayback());
   voices = $state.raw<SpeechSynthesisVoice[]>([]);
   selected = $state('');
   talking = $state(false);
@@ -40,6 +43,9 @@ export class Speech {
       this.current = current;
       current.voice = voice;
       current.lang = voice.lang;
+      current.rate = this.playback.rate;
+      current.pitch = this.playback.pitch;
+      current.volume = this.playback.volume;
       current.onstart = () => {
         if (this.current === current) this.talking = true;
       };

@@ -39,13 +39,19 @@ it('stops active playback on output loss and ignores its late end', () => {
   try {
     voices.push({ default: true, localService: true, name: 'Local', voiceURI: 'local', lang: 'en-US' });
     speechSynthesis.dispatchEvent(new Event('voiceschanged'));
+    expect(speak).not.toHaveBeenCalled();
     voice.read('First');
     const first = speak.mock.calls[0][0];
     first.onstart();
+    voice.playback = { rate: 1.2, pitch: 0.8, volume: 0.6 };
+    expect(first).toMatchObject({ rate: 1, pitch: 1, volume: 1 });
+    expect(speak).toHaveBeenCalledTimes(1);
+    expect(voice.talking).toBe(true);
     devices.dispatchEvent(new Event('devicechange'));
     expect(voice.talking).toBe(false);
     voice.read('Second');
     const second = speak.mock.calls[1][0];
+    expect(second).toMatchObject(voice.playback);
     second.onstart();
     first.onend();
     expect(voice.talking).toBe(true);

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PlaybackMolecule from './PlaybackMolecule.svelte';
   import { ButtonAtom } from '../ui/button';
   import type { Voice } from './voice.svelte';
   import type { Services } from '../native';
@@ -102,6 +103,7 @@
       onclick={() => voice.read('You are hearing the selected local voice.')}>Test voice</ButtonAtom
     >
   {/if}
+  <PlaybackMolecule preferences={voice.preferences} />
   {#if !voice.preferences.saved}<p role="alert">Could not save this assistant’s audio choices.</p>{/if}
   <div>
     <input id="read-replies" type="checkbox" bind:checked={voice.autoRead} disabled={!speech.voices.length} />

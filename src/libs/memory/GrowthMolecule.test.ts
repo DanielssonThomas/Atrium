@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, expect, it } from 'vitest';
+import { observedCsv } from './growth';
 import GrowthMolecule from './GrowthMolecule.svelte';
 
 let instance: ReturnType<typeof mount> | undefined;
@@ -67,4 +68,25 @@ it('explains empty observations without fabricating a baseline', () => {
   expect(target.textContent).toMatch(/no observations/i);
   expect(target.textContent).toMatch(/0 messages.*current/i);
   expect(target.querySelector('select')).toBeNull();
+});
+
+it('reports missing days between selected observations without creating a change history', () => {
+  const target = render(
+    [
+      { date: '2026-01-01', preferences: 1, notes: 2 },
+      { date: '2026-01-04', preferences: 1, notes: 1 },
+    ],
+    0,
+  );
+  expect(target.textContent).toContain('2 unobserved days');
+  expect(target.querySelector('button[aria-label="Export observed counts"]')).toBeTruthy();
+  choose(target.querySelectorAll('select')[0], '2026-01-04');
+  expect(target.textContent).not.toContain('2 unobserved days');
+});
+
+it('exports only anonymous day totals and preserves unknown values', () => {
+  const row = { date: '2026-03-05', preferences: 0, notes: null, text: 'forgotten' };
+  expect(observedCsv([row, { ...row, date: '=invalid' }])).toBe(
+    'date_utc,preferences,notes\r\n2026-03-05,0,unknown',
+  );
 });

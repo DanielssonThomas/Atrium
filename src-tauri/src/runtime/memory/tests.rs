@@ -201,3 +201,17 @@ fn preference_payload_is_local_current_bounded_and_revocable() {
     set_sharing(&scope, "s", false).unwrap();
     assert_eq!(prefs(Provider::Hermes).unwrap(), None);
 }
+
+#[test]
+fn edits_replace_native_totals_and_forgetting_removes_source_text() {
+    let profiles = Profiles::new();
+    let scope = profiles.open("atrium");
+    let file = seed(&scope, "one", "original").join("USER.md");
+    for (text, total) in [("original", 1), ("corrected", 1), ("", 0)] {
+        fs::write(&file, text).unwrap();
+        let report = read(&scope).unwrap();
+        assert_eq!(report.preferences.unwrap().join(""), text);
+        assert_eq!(report.observations.len(), 1);
+        assert_eq!(report.observations[0].preferences, Some(total));
+    }
+}

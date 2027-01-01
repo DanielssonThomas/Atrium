@@ -1,5 +1,6 @@
 export const sections = [
   ['Connection', 'Models & services'],
+  ['Connectors', 'Connectors'],
   ['Voice', 'Voice & wake'],
   ['Appearance', 'Appearance'],
   ['Profiles', 'Profiles'],

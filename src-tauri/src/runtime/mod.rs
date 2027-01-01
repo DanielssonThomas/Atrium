@@ -1,4 +1,5 @@
 mod catalog;
+pub mod connectors;
 #[cfg(test)]
 mod gateway_fixture;
 #[cfg(test)]

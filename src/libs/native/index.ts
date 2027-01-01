@@ -5,6 +5,8 @@ import { playbackSource } from './output';
 import { listen } from '@tauri-apps/api/event';
 import { createRuntime, readMemory, speech } from './runtime';
 export { labMode, type Runtime } from './runtime';
+import { rehearse } from './live';
+export type { RehearsalReport } from './live';
 import { kanban } from './kanban';
 import { connector } from './connectors';
 export type { ConnectorAction, ConnectorReport } from './connectors';
@@ -40,6 +42,7 @@ export const services = {
     start: (expected: string) => invoke<void>('start_server', { expected }),
   },
   limits: {
+    rehearse,
     read: () => invoke<Limits>('read_limits'),
     save: (settings: Limits | null) => invoke<Limits>('save_limits', { settings }),
   },

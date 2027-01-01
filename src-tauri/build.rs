@@ -34,6 +34,7 @@ fn main() {
         "stop_wake",
         "wake_frame",
         "reveal_workspace",
+        "live_rehearsal",
         "read_limits",
         "save_limits",
         "clear_usage",

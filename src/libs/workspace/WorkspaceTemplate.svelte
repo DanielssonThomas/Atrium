@@ -54,6 +54,7 @@
   const compact = $derived(panel === 'History' || (preview && look.compact));
   const page = $derived(fullPage(panel));
   const drawer = $derived(!page && !!panel && panel !== 'History');
+  const trial = $derived(visible && (drawer || tab === 'Voice') ? id : undefined);
   const mode = $derived(
     desk.activity ??
       (preview ? look.preview : visualizer.active || look.values.visualizer ? 'visualizer' : 'idle'),
@@ -153,7 +154,7 @@
   {:else if section === 'Data'}
     <SettingsDataMolecule {toggle} />
   {:else if section === 'Voice'}
-    <VoiceOrganism {voice} latest={desk.latest} limits={services.limits} />
+    <VoiceOrganism profile={trial} {voice} latest={desk.latest} limits={services.limits} />
   {/if}
 {/snippet}
 
@@ -232,7 +233,7 @@
         {:else if page === 'Connection'}
           {@render preferences(page)}
         {:else}
-          <StatisticsOrganism {session} profile={profiles.current.name} />
+          <StatisticsOrganism broker={services.limits.rehearse} {session} profile={profiles.current.name} />
         {/if}
       </FullPageMolecule>
     {/key}

@@ -5,9 +5,14 @@
   import type { Services } from '../native';
   import { WakeMolecule } from '../wake';
   import { GuidedTrialsMolecule, TrialModeMolecule, WakeTrialsMolecule } from '../trials';
-  import { LiveLimitsMolecule } from '../live';
+  import { TrialMolecule, LiveLimitsMolecule } from '../live';
   import ResourcesMolecule from './ResourcesMolecule.svelte';
-  let { voice, latest, limits }: { voice: Voice; latest: string; limits?: Services['limits'] } = $props();
+  let {
+    voice,
+    latest,
+    limits,
+    profile,
+  }: { profile?: string; voice: Voice; latest: string; limits?: Services['limits'] } = $props();
   const mic = $derived(voice.mic);
   const speech = $derived(voice.speech);
   let guided = $state(true);
@@ -124,6 +129,7 @@
   </div>
   <ResourcesMolecule {voice} {status} />
   {#if limits}<LiveLimitsMolecule {...limits} />{/if}
+  {#if profile && limits}<TrialMolecule broker={limits.rehearse} {profile} muted={voice.muted} />{/if}
 </section>
 
 <style>

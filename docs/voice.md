@@ -60,6 +60,10 @@ In milestone 2, test Atrium, the owner's short profile name and a custom name se
 ## Cloud dialogue
 *Natural interruption with one conversation and one work owner.*
 
+**Available today.** Open Settings → Voice & wake → Local rehearsal, choose a model preference for the current profile and start explicitly. Try simulated dialogue, interrupt it or delegate the fixed sample and return to local while it completes. Statistics shows the shared example budget. The native broker reserves a fictional $0.02 per connection or task and settles one quarter on connection closure or half on task receipt. These records survive reloads and usage clearing. No microphone, account, network or real Hermes request participates in this rehearsal.
+
+**Release gate.** The following describes the intended live route. Paid transport remains disabled pending explicit trial approval, verified pricing and enforceable precharge bounds. Test the actual audio, caption alignment, provider receipts and Hermes continuity separately before enabling it.
+
 [GPT-Live](https://developers.openai.com/api/docs/guides/live) can listen while speaking. Use [client delegation](https://developers.openai.com/api/docs/guides/live-delegation) to the same Hermes profile. Managed Responses delegation would introduce another path for reasoning and tools. Keep [voice and reasoning controls](setup.md#routes-and-connections) independent. GPT-Live receives audio even when Hermes reasons locally. Keep cloud voice off by default and unavailable in local-only mode.
 
 1. With consent and a valid deliberate local trigger, open only the selected audio route. Use an ephemeral client credential where supported with long-lived authority outside the renderer. Show microphone, destination and timer. Disable video. Keep voice personality aligned with the selected profile.

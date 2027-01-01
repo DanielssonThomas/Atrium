@@ -45,6 +45,22 @@ Use Windows Performance Recorder, GPU engine counters and present timing where a
 | 60 Hz transition | p95 frame interval ≤20 ms, no first-use stall over 50 ms, restored state on interruption |
 | Game with background assistant | ≤3% reduction in median repeated 1% low FPS versus matched baseline, include uncertainty and repeat if within noise |
 
+## Windows process sampling
+*Compare CPU and memory on the same timeline before interpreting frame or game results.*
+
+Use PowerShell 7 on the test PC. In a separate shell, pass the verified live PIDs for this run to `tools/gaming/sample.ps1`. Replace the example numbers. Leave the installer, application and game outside the sampler process tree.
+
+```powershell
+$roots = @{ desktop = 1234; gateway = 3456; worker = @(4567, 5678); shared = 6789 }
+./tools/gaming/sample.ps1 -Roots $roots -Seconds 10 -Intervals 3 -Gpu
+```
+
+This example is a short check. For a closed baseline omit `-Roots`. Add independent `connector`, `audio`, `detector` and `inference` roots as applicable. Tag shared services as `shared` and compare their deltas separately. Use the same switches, interval count and sampling period in both conditions. Collect multiple runs and compare their spread. The pause between snapshots excludes collection time, so use reported elapsed seconds. GPU collection adds measurable overhead. Keep hardware, enabled features, scene, inspection state and process evidence with the private run record.
+
+The `tools/gaming/attribution.mjs` reducer binds each initial root by PID and creation time, tracks descendants, and places children of a nested root under that role only. It splits WebView2 out of the desktop. `ownedCores` summarizes observed CPU seconds per second for assigned components, with a duration-weighted mean and interval range. Count each role once. Keep `shared` and `sampler` separate. `other` includes all unmatched processes, possibly missing helpers. `residualCores` is system busy time less all observed roles, including those three. Signed differences can reflect counter skew and short lifetimes.
+
+Memory and GPU values are endpoint samples. Compare private working sets and observed dedicated and shared GPU bytes separately. The busiest engine is the highest combined utilization percentage across observed processes on one physical engine. Check per-role process counts against each counter's coverage. A null result is unavailable. CPU and GPU subtotals can be partial. Check missing identities, unassigned roles, root loss, arrivals, departures and counter gaps before drawing conclusions. A single processor group is required for system totals. Polling misses processes born and retired between samples. Confirm with private system traces and keep unresolved attribution inconclusive. The sampler does not measure displayed frames or qualify a release.
+
 ## Gaming benchmarks
 *Measure the whole assistant beside a game as soon as each feature runs.*
 

@@ -15,6 +15,7 @@ try {
     $manifest = 'src-tauri/Cargo.toml'
     node tools/docs.mjs --check &&
         node --test tools/architecture/*.test.mjs &&
+        .\tools\windows\install.test.ps1 &&
         node tools/architecture/check.mjs &&
         npm run check &&
         npm test &&

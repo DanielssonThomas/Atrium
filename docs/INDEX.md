@@ -116,3 +116,10 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Switching voice](voice.md#switching-voice) | 76–90 | Keep one conversation and all accepted work when the audio path changes. |
 | [Spend boundary](voice.md#spend-boundary) | 92–111 | Prevent idle billing and keep paid routes opt-in. |
 | [Automatic local return](voice.md#automatic-local-return) | 113–119 | Keep the current turn and ongoing work intact when the first limit takes effect. |
+
+## Windows preview
+
+| Section | Lines | Purpose |
+|---|---:|---|
+| [Offline maintenance](windows.md#offline-maintenance) | 3–31 | Manage one trusted Windows x64 preview and one previous package under the current account. |
+| [Candidate review](windows.md#candidate-review) | 33–45 | Keep release decisions tied to the exact installed executable and the enabled feature set. |

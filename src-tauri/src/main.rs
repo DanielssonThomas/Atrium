@@ -87,6 +87,7 @@ fn main() {
             wake::stop_wake,
             wake::wake_frame,
             wake::reveal_workspace,
+            limits::broker::live_rehearsal,
             limits::read_limits,
             limits::save_limits,
             runtime::clear_usage,

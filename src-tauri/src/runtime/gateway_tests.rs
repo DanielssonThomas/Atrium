@@ -1,4 +1,5 @@
 //! In-process protocol peer. No installed launcher, model, credentials or desktop are used.
+mod recovery;
 mod skills;
 mod transition;
 use super::{journal::Journal, protocol::PROTOCOL, session::Session, socket::Socket, turn::Turn};

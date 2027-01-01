@@ -132,6 +132,8 @@ pub struct Snapshot {
     pub history: Vec<Line>,
     pub pending: Option<String>,
     pub running: bool,
+    #[cfg_attr(test, ts(optional = nullable))]
+    pub active_runs: Option<u32>,
     pub uncertain: bool,
     pub recovery: Option<String>,
     pub decisions: u32,

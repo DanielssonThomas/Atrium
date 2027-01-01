@@ -62,6 +62,7 @@
             "allow-stop-wake",
             "allow-wake-frame",
             "allow-reveal-workspace",
+            "allow-live-rehearsal",
             "allow-read-limits",
             "allow-save-limits",
             "allow-clear-usage",

@@ -88,4 +88,4 @@ The [task lookup](https://github.com/NousResearch/hermes-agent/blob/a428f5344f77
 
 For coding, enforce [Axiom worker verification](reuse.md#worker-verification) in the independent execution host before the first task request or workspace access. Keep the task outside any automatically executable queue until that path is qualified. Separate initialization, verification, blocked and working states in Activity. A board claim alone grants no coding authority. Use a harmless non-coding fixture for the initial lifecycle demonstration.
 
-Praxis may later supply work through a versioned capabilities/start/status/events/cancel adapter with the same identity, approval and worker checks. Choose exactly one dispatch owner per operation. Absence or outage preserves native work and never redirects a pending request.
+The [adapter review](reuse.md#optional-work-and-voice-adapters) defers external work. Praxis may later supply work through a versioned capabilities/start/status/events/cancel adapter with the same identity, approval and worker checks. Choose exactly one dispatch owner per operation. Absence or outage preserves native work and never redirects a pending request.

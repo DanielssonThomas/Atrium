@@ -61,6 +61,15 @@ fn peer(script: Vec<(&'static str, Value)>) -> (Socket, thread::JoinHandle<()>) 
             }
             let frame = ws.read().unwrap();
             let req: Value = serde_json::from_str(frame.to_text().unwrap()).unwrap();
+            if method == "fixture.shared_preferences" {
+                assert_eq!(req["method"], "prompt.submit");
+                let params = &req["params"];
+                let visible = params["text"].as_str().unwrap();
+                assert!(visible.contains("linden-147"));
+                assert!(visible.contains("question"));
+                assert!(params["api_text"].as_str().unwrap().contains("linden-147"));
+                return;
+            }
             if method == "fixture.lost_skill_ack" {
                 assert_eq!(req["method"], "prompt.submit");
                 assert_eq!(req["params"]["text"], skills::DRAFT);

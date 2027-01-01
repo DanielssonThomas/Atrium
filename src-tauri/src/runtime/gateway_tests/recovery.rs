@@ -123,3 +123,43 @@ fn active_runs_count_only_distinct_started_admissions_for_this_session() {
         assert_eq!(json!(state).get("active_runs"), Some(&expected));
     }
 }
+
+#[test]
+fn effort_reads_route_metadata_without_requiring_a_resume_snapshot() {
+    let db = Journal::open(Path::new(":memory:")).unwrap();
+    db.bind("session", "s").unwrap();
+    let binding: super::super::setup::Binding = serde_json::from_value(json!({
+        "exe":"launcher", "digest":[1,2], "model":"local", "automatic":true
+    }))
+    .unwrap();
+    let mut info = snapshot()["info"].clone();
+    info["reasoning_effort"] = json!("low");
+    let mut wrong = info.clone();
+    wrong["profile_id"] = json!("different");
+    let (socket, worker) = peer(vec![
+        ("session.resume", snapshot()),
+        ("session.info", info),
+        ("session.info", wrong),
+    ]);
+    let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
+    let result = viewer.reasoning(&db, &binding, vec!["low".into()], None);
+    assert!(viewer.reasoning(&db, &binding, vec![], None).is_err());
+    worker.join().unwrap();
+    assert_eq!(result.unwrap().current.as_deref(), Some("low"));
+}
+
+#[test]
+fn shared_preferences_reach_the_admitted_message_and_the_model_override() {
+    let db = Journal::open(Path::new(":memory:")).unwrap();
+    db.bind("session", "s").unwrap();
+    let (socket, worker) = peer(vec![
+        ("session.resume", snapshot()),
+        ("fixture.shared_preferences", Value::Null),
+    ]);
+    let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
+    let mut request = turn(Default::default());
+    request.preferences = Some(r#"["linden-147"]"#.into());
+    request.guidance = "Be concise".into();
+    assert!(viewer.submit(&db, request, &Mutex::default()).is_err());
+    worker.join().unwrap();
+}

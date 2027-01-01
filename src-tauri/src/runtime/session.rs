@@ -86,13 +86,19 @@ impl Session {
         Ok((view, state))
     }
     fn check(&self, v: &Value) -> Result<()> {
-        let info = &v["info"];
-        let route = &info["launch_request"];
         if v["session_id"] != self.id
             || v["messages_omitted"] == true
             || !v["prompts"].is_array()
             || !(v["open_requests"].is_null() || v["open_requests"].is_array())
-            || info["profile_id"] != self.socket.profile
+        {
+            return Err(MISMATCH.into());
+        }
+        self.check_info(&v["info"])
+    }
+
+    fn check_info(&self, info: &Value) -> Result<()> {
+        let route = &info["launch_request"];
+        if info["profile_id"] != self.socket.profile
             || info["desktop_protocol"] != PROTOCOL
             || route["model"] != self.model
             || !route["api_key"].is_null()

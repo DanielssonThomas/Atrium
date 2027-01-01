@@ -109,7 +109,10 @@ pub(super) fn for_turn(
     let Some(entries) = records(&home, "USER.md").filter(|list| !list.is_empty()) else {
         return Ok(None);
     };
-    let data = serde_json::to_string(&entries).map_err(|_| MISMATCH)?;
+    // Hermes expands raw @ references before inference. Stored data cannot request files.
+    let data = serde_json::to_string(&entries)
+        .map_err(|_| MISMATCH)?
+        .replace('@', r"\u0040");
     if data.len() > 16384 {
         return Err(
             "Preferences exceed 16 KiB. Shorten USER.md or disable preference sharing in Memory."

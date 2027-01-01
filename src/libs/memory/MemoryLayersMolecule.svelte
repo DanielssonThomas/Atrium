@@ -60,8 +60,9 @@
       Share this profile’s preferences with local models
     </label>
     <p>
-      Safe mode skips automatic recall. When enabled, new local messages include the current USER.md entries
-      as data. Notes and cloud requests are excluded. Turning this off won’t remove previous messages.
+      Safe mode skips automatic recall. When enabled, each new local message includes this profile’s USER.md
+      entries in conversation history. Notes and cloud requests are excluded. Turning this off keeps past
+      messages. Start a new chat to leave them behind.
     </p>
     {#if saving}<p role="status">Saving preference sharing…</p>{/if}
     {#if failed}<p role="alert">Couldn’t confirm the change. Reopen Memory to check before sending.</p>{/if}

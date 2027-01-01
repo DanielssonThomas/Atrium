@@ -1,0 +1,75 @@
+import type { Bounds, SavedCard, Mutation } from './contract';
+
+export type Card = SavedCard;
+export type Scene = { cards: Card[]; expanded?: string };
+export type Placed = Card & { box: Bounds };
+export const alternatives = ['focus', 'restore', 'minimize'];
+
+export function change(scene: Scene, mutations: Mutation[]) {
+  const cards = [...scene.cards];
+  let expanded = scene.expanded;
+  let focus: string | undefined;
+  for (const m of mutations) {
+    const index = cards.findIndex((c) => c.id === m.id);
+    const card = cards[index];
+    if ('bounds' in m && (!m.bounds.width || !m.bounds.height)) throw Error('Empty bounds');
+    if (m.action === 'open') {
+      if (card || cards.length >= 12) throw Error('Duplicate or too many cards');
+      cards.push({ id: m.id, contentVersion: 1, bounds: m.bounds, content: m.content, minimized: false });
+      continue;
+    }
+    if (!card) throw Error('Unknown card');
+    const anchored = card.content.kind === 'browser';
+    if (anchored && (m.action === 'place' || m.action === 'overlap')) return null;
+    if (m.id === expanded && m.action !== 'focus') expanded = undefined;
+    if (m.id === focus && (m.action === 'close' || m.action === 'minimize')) focus = undefined;
+    if (m.action === 'close') cards.splice(index, 1);
+    else if (m.action === 'replace')
+      cards[index] = { ...card, content: m.content, contentVersion: card.contentVersion + 1 };
+    else if (m.action === 'place') cards[index] = { ...card, bounds: m.bounds };
+    else if (m.action === 'focus' || m.action === 'overlap') {
+      if (m.action === 'overlap' && cards.some((c) => c.content.kind === 'browser' && !c.minimized))
+        return null;
+      cards.splice(index, 1);
+      cards.push({ ...card, minimized: false });
+      focus = card.id;
+      if (anchored) expanded = card.id;
+    } else cards[index] = { ...card, minimized: m.action === 'minimize' };
+  }
+  if (cards.filter((c) => c.content.kind === 'browser').length > 2) throw Error('Too many anchors');
+  return { scene: { cards, expanded }, focus };
+}
+
+function clamp(box: Bounds, safe: Bounds): Bounds {
+  const width = Math.min(safe.width, Math.max(216, box.width));
+  const height = Math.min(safe.height, Math.max(110, box.height));
+  return {
+    width,
+    height,
+    x: Math.max(safe.x, Math.min(box.x, safe.x + safe.width - width)),
+    y: Math.max(safe.y, Math.min(box.y, safe.y + safe.height - height)),
+  };
+}
+
+export function layout(scene: Scene, safe: Bounds): Placed[] {
+  const { cards, expanded } = scene;
+  const anchors = cards.filter((c) => c.content.kind === 'browser' && !c.minimized);
+  const gap = 10;
+  const width = anchors.length
+    ? Math.max(0, Math.min(safe.width - 216 - gap, Math.round(safe.width * (expanded ? 0.65 : 0.36))))
+    : 0;
+  const shift = width ? width + gap : 0;
+  const area = { ...safe, x: safe.x + shift, width: safe.width - shift };
+  const height = Math.max(
+    0,
+    Math.floor((safe.height - gap * (anchors.length - 1)) / Math.max(1, anchors.length)),
+  );
+  return cards.map((c) => {
+    const i = anchors.indexOf(c);
+    const box = i < 0 ? clamp(c.bounds, area) : { x: safe.x, y: safe.y + i * (height + gap), width, height };
+    return { ...c, box };
+  });
+}
+export function overlaps(a: Bounds, b: Bounds) {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}

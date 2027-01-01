@@ -46,6 +46,18 @@ Offer [Hermes MCP](https://hermesagent.com/docs/user-guide/features/mcp) via a p
 
 Broker owns one versioned schema and derives UI types, MCP schemas and validation from it. Reject incompatible major versions and unknown actions. A visible change needs a renderer receipt with operation, actual revision, per-surface result, timestamp and measured bounds after layout. In anchored mode reject explicit browser overlap requests with supported alternatives. For a focus request report the actual expansion and every displaced surface after native bounds and rendered layout agree. Loading, ready and settled motion are separate observations. A failed native child may leave partial state. Return the observed snapshot and explicit repair options. A timeout is unknown. A hidden or disconnected renderer cannot attest visibility. Restore view state from journal and snapshot without any execution side effect.
 
+### Windows layout tools
+
+Run a trusted local MCP client with the built `atrium.exe` as its stdio server and arguments `["--workspace-mcp", "atrium"]`. The final argument is the profile ID. This opens a dedicated desktop window over the client's inherited stdin/stdout pipes. There is no network listener, reconnect to a previous process or automatic MCP registration. Ordinary GUI conversations retain their safe mode and empty toolsets.
+
+In the matching profile, return to the canvas and choose **Allow layout tools** only for a client you started and trust. The two-minute grant covers one layout interaction. The active renderer, profile, connection phase, session and turn constrain it. Revoke explicitly or let it expire. Switching profiles, changing the session or turn, losing the connection or closing the stream ends access. Keep the stream private. An approved client can read card geometry and display untrusted plain text.
+
+1. Call `tools/list` for the input schemas from `src/libs/workspace/surfaces/contract.ts`. Call `workspace.snapshot` with `{"version":1,"profile":"atrium"}`. The snapshot reports measured card bounds in viewport CSS pixels, focus, occlusion, readiness, content versions and the safe area. It omits card text, transcripts and credentials.
+2. Call `workspace.apply` with those two fields plus the returned `epoch` and `revision`, a unique `operation` ID and a `mutations` array. Use a single batch to position a group. For example, open a card with `{"action":"open","id":"plan","content":{"kind":"note","title":"Plan","body":"Review results","source":"Local test"},"bounds":{"x":60,"y":150,"width":320,"height":180}}`. Drag its title or use arrows to move it. Drag the corner or use Shift and arrows to resize it.
+3. For `workspace.events` pass the profile, version, epoch and the last sequence as `after`. On a gap or conflict get a fresh snapshot. A hidden panel, unavailable renderer or timeout can leave an unknown outcome. Recheck before taking further action. A view reload can restore validated card content and geometry from the window's profile-scoped session storage. It never restores consent or replays work.
+
+A `browser` card reserves an anchored region. Focus expands it and returns measured bounds for displaced neighbors. The reservation remains explicitly unready for browser content until the native browser integration in [issue 16](https://github.com/DanielssonThomas/Atrium/issues/16). This adapter cannot navigate, execute scripts, read files, manage runs or query statistics.
+
 ## Execution and recovery
 *Recover the original operation through retries, interruption and process loss.*
 

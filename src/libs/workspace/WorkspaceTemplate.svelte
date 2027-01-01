@@ -11,6 +11,7 @@
   import { MemoryOrganism } from '../memory';
   import type { Services } from '../native';
   import { workspace } from './workspace.svelte';
+  import SurfacesOrganism from './surfaces/SurfacesOrganism.svelte';
   import FullPageMolecule from './FullPageMolecule.svelte';
   import DrawerMolecule from './DrawerMolecule.svelte';
   import AppearanceOrganism from './AppearanceOrganism.svelte';
@@ -37,12 +38,6 @@
   const { id, session, voice, visualizer } = desk;
   const style = $derived(profiles.mode ?? profiles.current);
   const assistant = $derived(profiles.current.name + (profiles.mode ? ' · ' + profiles.mode.name : ''));
-  const latest = $derived(
-    session.snapshot?.history
-      .slice()
-      .reverse()
-      .find((line) => line.role === 'assistant')?.text ?? '',
-  );
   let panel = $state<Panel>(null);
   let tab = $state<Section>('Connection');
   function selectTab(section: Section) {
@@ -151,7 +146,7 @@
   {:else if section === 'Data'}
     <SettingsDataMolecule {toggle} />
   {:else if section === 'Voice'}
-    <VoiceOrganism {voice} {latest} limits={services.limits} />
+    <VoiceOrganism {voice} latest={desk.latest} limits={services.limits} />
   {/if}
 {/snippet}
 
@@ -204,6 +199,7 @@
       />
     {/snippet}
   </WorkspaceCanvasMolecule>
+  <SurfacesOrganism profile={id} client={services.workspace} hidden={!!panel} context={desk.surfaceScope} />
   {#if drawer}
     <DrawerMolecule title={panel ?? 'Settings'} close={() => toggle(null)}>
       {@render preferences(panel)}

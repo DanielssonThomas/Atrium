@@ -52,7 +52,6 @@
             "allow-worker-governance",
             "allow-read-activity",
             "allow-forget-counts",
-            "allow-start-output",
             "allow-stop-output",
             "allow-renew-output",
             "allow-prepare-voice",

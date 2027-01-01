@@ -58,7 +58,7 @@
       (preview ? look.preview : visualizer.active || look.values.visualizer ? 'visualizer' : 'idle'),
   );
   const bands = $derived(visualizer.active ? visualizer.bands : undefined);
-  $effect(() => desk.updatePlayback(!page && !preview && visible && !reduced.current));
+  $effect(() => desk.updatePlayback(!panel && visible && !reduced.current));
   function toggle(target: Panel) {
     if (preview || panel === 'Settings') look.exit();
     if (target === 'Settings') tab = 'Connection';
@@ -106,7 +106,7 @@
     finish={style.finish}
     bands={sample ? undefined : bands}
     level={sample ? look.level : voice.talking ? 0.65 : 0}
-    bass={sample ? look.bass : (bands?.[0] ?? 0)}
+    bass={sample ? look.bass : visualizer.motion ? (bands?.[0] ?? 0) : 0}
   />
 {/snippet}
 

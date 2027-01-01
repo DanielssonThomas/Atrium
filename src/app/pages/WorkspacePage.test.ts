@@ -145,7 +145,8 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
       expect(find('nav button[title="Connection settings"]')).toBe(connection);
       expect(connection.nextElementSibling).toBe(find('[data-corner-lotus]'));
       if (title === 'Settings') expect(root.querySelectorAll('[role=tab]').length).toBeGreaterThan(3);
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      if (title === 'Memory') button('Back');
+      else window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       flushSync();
       expect(find('[data-page]')).toBeNull();
       expect(document.activeElement).toBe(opener);

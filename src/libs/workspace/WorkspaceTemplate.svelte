@@ -210,6 +210,8 @@
       <FullPageMolecule title={page} close={() => toggle(null)}>
         {#if page === 'Memory'}
           <MemoryOrganism
+            sessionKey={JSON.stringify([id, session.snapshot?.session])}
+            back={() => toggle(null)}
             provider={session.setup?.provider}
             profile={profiles.current.name}
             history={session.snapshot?.history}

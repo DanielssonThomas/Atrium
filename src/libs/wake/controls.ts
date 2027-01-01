@@ -1,3 +1,12 @@
+export interface WakeInput {
+  devices: MediaDeviceInfo[];
+  selected: string;
+  readonly deviceId: string;
+  monitor(callback: (samples: number[]) => void): Promise<void>;
+  close(): number[];
+  forget(): void;
+}
+
 export interface WakeControls {
   readonly name: string;
   readonly phrase: string;

@@ -1,8 +1,57 @@
 // @vitest-environment jsdom
 import { flushSync, mount, unmount } from 'svelte';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import WakeTrialsMolecule from './WakeTrialsMolecule.svelte';
 import { trialProps } from './testProps.svelte';
+
+it('reports ambient false wakes by exposure without mixing scripted trials, interruptions or inputs', async () => {
+  vi.useFakeTimers();
+  const target = document.createElement('div');
+  const props = trialProps();
+  const ui = mount(WakeTrialsMolecule, { target, props });
+  const action = (label: string) => {
+    const b = [...target.querySelectorAll('button')].find((item) => item.textContent?.trim() === label);
+    if (!b) throw Error(label);
+    b.click();
+    flushSync();
+  };
+  const select = (value: string) => {
+    const box = target.querySelector('select');
+    if (!box) throw Error('Missing trial type');
+    box.value = value;
+    box.dispatchEvent(new Event('change'));
+    flushSync();
+  };
+  try {
+    flushSync();
+    select('negative');
+    action('Start trial');
+    props.hits += 3;
+    action('Finish trial');
+    select('ambient');
+    expect(target.querySelector('select')?.value).toBe('ambient');
+    action('Start trial');
+    vi.advanceTimersByTime(1800000);
+    props.hits += 1;
+    action('Finish trial');
+    expect(target.textContent).toContain('2.00 false wakes/hour');
+    action('Start trial');
+    vi.advanceTimersByTime(1800000);
+    action('Finish trial');
+    expect(target.textContent).toContain('1.00 false wakes/hour');
+    action('Start trial');
+    vi.advanceTimersByTime(3600000);
+    props.active = false;
+    flushSync();
+    expect(target.textContent).toContain('1.00 false wakes/hour');
+    props.configuration = 'next input';
+    flushSync();
+    expect(target.textContent).not.toContain('1.00 false wakes/hour');
+  } finally {
+    await unmount(ui);
+    vi.useRealTimers();
+  }
+});
 
 it('scores intended and negative trials by detector hit deltas and resets counts', async () => {
   const target = document.createElement('div');

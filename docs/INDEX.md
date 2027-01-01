@@ -21,9 +21,10 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Stack choice](delivery.md#stack-choice) | 3–18 | Use Rust and Tauri 2 for the desktop host and Svelte 5 for the interface. |
 | [Early Windows check](delivery.md#early-windows-check) | 20–28 | Use anchored browsers for implementation and complete performance qualification before milestone sign-off. |
 | [Measurement plan](delivery.md#measurement-plan) | 30–46 | Approved initial performance budgets for the owner's Windows PC. |
-| [Gaming benchmarks](delivery.md#gaming-benchmarks) | 48–76 | Measure the whole assistant beside a game as soon as each feature runs. |
-| [Delivery practice](delivery.md#delivery-practice) | 78–87 | Keep changes isolated, checks fast and release evidence tied to the shipped build. |
-| [Documentation lifecycle](delivery.md#documentation-lifecycle) | 89–94 | Keep stable guidance close to its owner and line references reproducible. |
+| [Windows process sampling](delivery.md#windows-process-sampling) | 48–62 | Compare CPU and memory on the same timeline before interpreting frame or game results. |
+| [Gaming benchmarks](delivery.md#gaming-benchmarks) | 64–92 | Measure the whole assistant beside a game as soon as each feature runs. |
+| [Delivery practice](delivery.md#delivery-practice) | 94–103 | Keep changes isolated, checks fast and release evidence tied to the shipped build. |
+| [Documentation lifecycle](delivery.md#documentation-lifecycle) | 105–110 | Keep stable guidance close to its owner and line references reproducible. |
 
 ## Svelte frontend guide
 
@@ -109,10 +110,17 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | Section | Lines | Purpose |
 |---|---:|---|
 | [Local audio path](voice.md#local-audio-path) | 3–18 | Keep the always-on path small, private and independently controllable. |
-| [Resource preferences](voice.md#resource-preferences) | 20–35 | Choose how long local recognition and synthesis models stay loaded between turns. |
-| [Speech benchmark](voice.md#speech-benchmark) | 37–48 | Choose recognition and synthesis engines on the target Windows PC before accepting local voice. |
-| [Wake qualification](voice.md#wake-qualification) | 50–58 | Reproducible manual trials with proposed go or no-go thresholds. |
-| [Cloud dialogue](voice.md#cloud-dialogue) | 60–74 | Natural interruption with one conversation and one work owner. |
-| [Switching voice](voice.md#switching-voice) | 76–90 | Keep one conversation and all accepted work when the audio path changes. |
-| [Spend boundary](voice.md#spend-boundary) | 92–111 | Prevent idle billing and keep paid routes opt-in. |
-| [Automatic local return](voice.md#automatic-local-return) | 113–119 | Keep the current turn and ongoing work intact when the first limit takes effect. |
+| [Resource preferences](voice.md#resource-preferences) | 20–37 | Choose how long local recognition and synthesis models stay loaded between turns. |
+| [Speech benchmark](voice.md#speech-benchmark) | 39–52 | Choose recognition and synthesis engines on the target Windows PC before accepting local voice. |
+| [Wake qualification](voice.md#wake-qualification) | 54–62 | Reproducible manual trials with proposed go or no-go thresholds. |
+| [Cloud dialogue](voice.md#cloud-dialogue) | 64–78 | Natural interruption with one conversation and one work owner. |
+| [Switching voice](voice.md#switching-voice) | 80–94 | Keep one conversation and all accepted work when the audio path changes. |
+| [Spend boundary](voice.md#spend-boundary) | 96–115 | Prevent idle billing and keep paid routes opt-in. |
+| [Automatic local return](voice.md#automatic-local-return) | 117–123 | Keep the current turn and ongoing work intact when the first limit takes effect. |
+
+## Windows preview
+
+| Section | Lines | Purpose |
+|---|---:|---|
+| [Offline maintenance](windows.md#offline-maintenance) | 3–31 | Manage one trusted Windows x64 preview and one previous package under the current account. |
+| [Candidate review](windows.md#candidate-review) | 33–45 | Keep release decisions tied to the exact installed executable and the enabled feature set. |

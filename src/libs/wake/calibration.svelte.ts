@@ -1,7 +1,7 @@
 // Store one amplitude floor per exact configuration. Never retain audio or a voice print.
 export class Calibration {
   private readings = $state<number[]>([]);
-  private identity = '';
+  private identity = $state('');
   revision = $state(0);
   constructor(private key: () => string) {}
   get count() {

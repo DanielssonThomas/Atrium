@@ -51,7 +51,11 @@ pub async fn stop_wake(webview: Webview, id: String) -> Result<()> {
 }
 
 #[tauri::command]
-pub async fn wake_frame(webview: Webview, id: String, mut samples: Vec<i16>) -> Result<bool> {
+pub async fn wake_frame(
+    webview: Webview,
+    id: String,
+    mut samples: Vec<i16>,
+) -> Result<Option<u16>> {
     if samples.len() != 1024 {
         return Err(LOST.into());
     }

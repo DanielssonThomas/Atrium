@@ -3,7 +3,7 @@
   import { ButtonAtom } from '../ui/button';
 
   let { configuration, hits, active }: { configuration: string; hits: number; active: boolean } = $props();
-  type Kind = 'intended' | 'negative';
+  type Kind = 'intended' | 'negative' | 'ambient';
   type Condition =
     | 'quiet'
     | 'noise'
@@ -15,11 +15,18 @@
     | 'similar words'
     | 'inactive names'
     | 'other';
-  type Result = { kind: Kind; condition: Condition; total: number; detected: number; hits: number };
+  type Result = {
+    kind: Kind;
+    condition: Condition;
+    total: number;
+    detected: number;
+    hits: number;
+    ms: number;
+  };
   let kind = $state<Kind>('intended');
   let condition = $state<Condition>('quiet');
   let results = $state<Result[]>([]);
-  let trial = $state<{ start: number; kind: Kind; condition: Condition } | null>(null);
+  let trial = $state<{ start: number; began: number; kind: Kind; condition: Condition } | null>(null);
   let currentScope = untrack(() => configuration);
   let notice = $state('');
 
@@ -38,7 +45,7 @@
 
   function start() {
     if (!active) return;
-    trial = { start: hits, kind, condition };
+    trial = { start: hits, began: performance.now(), kind, condition };
     notice = '';
   }
   function finish() {
@@ -49,6 +56,7 @@
       return;
     }
     const count = hits - trial.start;
+    const ms = performance.now() - trial.began;
     const existing = results.find(
       (result) => result.kind === trial?.kind && result.condition === trial?.condition,
     );
@@ -56,6 +64,7 @@
       existing.total += 1;
       existing.detected += Number(count > 0);
       existing.hits += count;
+      existing.ms += ms;
     } else {
       results.push({
         kind: trial.kind,
@@ -63,6 +72,7 @@
         total: 1,
         detected: Number(count > 0),
         hits: count,
+        ms,
       });
     }
     trial = null;
@@ -85,6 +95,7 @@
     <select bind:value={kind} disabled={trial !== null}>
       <option value="intended">Intended wake</option>
       <option value="negative">Negative (no wake intended)</option>
+      <option value="ambient">Ambient exposure · no intended wakes</option>
     </select>
   </label>
   <label
@@ -102,9 +113,20 @@
       <option value="other">Other</option>
     </select>
   </label>
+  {#if kind === 'ambient'}
+    <p>
+      Leave the detector test running during normal use without saying the wake phrase on purpose. Finish
+      before changing conditions. Only completed intervals count. Screen for two hours and repeat for 24 hours
+      before reviewing a candidate. Record sleep or missing samples separately.
+    </p>
+  {/if}
   {#if !active}<p>The test detector is inactive. Start a detector test first.</p>{/if}
   {#if trial}
-    <p>Trial in progress. Speak, then finish the trial.</p>
+    <p>
+      Trial in progress. {trial.kind === 'ambient'
+        ? 'Finish when the interval ends.'
+        : 'Speak, then finish the trial.'}
+    </p>
     <ButtonAtom onclick={finish} disabled={!active}>Finish trial</ButtonAtom>
   {:else}
     <ButtonAtom onclick={start} disabled={!active}>Start trial</ButtonAtom>
@@ -115,8 +137,15 @@
     <ul>
       {#each results as result (result.kind + result.condition)}
         <li>
-          {result.condition}: {result.detected} detected of {result.total}
-          {result.kind}; {result.hits} detector hits
+          {#if result.kind === 'ambient'}
+            {result.condition} · {result.hits} hits in {(result.ms / 1000).toFixed(1)} s ·
+            {result.ms > 0
+              ? ((result.hits * 3600000) / result.ms).toFixed(2) + ' false wakes/hour'
+              : 'Duration unavailable'}
+          {:else}
+            {result.condition}: {result.detected} detected of {result.total}
+            {result.kind}; {result.hits} detector hits
+          {/if}
         </li>
       {/each}
     </ul>

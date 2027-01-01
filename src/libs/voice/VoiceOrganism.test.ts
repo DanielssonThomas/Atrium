@@ -252,3 +252,40 @@ it('recovers from denied access without opening another track', async () => {
   expect(engine.prepare).not.toHaveBeenCalled();
   expect(access).toHaveBeenCalledOnce();
 });
+
+it('keeps passive detector frames and silent worker replies outside voice activity', async () => {
+  voice.resources.timeout(5);
+  click('Record');
+  await settle();
+  audio();
+  click('Finish');
+  await settle();
+  expect(voice.resources.state).toBe('Ready');
+  click('Start detector test');
+  await settle();
+  await vi.advanceTimersByTimeAsync(4000);
+  audio();
+  voice.reader()('worker update');
+  await settle();
+  expect(voice.listening).toBe(false);
+  expect(voice.talking).toBe(false);
+  expect(engine.release).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(engine.release).toHaveBeenCalledOnce();
+  expect(voice.resources.state).toBe('Released');
+});
+
+it('reports the selected local voice as unavailable when another voice is installed', async () => {
+  voices.push({ localService: true, name: 'Other', voiceURI: 'other', lang: 'en-US' });
+  try {
+    voice.preferences.selectVoice('missing');
+    speechSynthesis.dispatchEvent(new Event('voiceschanged'));
+    await settle();
+    expect(document.body.textContent).toMatch(/Playback\s*· Unavailable/);
+    click('Read latest');
+    expect(speak).not.toHaveBeenCalled();
+    expect(voice.message).toBe('');
+  } finally {
+    voices.pop();
+  }
+});

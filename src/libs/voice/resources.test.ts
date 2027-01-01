@@ -85,9 +85,11 @@ it('pins responsive, releases efficient on completion, exposes failures and retr
   r.end();
   await vi.advanceTimersByTimeAsync(0);
   expect(r.state).toBe('Release failed');
+  expect(r.lastRelease).toBe('Failed');
   r.retry();
   await vi.advanceTimersByTimeAsync(0);
   expect(r.state).toBe('Released');
+  expect(r.lastRelease).toBe('Confirmed');
 });
 
 it('serializes a new request behind an in-flight release and releases on exit', async () => {
@@ -141,4 +143,53 @@ it('retries unavailable recognition without capturing and cleans up after pendin
   r.dispose();
   await vi.advanceTimersByTimeAsync(0);
   expect(engine.release).toHaveBeenCalledOnce();
+});
+
+it('does not present the old model as ready when timeout changes during replacement', async () => {
+  const r = new Resources(engine);
+  r.begin();
+  await r.ready();
+  r.end();
+  expect(r.changeRecognizer('Base')).toBe(true);
+  r.timeout(300);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(engine.release).toHaveBeenCalledOnce();
+  expect(r.state).toBe('Released');
+  r.dispose();
+});
+
+it('accounts for a sleeping clock on timeout edit without waiting for focus', async () => {
+  const r = new Resources(engine);
+  r.begin();
+  await r.ready();
+  r.end();
+  vi.setSystemTime(Date.now() + 30000);
+  r.timeout(15);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(engine.release).toHaveBeenCalledOnce();
+  r.dispose();
+});
+
+it('drains a previous profile before the replacement prepares the shared engine', async () => {
+  const prior = new Resources(engine);
+  prior.begin();
+  await prior.ready();
+  let finish!: () => void;
+  engine.release.mockReturnValueOnce(
+    new Promise<void>((resolve) => {
+      finish = resolve;
+    }),
+  );
+  prior.dispose();
+  const next = new Resources(engine);
+  next.begin();
+  const loading = next.ready();
+  await vi.advanceTimersByTimeAsync(0);
+  const started = engine.prepare.mock.calls.length;
+  finish();
+  await loading;
+  expect(started).toBe(1);
+  expect(engine.prepare).toHaveBeenCalledTimes(2);
+  expect(next.state).toBe('Ready');
+  next.dispose();
 });

@@ -1,3 +1,4 @@
+import { get, readonly, writable } from 'svelte/store';
 import { apply, events, snapshot, type Mutation, type Bounds } from './contract';
 import type { Chart } from '../statistics/chart';
 import { plotEdits, requestedPlot } from './chart';
@@ -36,14 +37,13 @@ export class Broker {
   private last = '';
   private journal: Entry[] = [];
   private scene: Scene = { cards: [] };
-  private shared = '';
-  share(id: string) {
-    this.shared = id;
-  }
+  private grant = writable('');
+  readonly shared = readonly(this.grant);
+  readonly share = this.grant.set;
   plot(data: Chart | null) {
     const edits = plotEdits(this.scene, data);
     if (!edits) return false;
-    this.shared = '';
+    this.share('');
     if (edits.length) this.commit(edits);
     return true;
   }
@@ -54,14 +54,14 @@ export class Broker {
   ) {}
 
   authorize() {
-    this.shared = '';
+    this.share('');
     this.epoch = crypto.randomUUID();
     this.expires = Date.now() + 120000;
     this.journal = [];
     this.used.clear();
   }
   revoke() {
-    this.shared = '';
+    this.share('');
     this.epoch = '';
     this.expires = 0;
   }
@@ -160,11 +160,10 @@ export class Broker {
   call(name: string, args: unknown): object {
     if (!this.epoch || Date.now() >= this.expires) return denied;
     if (name === 'stats.query') {
-      const chart = requestedPlot(args, this.profile, this.epoch, this.shared, this.scene);
-      const visible =
-        chart &&
-        this.observe()?.surfaces.some((s) => s.id === this.shared && s.ready && s.visibility === 'visible');
-      return visible ? { status: 'ok', chart } : denied;
+      const chart = requestedPlot(args, this.profile, this.epoch, get(this.shared), this.scene, (id) =>
+        this.observe()?.surfaces.some((s) => s.id === id && s.ready && s.visibility === 'visible'),
+      );
+      return chart ? { status: 'ok', chart } : denied;
     }
     if (name === 'workspace.snapshot' && snapshot.accepts(args) && args.profile === this.profile) {
       const view = this.observe();

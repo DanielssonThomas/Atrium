@@ -51,7 +51,7 @@
   {#if granted}
     <span>Layout access active</span>
     {#if chartId}
-      {#key chartId}<ShareAtom id={chartId} share={(id) => broker.share(id)} />{/key}
+      {#key chartId}<ShareAtom id={chartId} {broker} />{/key}
     {/if}
     <button type="button" onclick={stop}>Revoke</button>
   {:else if attached && !dismissed}

@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
+import { flushSync, mount, unmount } from 'svelte';
+import Toolbar from '../surfaces/ToolbarMolecule.svelte';
+import { Narration } from '../surfaces/narration.svelte';
 import { chart, chartCsv, shareable } from './chart';
 import type { Route } from '../../native';
 import { Broker } from '../surfaces/broker';
@@ -90,4 +93,46 @@ it('strips chart details before recovery', () => {
     ],
   });
   expect(loadView('p')?.cards.map((c) => c.id)).toEqual(['keep']);
+});
+
+// Exercise the actual control while the card keeps its identity.
+it('resets the sharing button when a pinned chart loses its grant', async () => {
+  const target = document.createElement('main');
+  let scene: Scene = { cards: [] };
+  const broker = new Broker('atrium', {
+    present(next) {
+      scene = next;
+    },
+    measure: () => null,
+  });
+  broker.authorize();
+  broker.plot(data);
+  const narration = new Narration(() => ({ stage: target, hidden: false, scene, measure: () => null }));
+  const app = mount(Toolbar, {
+    target,
+    props: {
+      scene,
+      broker,
+      narration,
+      granted: true,
+      attached: true,
+      chartId: scene.cards[0].id,
+      allow: () => {},
+      stop: () => {},
+    },
+  });
+  try {
+    const button = () => target.querySelector<HTMLButtonElement>('[aria-pressed]')!;
+    button().click();
+    flushSync();
+    expect(button().textContent).toBe('Stop sharing chart');
+    broker.plot({ ...data, read: data.read + 1 });
+    flushSync();
+    expect(button().textContent).toBe('Share chart with client');
+    button().click();
+    flushSync();
+    expect(button().getAttribute('aria-pressed')).toBe('true');
+  } finally {
+    await unmount(app);
+  }
 });

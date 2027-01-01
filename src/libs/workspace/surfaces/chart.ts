@@ -27,7 +27,15 @@ export function plotEdits(scene: Scene, data: Chart | null) {
   return edits;
 }
 
-export function requestedPlot(args: unknown, profile: string, epoch: string, shared: string, scene: Scene) {
+export function requestedPlot(
+  args: unknown,
+  profile: string,
+  epoch: string,
+  shared: string,
+  scene: Scene,
+  visible: (id: string) => boolean | undefined,
+) {
   if (!query.accepts(args) || args.profile !== profile || args.epoch !== epoch || args.id !== shared) return;
-  return scene.cards.find((c) => c.id === shared)?.plot;
+  const plot = scene.cards.find((c) => c.id === shared)?.plot;
+  if (plot && visible(shared)) return plot;
 }

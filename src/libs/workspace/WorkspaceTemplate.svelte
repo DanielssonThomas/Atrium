@@ -136,17 +136,8 @@
     />
   {:else if section === 'Context'}
     <ContextOrganism
-      observed={session.snapshot?.context?.observed ?? null}
-      lastInput={session.snapshot?.context?.last_input ?? null}
-      lastOutput={session.snapshot?.context?.last_output ?? null}
+      {...desk.contextPanel}
       profile={profiles.current.name}
-      session={session.snapshot?.session ?? ''}
-      busy={!session.canSend}
-      tokens={session.snapshot?.context.tokens ?? null}
-      limit={session.snapshot?.context.limit ?? null}
-      source={session.snapshot?.context.source ?? null}
-      hasDraft={!!session.draft}
-      handoff={session.snapshot?.context?.handoff}
       renew={(expected, note) => session.restart(expected, undefined, undefined, note)}
       compression={(expected, percent, previous) => services.compression(id, expected, percent, previous)}
       refresh={() => session.connect()}

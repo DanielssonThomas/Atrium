@@ -63,6 +63,22 @@ export function workspace(
     session,
     voice,
     visualizer,
+    get contextPanel() {
+      const current = session.snapshot;
+      const usage = current?.context;
+      return {
+        session: current?.session ?? '',
+        busy: !session.canSend,
+        hasDraft: !!session.draft,
+        handoff: usage?.handoff,
+        observed: usage?.observed ?? null,
+        lastInput: usage?.last_input ?? null,
+        lastOutput: usage?.last_output ?? null,
+        tokens: usage?.tokens ?? null,
+        limit: usage?.limit ?? null,
+        source: usage?.source ?? null,
+      };
+    },
     get surfaceScope() {
       return JSON.stringify([
         session.phase,

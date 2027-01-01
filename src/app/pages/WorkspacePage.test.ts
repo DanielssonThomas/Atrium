@@ -40,6 +40,8 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
       models: [],
       catalog: [],
       min_context: 64000,
+      provider: 'ollama' as const,
+      local: { installed: true, port: null, models: [] },
       online: false,
       selected: null,
       automatic: false,
@@ -56,7 +58,15 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
   };
   createRuntime.mockReturnValue(api);
   const services: Services = {
-    server: { register: vi.fn(), locate: vi.fn(async () => null), start: vi.fn() },
+    server: {
+      startLocal: vi.fn(),
+      stopLocal: vi.fn(),
+      owns: vi.fn(),
+      stop: vi.fn(),
+      register: vi.fn(),
+      locate: vi.fn(async () => null),
+      start: vi.fn(),
+    },
     limits: { read: vi.fn(), save: vi.fn() },
     wake: { start: vi.fn(), stop: vi.fn(), frame: vi.fn(), reveal: vi.fn() },
     createRuntime,
@@ -88,7 +98,7 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
     draft.value = 'private unsent';
     draft.dispatchEvent(new Event('input', { bubbles: true }));
     button('Mute');
-    for (const title of ['Statistics', 'Memory', 'Connection settings']) {
+    for (const title of ['Statistics', 'Memory', 'Connection settings', 'Settings']) {
       const opener = find(`button[title="${title}"]`);
       opener.focus();
       opener.click();
@@ -96,6 +106,8 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
       expect(find('aside')).toBeNull();
       expect(find(`section[data-page="${title.split(' ')[0]}"]`)).toBeTruthy();
       expect(draft.closest('[hidden]')).toBeTruthy();
+      expect(find('[data-corner-lotus]')).toBeTruthy();
+      if (title === 'Settings') expect(root.querySelectorAll('[role=tab]').length).toBeGreaterThan(3);
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       flushSync();
       expect(find('[data-page]')).toBeNull();

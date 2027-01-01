@@ -6,7 +6,9 @@
   import type { ModelImport } from './model-import.svelte';
   import TurnReviewMolecule from './TurnReviewMolecule.svelte';
   import ServerMolecule from './ServerMolecule.svelte';
+  import LocalServiceMolecule from './LocalServiceMolecule.svelte';
   import ModelLibraryMolecule from './ModelLibraryMolecule.svelte';
+  import ConnectionDetailsMolecule from './ConnectionDetailsMolecule.svelte';
   import ModelReviewMolecule from './ModelReviewMolecule.svelte';
   let {
     session,
@@ -19,7 +21,7 @@
     session.phase === 'checking' || session.phase === 'connecting' || !!session.operation,
   );
   const rows = $derived(setup ? picker.visible(setup) : []);
-  const selected = $derived(picker.selected(rows, setup?.selected ?? null));
+  const selected = $derived(picker.selected(rows, setup));
 </script>
 
 <div class="connection">
@@ -27,9 +29,9 @@
     <div>
       <strong>{setup?.selected ?? 'Choose a local reasoning model'}</strong>
       <p>
-        Hermes · {setup?.launcher ? 'Installed' : 'Setup required'}　 /　 Ollama · {setup?.online
-          ? 'Online'
-          : 'Offline'}
+        {setup?.provider === 'ollama' ? 'Ollama' : 'Hermes Local'} · {setup?.selected
+          ? 'Saved connection'
+          : 'Default'}　 /　 {setup?.launcher ? 'Hermes installed' : 'Setup required'}
       </p>
     </div>
     <ButtonAtom disabled={busy || !!importer.pending} onclick={() => session.connect()}
@@ -65,9 +67,22 @@
         refresh.
       </p>
     {/if}
-    {#if !setup.online}<ServerMolecule {server} disabled={busy} refresh={() => void session.connect()} />
-    {:else if setup.selected && !session.modelAvailable}<p>
-        Restore the selected model in Ollama or choose another model after reconnecting.
+    <div class="services">
+      <LocalServiceMolecule {server} {setup} disabled={busy} refresh={() => session.connect()} />
+      <details open={setup.provider === 'ollama' || (!!selected && !selected.file)}>
+        <summary>Ollama · {setup.online ? 'Online on 11434' : 'Optional'}</summary>
+        <ServerMolecule
+          {server}
+          online={setup.online}
+          owns={server.owns}
+          stop={server.stop}
+          disabled={busy || !!importer.pending}
+          refresh={() => void session.connect()}
+        />
+      </details>
+    </div>
+    {#if setup.selected && !session.modelAvailable}<p>
+        Start the saved service or choose another available model after reconnecting.
       </p>{/if}
     <div class="layout">
       <ModelLibraryMolecule {setup} {selected} {picker} {rows} />
@@ -84,23 +99,7 @@
           </p>
         {:else if importer.notice}<p role="status">{importer.notice}</p>
         {:else if importer.error}<p role="alert">{importer.error}</p>{/if}
-        <footer>
-          <p>
-            Hermes requires at least {setup.min_context.toLocaleString('en-US')} tokens. Atrium checks the selected
-            model before connecting.
-          </p>
-          <details>
-            <summary>Connection details</summary>
-            <p>Closing Atrium leaves accepted work with Hermes.</p>
-            {#if setup.launcher}<code>{setup.launcher}</code>{/if}
-            {#if setup.selected}<p>
-                {setup.automatic
-                  ? 'Start an absent gateway automatically'
-                  : 'Attach to a running gateway only'}
-              </p>{/if}
-            {#if session.snapshot}<code>Session · {session.snapshot.session}</code>{/if}
-          </details>
-        </footer>
+        <ConnectionDetailsMolecule {setup} session={session.snapshot?.session} />
       </div>
     </div>
   {/if}
@@ -131,6 +130,25 @@
     font-size: 16px;
     font-weight: 550;
   }
+  .services {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 4px;
+    border-bottom: 1px solid #ffffff19;
+  }
+  .services details[open] {
+    flex-basis: 100%;
+  }
+  .services details {
+    font-size: 13px;
+  }
+  .services summary {
+    cursor: pointer;
+    color: var(--muted);
+  }
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1.42fr) minmax(270px, 1fr);
@@ -152,17 +170,6 @@
   }
   .connection :global([role='alert']) {
     color: var(--warning);
-  }
-  footer {
-    border-top: 1px solid #ffffff20;
-    margin-top: 20px;
-    font-size: 13px;
-  }
-  summary {
-    cursor: pointer;
-  }
-  code {
-    font-size: 12px;
   }
   @media (max-height: 700px) {
     .review {

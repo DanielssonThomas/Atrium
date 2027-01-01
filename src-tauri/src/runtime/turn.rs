@@ -1,6 +1,5 @@
 use super::{
     journal::Journal,
-    ollama,
     protocol::{check_receipt, field, MISMATCH},
     session::Session,
     wire::{Progress, Snapshot},
@@ -39,6 +38,7 @@ impl Session {
 
     pub fn dispatch(
         &mut self,
+        root: &std::path::Path,
         db: &Journal,
         turn: Turn,
         stop: &Mutex<Option<String>>,
@@ -55,7 +55,7 @@ impl Session {
         if before.running || before.pending.is_some() || before.uncertain || before.decisions > 0 {
             return Err("Resolve the current operation before sending another.".into());
         }
-        ollama::validate(&before.model)?;
+        self.provider.validate(root, &before.model)?;
         self.submit(db, turn, stop)
     }
     pub(super) fn submit(

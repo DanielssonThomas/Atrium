@@ -1,17 +1,17 @@
 import { Channel, invoke } from '@tauri-apps/api/core';
 import type { Activity, Recognizer } from './wire';
-import type { Setup, Progress, Snapshot, Usage, MemoryReport } from './wire';
+import type { Provider, Setup, Progress, Snapshot, Usage, MemoryReport } from './wire';
 
 export function createRuntime(profile: string, guidance: () => string) {
   return {
     inspect: () => invoke<Setup>('inspect_runtime', { profile }),
     activity: () => invoke<Activity>('read_activity', { profile }),
     clearUsage: () => invoke<Usage>('clear_usage', { profile }),
-    configure: (launcher: string, model: string, automatic: boolean) =>
-      invoke<void>('configure_runtime', { profile, launcher, model, automatic }),
+    configure: (launcher: string, model: string, automatic: boolean, provider: Provider) =>
+      invoke<void>('configure_runtime', { profile, launcher, model, automatic, provider }),
     resume: () => invoke<Snapshot>('resume_session', { profile }),
-    restart: (expected: string, model?: string) =>
-      invoke<Snapshot>('restart_session', { profile, expected, model }),
+    restart: (expected: string, model?: string, provider?: Provider) =>
+      invoke<Snapshot>('restart_session', { profile, expected, model, provider }),
     resolve: (recovery: string) => invoke<Snapshot>('resolve_turn', { profile, recovery }),
     cancel: (operation: string, recovered: boolean) =>
       invoke<void>('cancel_turn', { profile, operation, recovered }),

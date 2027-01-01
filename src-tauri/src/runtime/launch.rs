@@ -7,9 +7,8 @@ use std::{
     process::{Command, Stdio},
 };
 
-fn attach(b: &Binding, home: &Path, start: bool) -> Result<Value> {
-    b.verify()?;
-    let mut cli = Command::new(&b.exe);
+pub(super) fn isolated(exe: &Path, home: &Path) -> Command {
+    let mut cli = Command::new(exe);
     cli.env_clear()
         .current_dir(home)
         .creation_flags(0x08000000)
@@ -39,16 +38,32 @@ fn attach(b: &Binding, home: &Path, start: bool) -> Result<Value> {
     }
     cli.env("HERMES_HOME", home)
         .env("PYTHONUTF8", "1")
-        .env("PYTHONNOUSERSITE", "1")
-        .args([
-            "-p",
-            "default",
-            "gateway",
-            "attach",
-            "--json",
-            "--timeout",
-            if start { "45" } else { "5" },
-        ]);
+        .env("PYTHONNOUSERSITE", "1");
+    cli
+}
+pub(super) fn gateway(b: &Binding, home: &Path) -> Result<Command> {
+    b.verify()?;
+    let mut cli = if b.provider == super::wire::Provider::Hermes {
+        let project = super::local::paths::installed(&b.exe)
+            .ok_or(MISMATCH)?
+            .join("hermes-agent");
+        let mut cli = super::local::paths::interpreter(&b.exe, home)?;
+        cli.arg("import sys,runpy;sys.path.insert(0,sys.argv.pop(1));import hermes_bootstrap;runpy.run_module('hermes_cli.main',run_name='__main__',alter_sys=True)").arg(project);
+        cli
+    } else {
+        isolated(&b.exe, home)
+    };
+    cli.args(["-p", "default", "gateway"]);
+    Ok(cli)
+}
+fn attach(b: &Binding, home: &Path, start: bool) -> Result<Value> {
+    let mut cli = gateway(b, home)?;
+    cli.args([
+        "attach",
+        "--json",
+        "--timeout",
+        if start { "45" } else { "5" },
+    ]);
     if start {
         cli.arg("--start");
     }

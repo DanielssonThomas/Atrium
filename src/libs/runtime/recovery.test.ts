@@ -24,6 +24,8 @@ it('requires a current review, resolves once and never submits a replacement', a
       models: ['local'],
       catalog: [],
       min_context: 64000,
+      provider: 'ollama' as const,
+      local: { installed: true, port: null, models: [] },
       selected: 'local',
       online: true,
       automatic: true,

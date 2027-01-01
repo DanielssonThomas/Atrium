@@ -1,15 +1,12 @@
 import type { Services, LocalModel, Setup } from '../native';
 
-export function modelTag(model: LocalModel) {
-  return model.file ? model.alias : model.name;
-}
 export function status(model: LocalModel, setup: Setup) {
-  const tag = modelTag(model);
-  if (tag && setup.models.includes(tag)) return setup.selected === tag ? 'Current' : 'In Ollama';
-  if (!model.file) return setup.online ? 'On disk only' : 'Offline';
+  if (model.name === setup.selected && !!model.file === (setup.provider === 'hermes')) return 'Current';
+  if (!model.file)
+    return setup.models.includes(model.name) ? 'In Ollama' : setup.online ? 'On disk only' : 'Offline';
   if (model.context != null && model.context < setup.min_context) return 'Short context';
-  if (!tag) return 'Manual setup';
-  return 'Import available';
+  if (!setup.local.port) return 'On disk';
+  return setup.local.models.includes(model.name) ? 'Ready' : 'Check preset';
 }
 export function footprint(model: LocalModel) {
   return model.size_mib == null

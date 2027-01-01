@@ -23,6 +23,8 @@ function adapter() {
       models: ['local'],
       catalog: [],
       min_context: 64000,
+      provider: 'ollama' as const,
+      local: { installed: true, port: null, models: [] },
       selected: 'local',
       online: true,
       automatic: true,
@@ -273,7 +275,7 @@ it('switches only at a settled boundary and checks the new model without resendi
   await session.connect();
   api.restart.mockResolvedValueOnce({ ...snapshot, model: 'next', session: 'fresh' });
   await session.restart('s', 'next');
-  expect(api.restart).toHaveBeenCalledExactlyOnceWith('s', 'next');
+  expect(api.restart).toHaveBeenCalledExactlyOnceWith('s', 'next', 'ollama');
   expect(session.setup?.selected).toBe('next');
   expect(session.draft).toBe('unsent');
   expect(api.submit).not.toHaveBeenCalled();

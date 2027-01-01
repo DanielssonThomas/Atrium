@@ -28,6 +28,8 @@ it('lists local files alongside live and offline tags without silently importing
   const setup: Setup = {
     models: ['live', 'second'],
     min_context: 64000,
+    provider: 'ollama' as const,
+    local: { installed: true, port: null, models: [] },
     catalog: [
       tag,
       { ...tag, name: 'second' },
@@ -50,7 +52,15 @@ it('lists local files alongside live and offline tags without silently importing
     restart: vi.fn(async () => {}),
     connect: vi.fn(async () => {}),
   } as unknown as Conversation;
-  const server = { locate: vi.fn(async () => 'ollama'), register: vi.fn(async () => {}), start: vi.fn() };
+  const server = {
+    startLocal: vi.fn(),
+    stopLocal: vi.fn(),
+    locate: vi.fn(async () => 'ollama'),
+    register: vi.fn(async () => {}),
+    start: vi.fn(),
+    owns: vi.fn(async () => true),
+    stop: vi.fn(),
+  };
   const target = document.createElement('div');
   const importer = new ModelImport(server);
   const page = mount(SetupOrganism, { target, props: { session, server, importer } });
@@ -69,6 +79,7 @@ it('lists local files alongside live and offline tags without silently importing
     click('larger');
     await tick();
     expect(target.textContent).toContain('D:/models/local.gguf');
+    expect(target.querySelector('article')?.textContent).toContain('Hermes Local');
     const search = target.querySelector<HTMLInputElement>('input[type=search]');
     if (!search) throw new Error('Missing model search');
     const filter = (value: string) => {
@@ -84,6 +95,7 @@ it('lists local files alongside live and offline tags without silently importing
     click('larger');
     await tick();
     expect(server.register).not.toHaveBeenCalled();
+    expect(target.textContent).toContain('Stop Ollama');
     click('Register in Ollama');
     await tick();
     await tick();
@@ -92,7 +104,7 @@ it('lists local files alongside live and offline tags without silently importing
     click('second');
     expect(session.restart).not.toHaveBeenCalled();
     click('Switch and start fresh');
-    expect(session.restart).toHaveBeenCalledExactlyOnceWith('one', 'second');
+    expect(session.restart).toHaveBeenCalledExactlyOnceWith('one', 'second', 'ollama');
   } finally {
     await unmount(page);
   }

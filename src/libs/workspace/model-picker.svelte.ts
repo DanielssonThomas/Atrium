@@ -17,9 +17,23 @@ export class ModelPicker {
         [m.name, m.architecture, m.alias].some((value) => value?.toLowerCase().includes(term)),
     );
   }
-  selected(rows: LocalModel[], current: string | null) {
+  selected(rows: LocalModel[], setup?: Setup) {
     return (
-      rows.find((m) => key(m) === this.choice) ?? rows.find((m) => !m.file && m.name === current) ?? rows[0]
+      rows.find((m) => key(m) === this.choice) ??
+      rows.find((m) => m.name === setup?.selected && !!m.file === (setup.provider === 'hermes')) ??
+      (!setup?.selected && setup?.provider === 'hermes'
+        ? (rows
+            .filter(
+              (m) =>
+                m.file &&
+                (setup.local.port
+                  ? setup.local.models.includes(m.name)
+                  : (m.context ?? 0) >= setup.min_context),
+            )
+            .sort((a, b) => (a.size_mib ?? Infinity) - (b.size_mib ?? Infinity))[0] ??
+          rows.find((m) => m.file))
+        : undefined) ??
+      rows[0]
     );
   }
 }

@@ -71,7 +71,23 @@ pub struct LocalModel {
 }
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
+pub struct LocalService {
+    pub installed: bool,
+    pub port: Option<u16>,
+    pub models: Vec<String>,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub enum Provider {
+    Hermes,
+    Ollama,
+}
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
 pub struct Setup {
+    pub provider: Provider,
+    pub local: LocalService,
     pub min_context: u32,
     pub catalog: Vec<LocalModel>,
     pub launcher: Option<String>,
@@ -126,6 +142,8 @@ fn runtime_types_match_renderer() {
         Observation::decl(),
         Line::decl(),
         LocalModel::decl(),
+        Provider::decl(),
+        LocalService::decl(),
         Setup::decl(),
         Snapshot::decl(),
         Context::decl(),

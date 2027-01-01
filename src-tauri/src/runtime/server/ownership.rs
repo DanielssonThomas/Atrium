@@ -12,8 +12,8 @@ use windows::{
     core::{Owned, HSTRING, PWSTR},
     Win32::{
         Foundation::{
-            GetLastError, ERROR_ALREADY_EXISTS, ERROR_INSUFFICIENT_BUFFER, FILETIME, HANDLE,
-            WAIT_OBJECT_0,
+            DuplicateHandle, GetLastError, DUPLICATE_HANDLE_OPTIONS, ERROR_ALREADY_EXISTS,
+            ERROR_INSUFFICIENT_BUFFER, FILETIME, HANDLE, WAIT_OBJECT_0,
         },
         NetworkManagement::IpHelper::{
             GetExtendedTcpTable, MIB_TCPROW_OWNER_PID, TCP_TABLE_OWNER_PID_LISTENER,
@@ -25,9 +25,9 @@ use windows::{
             },
             SystemServices::JOB_OBJECT_QUERY,
             Threading::{
-                GetProcessTimes, OpenProcess, QueryFullProcessImageNameW, TerminateProcess,
-                WaitForSingleObject, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
-                PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
+                GetCurrentProcess, GetProcessTimes, OpenProcess, QueryFullProcessImageNameW,
+                TerminateProcess, WaitForSingleObject, PROCESS_NAME_WIN32,
+                PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
             },
         },
     },
@@ -57,7 +57,20 @@ pub(super) fn mark(child: &Child) -> Result<()> {
         if GetLastError() == ERROR_ALREADY_EXISTS {
             return Err(FAILED.into());
         }
-        AssignProcessToJobObject(*job, process).map_err(|_| FAILED.into())
+        AssignProcessToJobObject(*job, process).map_err(|_| FAILED)?;
+        // Windows drops the name when the final handle closes. Keep one
+        // query-only reference in the child until Windows cleans up its handles.
+        let mut child_reference = HANDLE::default();
+        DuplicateHandle(
+            GetCurrentProcess(),
+            *job,
+            process,
+            &mut child_reference,
+            JOB_OBJECT_QUERY,
+            false,
+            DUPLICATE_HANDLE_OPTIONS(0),
+        )
+        .map_err(|_| FAILED.into())
     }
 }
 

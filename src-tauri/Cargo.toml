@@ -8,6 +8,7 @@ publish = false
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+junction = "1"
 sentencepiece-rs = "0.2.2"
 sherpa-onnx = { version = "=2.0.4", default-features = false, features = ["shared"] }
 tauri = { version = "2", features = ["unstable"] }
@@ -23,6 +24,8 @@ ureq = { version = "3", default-features = false, features = ["json"] }
 webview2-com = "0.39"
 rustfft = "6"
 windows = { version = "0.62", features = [
+    "Win32_System_JobObjects", "Win32_System_Threading", "Win32_Security",
+    "Win32_System_SystemServices", "Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock",
     "Win32_UI_WindowsAndMessaging", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints",
     "Win32_Media_KernelStreaming", "Win32_Media_Multimedia", "Win32_System_Com",
     "Win32_System_Com_StructuredStorage", "Win32_System_Variant"

@@ -1,4 +1,5 @@
 use super::*;
+use crate::runtime::wire::Provider;
 
 fn configured() -> Journal {
     let db = Journal::open(Path::new(":memory:")).unwrap();
@@ -33,8 +34,12 @@ fn switch_commits_verified_route_and_retains_original_records() {
         ("session.create", candidate()),
     ]);
     let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
-    assert!(viewer.switch_model(&db, "stale", "other").is_err());
-    let next = viewer.switch_model(&db, "s", "other").unwrap();
+    assert!(viewer
+        .switch_model(&db, "stale", "other", Provider::Ollama)
+        .is_err());
+    let next = viewer
+        .switch_model(&db, "s", "other", Provider::Ollama)
+        .unwrap();
     worker.join().unwrap();
     assert_eq!(next.model, "other");
     assert_eq!(db.get("session").unwrap().as_deref(), Some("new"));
@@ -68,7 +73,9 @@ fn failed_switch_retains_original_route_and_isolates_retries_by_model() {
             ("session.create", result),
         ]);
         let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
-        assert!(viewer.switch_model(&db, "s", "other").is_err());
+        assert!(viewer
+            .switch_model(&db, "s", "other", Provider::Ollama)
+            .is_err());
         worker.join().unwrap();
         assert_eq!(db.get("binding").unwrap(), original);
         assert_eq!(db.get("session").unwrap().as_deref(), Some("s"));
@@ -120,7 +127,9 @@ fn unconfirmed_turn_blocks_switch_before_creation() {
         ("session.resume", snapshot()),
     ]);
     let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
-    assert!(viewer.switch_model(&db, "s", "other").is_err());
+    assert!(viewer
+        .switch_model(&db, "s", "other", Provider::Ollama)
+        .is_err());
     assert_eq!(db.get("session").unwrap().as_deref(), Some("s"));
     worker.join().unwrap();
 }
@@ -179,6 +188,35 @@ fn unsafe_transition_does_not_replace_the_session() {
         let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
         assert!(viewer.restart(&db, "s").is_err());
         assert_eq!(db.get("session").unwrap().unwrap(), "s");
+        worker.join().unwrap();
+    }
+}
+
+#[test]
+fn native_switch_and_resume_verify_provider_without_custom_url() {
+    let db = configured();
+    let mut native = candidate();
+    let route = &mut native["info"]["launch_request"];
+    route["provider"] = json!("llamacpp");
+    route.as_object_mut().unwrap().remove("base_url");
+    let (socket, worker) = peer(vec![
+        ("session.resume", snapshot()),
+        ("session.detach", json!({})),
+        ("session.resume", snapshot()),
+        ("session.create", native.clone()),
+    ]);
+    let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
+    viewer
+        .switch_model(&db, "s", "other", Provider::Hermes)
+        .unwrap();
+    worker.join().unwrap();
+    let (socket, worker) = peer(vec![("session.resume", native.clone())]);
+    assert!(Session::attach(socket, "other", &db).is_ok());
+    worker.join().unwrap();
+    native["info"]["launch_request"]["base_url"] = json!("http://127.0.0.1:11434/v1");
+    for wrong in [native, candidate()] {
+        let (socket, worker) = peer(vec![("session.resume", wrong)]);
+        assert!(Session::attach(socket, "other", &db).is_err());
         worker.join().unwrap();
     }
 }

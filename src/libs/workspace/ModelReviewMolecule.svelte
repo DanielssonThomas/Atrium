@@ -3,7 +3,7 @@
   import { ButtonAtom } from '../ui/button';
   import type { LocalModel, Services, Setup } from '../native';
   import type { Conversation } from '../runtime';
-  import { type ModelImport, footprint, modelTag } from './model-import.svelte';
+  import { type ModelImport, footprint } from './model-import.svelte';
 
   let {
     model,
@@ -23,11 +23,14 @@
   let automatic = $state(true);
   let executable = $state<string | null>();
   let switching = $state(false);
-  const tag = $derived(modelTag(model));
-  const available = $derived(tag && setup.models.includes(tag));
+  const tag = $derived(model.name);
+  const provider = $derived(model.file ? 'hermes' : 'ollama');
+  const available = $derived(
+    provider === 'hermes' ? setup.local.models.includes(tag) : setup.models.includes(tag),
+  );
   const original = untrack(() => session.snapshot?.session);
   onMount(() => {
-    if (model.file && model.alias && !available)
+    if (model.file && model.alias && !setup.models.includes(model.alias))
       void server
         .locate()
         .then((path) => (executable = path))
@@ -37,7 +40,7 @@
     if (!tag || !original || switching) return;
     switching = true;
     try {
-      await session.restart(original, tag);
+      await session.restart(original, tag, provider);
     } catch {
       // Conversation exposes the connection issue and retains the old foreground.
     } finally {
@@ -47,7 +50,7 @@
 </script>
 
 <article>
-  <small>{model.file ? 'HERMES DOWNLOAD' : 'OLLAMA'} · {footprint(model)}</small>
+  <small>{model.file ? 'Hermes Local' : 'OLLAMA'} · {footprint(model)}</small>
   <h3>{model.name}</h3>
   {#if model.file}
     <p>
@@ -58,8 +61,7 @@
     <details><summary>File location</summary><code>{model.file}</code></details>
   {/if}
   {#if available}
-    {#if model.file}<code>{tag}</code>{/if}
-    {#if setup.selected === tag}
+    {#if setup.selected === tag && provider === setup.provider}
       <p>This is the current reasoning model. Voice settings are independent.</p>
     {:else if setup.selected}
       <p>
@@ -87,7 +89,8 @@
       <ButtonAtom
         class="primary"
         disabled={busy || !setup.launcher}
-        onclick={() => tag && session.configure(tag, automatic)}>Connect Hermes</ButtonAtom
+        onclick={() => tag && session.configure(tag, automatic, provider)}
+        >Connect {model.file ? 'Hermes Local' : 'via Ollama'}</ButtonAtom
       >
     {/if}
   {:else if !model.file}
@@ -102,30 +105,34 @@
         'en-US',
       )} tokens.
     </p>
-  {:else if !model.alias}
-    <p>
-      Automatic registration requires a single local GGUF with a verified context. Register a compatible model
-      in Ollama, then refresh.
-    </p>
-  {:else if !setup.online}
-    <p>Start Ollama to register this file.</p>
-  {:else if executable}
-    <p>
-      Ollama may use another {footprint(model)} of disk space. Registration keeps the original, creates a local
-      text model with a 65,536-token window and leaves the conversation unchanged.
-    </p>
-    <code>{model.alias}</code>
-    <details><summary>Ollama executable</summary><code>{executable}</code></details>
-    <ButtonAtom
-      class="primary"
-      disabled={busy || !!importer.pending}
-      onclick={() => executable && importer.register(executable, model, () => session.connect())}
-      >Register in Ollama</ButtonAtom
-    >
-  {:else if executable === null}
-    <p>Install the Windows Ollama app or register the file in Ollama and refresh.</p>
+  {:else if !setup.local.port}
+    <p>Start Hermes Local above to use this file directly. Your GGUF stays in place.</p>
   {:else}
-    <p>Checking for Ollama…</p>
+    <p>
+      Hermes did not confirm a large enough context for this file. Restart Hermes Local if you just added it.
+    </p>
+  {/if}
+  {#if model.file && model.alias && !setup.models.includes(model.alias) && setup.online}
+    <details>
+      <summary>Optional · Register a copy in Ollama</summary>
+      {#if executable}
+        <p>
+          Ollama may use another {footprint(model)} of disk space. Registration keeps the original, creates a local
+          text model with a 65,536-token window and leaves the conversation unchanged.
+        </p>
+        <code>{model.alias}</code>
+        <details><summary>Ollama executable</summary><code>{executable}</code></details>
+        <ButtonAtom
+          disabled={busy || !!importer.pending}
+          onclick={() => executable && importer.register(executable, model, () => session.connect())}
+          >Register in Ollama</ButtonAtom
+        >
+      {:else if executable === null}
+        <p>Install the Windows Ollama app or register the file in Ollama and refresh.</p>
+      {:else}
+        <p>Checking for Ollama…</p>
+      {/if}
+    </details>
   {/if}
 </article>
 

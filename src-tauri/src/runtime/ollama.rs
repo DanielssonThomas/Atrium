@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 use std::time::Duration;
 pub const MIN_CONTEXT: u64 = 64_000;
 
-fn agent() -> ureq::Agent {
+pub(super) fn agent() -> ureq::Agent {
     // Do not probe a cloud provider, inherit a proxy, follow a redirect or load a model.
     let config = ureq::Agent::config_builder()
         .proxy(None)

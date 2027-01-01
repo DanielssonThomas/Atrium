@@ -55,6 +55,7 @@ impl Broker {
 }
 
 pub(super) struct Access {
+    _service: File,
     _lease: File,
     pub root: PathBuf,
     pub db: Journal,
@@ -62,6 +63,7 @@ pub(super) struct Access {
 impl Access {
     fn open(base: &Path, profile: &str) -> Result<Self> {
         validate(profile)?;
+        let service = service_lease(base, false)?;
         let root = base.join(profile);
         let unavailable = "Local profile storage is unavailable.";
         fs::create_dir_all(&root).map_err(|_| unavailable)?;
@@ -91,11 +93,28 @@ impl Access {
         let db = Journal::open(&root.join("operations.sqlite3"))?;
         db.bind("profile", profile)?;
         Ok(Self {
+            _service: service,
             root,
             _lease: lease,
             db,
         })
     }
+}
+#[test]
+fn service_shutdown_requires_every_profile_idle() {
+    let dir = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let guard = idle(&dir).unwrap();
+    assert!(Access::open(&dir, "atrium").is_err());
+    drop(guard);
+    let scope = Access::open(&dir, "atrium").unwrap();
+    assert!(idle(&dir).is_err());
+    drop(scope);
+    drop(idle(&dir).unwrap());
+    let scope = Access::open(&dir, &uuid::Uuid::new_v4().to_string()).unwrap();
+    scope.db.begin("partial", "session", "draft").unwrap();
+    drop(scope);
+    assert!(idle(&dir).is_err());
+    fs::remove_dir_all(dir).unwrap();
 }
 pub(super) fn access(webview: &Webview, profile: &str) -> Result<Access> {
     crate::trusted(webview)?;
@@ -128,4 +147,76 @@ fn independent_journals_and_profile_locks() {
         Some("first")
     );
     fs::remove_dir_all(dir).unwrap();
+}
+pub(super) fn service_lease(base: &Path, exclusive: bool) -> Result<File> {
+    let error = "Could not lock the local services folder.";
+    fs::create_dir_all(base).map_err(|_| error)?;
+    let lock = File::options()
+        .create(true)
+        .read(true)
+        .write(true)
+        .truncate(false)
+        .open(base.join("services.lock"))
+        .map_err(|_| error)?;
+    if exclusive {
+        lock.try_lock()
+    } else {
+        lock.try_lock_shared()
+    }
+    .map_err(|_| "Local services are busy. Try again shortly.")?;
+    Ok(lock)
+}
+fn idle(base: &Path) -> Result<File> {
+    let guard = service_lease(base, true)?;
+    let error = "Could not verify idle sessions. Reconnect before stopping.";
+    for entry in fs::read_dir(base).map_err(|_| error)? {
+        let path = entry.map_err(|_| error)?.path();
+        if !path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .is_some_and(|s| validate(s).is_ok())
+        {
+            continue;
+        }
+        let journal = path.join("operations.sqlite3");
+        if !journal.try_exists().map_err(|_| error)? {
+            continue;
+        }
+        if journal.canonicalize().map_err(|_| error)?
+            != base
+                .canonicalize()
+                .map_err(|_| error)?
+                .join(path.file_name().ok_or(error)?)
+                .join("operations.sqlite3")
+        {
+            return Err(error.into());
+        }
+        let db = rusqlite::Connection::open_with_flags(
+            journal,
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+        )
+        .map_err(|_| error)?;
+        let busy: bool = db
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM turns WHERE outcome IS NULL)",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(|_| error)?;
+        if busy {
+            return Err(
+                "Finish or review outstanding work in all profiles before stopping a service."
+                    .into(),
+            );
+        }
+    }
+    Ok(guard)
+}
+pub(super) fn idle_for_shutdown(webview: &Webview) -> Result<File> {
+    idle(
+        &webview
+            .path()
+            .app_local_data_dir()
+            .map_err(|_| "No local data directory.")?,
+    )
 }

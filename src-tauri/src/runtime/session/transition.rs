@@ -16,9 +16,22 @@ pub(super) fn occupancy(info: &Value) -> Context {
     }
 }
 
-pub(super) fn create(socket: &mut Socket, model: &str, request: &str) -> Result<Value> {
-    socket.rpc("session.create",json!({"request_id":request,"source":"gui","safe_mode":true,
-       "model":model,"provider":"custom","base_url":LOCAL,"toolsets":[],"follow_profile_config":false}),&mut |_|{})
+pub(super) fn create(
+    socket: &mut Socket,
+    model: &str,
+    request: &str,
+    provider: Provider,
+) -> Result<Value> {
+    let mut params = json!({"request_id":request,"source":"gui","safe_mode":true,
+       "model":model,"toolsets":[],"follow_profile_config":false});
+    match provider {
+        Provider::Hermes => params["provider"] = json!("llamacpp"),
+        Provider::Ollama => {
+            params["provider"] = json!("custom");
+            params["base_url"] = json!(LOCAL);
+        }
+    }
+    socket.rpc("session.create", params, &mut |_| {})
 }
 
 fn clear(state: &Snapshot) -> bool {
@@ -32,18 +45,24 @@ impl Session {
         self.start_fresh(db, expected, None)
     }
 
-    pub fn switch_model(&mut self, db: &Journal, expected: &str, model: &str) -> Result<Snapshot> {
-        if model.is_empty() || model == self.model {
+    pub fn switch_model(
+        &mut self,
+        db: &Journal,
+        expected: &str,
+        model: &str,
+        provider: Provider,
+    ) -> Result<Snapshot> {
+        if model.is_empty() || (model == self.model && provider == self.provider) {
             return Err("Choose a different local model.".into());
         }
-        self.start_fresh(db, expected, Some(model))
+        self.start_fresh(db, expected, Some((model, provider)))
     }
 
     fn start_fresh(
         &mut self,
         db: &Journal,
         expected: &str,
-        model: Option<&str>,
+        model: Option<(&str, Provider)>,
     ) -> Result<Snapshot> {
         if expected != self.id || !clear(&self.refresh(db)?) {
             return Err("Finish outstanding work and decisions before starting fresh.".into());
@@ -52,23 +71,28 @@ impl Session {
         // restart key always targets the model of the current conversation.
         let mut replacement = None;
         let mut key = String::from("restart");
-        if let Some(model) = model {
+        if let Some((model, provider)) = model {
             let previous = db.get("binding")?.ok_or(MISMATCH)?;
             let mut binding = setup::binding(db)?.ok_or(MISMATCH)?;
-            if binding.model != self.model {
+            if binding.model != self.model || binding.provider != self.provider {
                 return Err(MISMATCH.into());
             }
             binding.model = model.to_owned();
+            binding.provider = provider;
             replacement = Some((
                 previous,
                 serde_json::to_string(&binding).map_err(|_| MISMATCH)?,
             ));
-            key = format!("restart:{model}");
+            self.provider = provider;
+            key = match provider {
+                Provider::Ollama => format!("restart:{model}"),
+                Provider::Hermes => format!("restart:h|{model}"),
+            };
             self.model = binding.model;
         }
         let request = db.get(&key)?.unwrap_or_else(|| Uuid::new_v4().to_string());
         db.bind(&key, &request)?;
-        let v = create(&mut self.socket, &self.model, &request)?;
+        let v = create(&mut self.socket, &self.model, &request, self.provider)?;
         self.id = field(&v, "session_id")?.to_owned();
         if self.id == expected
             || db.pending(&self.id)?.is_some()

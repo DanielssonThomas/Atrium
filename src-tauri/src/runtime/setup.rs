@@ -1,4 +1,18 @@
-use super::ollama;
+use super::{local, ollama, wire::Provider};
+fn legacy() -> Provider {
+    Provider::Ollama
+}
+fn legacy_route(provider: &Provider) -> bool {
+    *provider == Provider::Ollama
+}
+impl Provider {
+    pub(super) fn validate(self, root: &Path, model: &str) -> Result<()> {
+        match self {
+            Provider::Hermes => local::prepare(root, model),
+            Provider::Ollama => ollama::validate(model),
+        }
+    }
+}
 use super::{journal::Journal, protocol::MISMATCH, wire::Setup, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -9,13 +23,15 @@ use std::{
 
 #[derive(Serialize, Deserialize)]
 pub struct Binding {
+    #[serde(default = "legacy", skip_serializing_if = "legacy_route")]
+    pub provider: Provider,
     pub exe: PathBuf,
     digest: Vec<u8>,
     pub model: String,
     pub automatic: bool,
 }
 
-fn candidate() -> Option<PathBuf> {
+pub(super) fn candidate() -> Option<PathBuf> {
     super::catalog::homes()
         .into_iter()
         .map(|dir| dir.join("bin/hermes.exe"))
@@ -30,13 +46,15 @@ pub fn binding(db: &Journal) -> Result<Option<Binding>> {
         .map(|s| serde_json::from_str(&s).map_err(|_| MISMATCH.into()))
         .transpose()
 }
-pub fn inspect(db: &Journal) -> Result<Setup> {
+pub fn inspect(db: &Journal, root: &Path) -> Result<Setup> {
     let saved = binding(db)?;
     let exe = saved.as_ref().map(|b| b.exe.clone()).or_else(candidate);
     let found = ollama::inventory_at("127.0.0.1:11434");
     let online = found.is_some();
     let found = found.unwrap_or_default();
     Ok(Setup {
+        provider: saved.as_ref().map_or(Provider::Hermes, |b| b.provider),
+        local: local::inspect(root, exe.as_deref()),
         min_context: ollama::MIN_CONTEXT as u32,
         catalog: super::catalog::discover(&found),
         launcher: exe.map(|p| p.to_string_lossy().into_owned()),
@@ -47,12 +65,20 @@ pub fn inspect(db: &Journal) -> Result<Setup> {
         usage: db.usage()?,
     })
 }
-pub fn configure(db: &Journal, launcher: String, model: String, automatic: bool) -> Result<()> {
+pub fn configure(
+    db: &Journal,
+    root: &Path,
+    provider: Provider,
+    launcher: String,
+    model: String,
+    automatic: bool,
+) -> Result<()> {
     let exe = candidate()
         .filter(|p| p.to_string_lossy() == launcher)
         .ok_or(MISMATCH)?;
-    ollama::validate(&model)?;
+    provider.validate(root, &model)?;
     let b = Binding {
+        provider,
         digest: fingerprint(&exe)?,
         exe,
         model,
@@ -72,8 +98,9 @@ impl Binding {
 #[test]
 fn setup_includes_local_files_independently_of_the_running_server() {
     let db = Journal::open(Path::new(":memory:")).unwrap();
-    let setup = serde_json::to_value(inspect(&db).unwrap()).unwrap();
+    let setup = serde_json::to_value(inspect(&db, Path::new("test/atrium")).unwrap()).unwrap();
     let entries = setup["catalog"].as_array().expect("local model library");
+    assert_eq!(setup["provider"], "hermes");
     if let Ok(expected) = std::env::var("ATRIUM_EXPECT_GGUF") {
         for name in expected.split(';').filter(|s| !s.is_empty()) {
             assert!(entries.iter().any(|e| e["name"] == name), "missing {name}");

@@ -60,6 +60,11 @@ fn peer(script: Vec<(&'static str, Value)>) -> (Socket, thread::JoinHandle<()>) 
             let req: Value = serde_json::from_str(frame.to_text().unwrap()).unwrap();
             assert_eq!(req["method"], method);
             if method == "session.create" && !result.is_null() {
+                if result["info"]["launch_request"]["provider"] == "llamacpp" {
+                    assert_eq!(req["params"]["provider"], "llamacpp");
+                    assert!(req["params"].get("base_url").is_none());
+                    assert!(req["params"].get("api_key").is_none());
+                }
                 assert_eq!(
                     req["params"]["model"],
                     result["info"]["launch_request"]["model"]

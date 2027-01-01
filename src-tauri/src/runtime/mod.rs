@@ -3,6 +3,7 @@ mod catalog;
 mod gateway_tests;
 mod journal;
 mod launch;
+pub mod local;
 mod measurements;
 mod memory;
 mod ollama;
@@ -52,9 +53,12 @@ pub async fn memory_report(webview: Webview, profile: String) -> Result<wire::Me
 
 #[tauri::command]
 pub async fn inspect_runtime(webview: Webview, profile: String) -> Result<Setup> {
-    tauri::async_runtime::spawn_blocking(move || setup::inspect(&access(&webview, &profile)?.db))
-        .await
-        .map_err(|_| "Discovery interrupted.")?
+    tauri::async_runtime::spawn_blocking(move || {
+        let a = access(&webview, &profile)?;
+        setup::inspect(&a.db, &a.root)
+    })
+    .await
+    .map_err(|_| "Discovery interrupted.")?
 }
 
 #[tauri::command]
@@ -69,11 +73,13 @@ pub async fn configure_runtime(
     webview: Webview,
     profile: String,
     launcher: String,
+    provider: wire::Provider,
     model: String,
     automatic: bool,
 ) -> Result<()> {
     tauri::async_runtime::spawn_blocking(move || {
-        setup::configure(&access(&webview, &profile)?.db, launcher, model, automatic)
+        let a = access(&webview, &profile)?;
+        setup::configure(&a.db, &a.root, provider, launcher, model, automatic)
     })
     .await
     .map_err(|_| "Setup interrupted.")?
@@ -85,6 +91,7 @@ pub async fn restart_session(
     profile: String,
     expected: String,
     model: Option<String>,
+    provider: Option<wire::Provider>,
 ) -> Result<Snapshot> {
     tauri::async_runtime::spawn_blocking(move || {
         let access = access(&webview, &profile)?;
@@ -94,8 +101,9 @@ pub async fn restart_session(
             .take()
             .ok_or("Reconnect before starting a new conversation.")?;
         let snapshot = if let Some(model) = model {
-            ollama::validate(&model)?;
-            view.switch_model(&access.db, &expected, &model)?
+            let provider = provider.unwrap_or(wire::Provider::Ollama);
+            provider.validate(&access.root, &model)?;
+            view.switch_model(&access.db, &expected, &model, provider)?
         } else {
             view.restart(&access.db, &expected)?
         };
@@ -143,6 +151,7 @@ pub async fn send_turn(
         let mut slot = state.session.try_lock().map_err(|_| "Session is busy.")?;
         let mut view = slot.take().ok_or("Reconnect before sending.")?;
         let snapshot = view.dispatch(
+            &access.root,
             &access.db,
             turn::Turn {
                 operation,

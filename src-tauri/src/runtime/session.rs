@@ -4,7 +4,7 @@ use super::{
     protocol::{check_receipt, field, MISMATCH, PROTOCOL},
     setup::Binding,
     socket::Socket,
-    wire::{Line, Snapshot},
+    wire::{Line, Provider, Snapshot},
     Result,
 };
 use serde_json::{json, Value};
@@ -20,6 +20,7 @@ pub struct Session {
     pub seq: u64,
     subscription: String,
     model: String,
+    pub(super) provider: Provider,
 }
 impl Session {
     pub fn connect(root: &Path, b: &Binding, db: &Journal) -> Result<(Self, Snapshot)> {
@@ -31,6 +32,7 @@ impl Session {
         model: &str,
         db: &Journal,
     ) -> Result<(Self, Snapshot)> {
+        let provider = super::setup::binding(db)?.map_or(Provider::Ollama, |b| b.provider);
         let snapshot = if let Some(id) = db.get("session")? {
             socket.rpc("session.resume", json!({"session_id":id}), &mut |_| {})?
         } else {
@@ -38,13 +40,14 @@ impl Session {
                 .get("request")?
                 .unwrap_or_else(|| Uuid::new_v4().to_string());
             db.bind("request", &request)?;
-            transition::create(&mut socket, model, &request)?
+            transition::create(&mut socket, model, &request, provider)?
         };
         let id = field(&snapshot, "session_id")?.to_owned();
         let mut view = Session {
             socket,
             id,
             model: model.to_owned(),
+            provider,
             epoch: String::new(),
             seq: 0,
             subscription: String::new(),
@@ -61,8 +64,11 @@ impl Session {
             || info["profile_id"] != self.socket.profile
             || info["desktop_protocol"] != PROTOCOL
             || route["model"] != self.model
-            || route["provider"] != "custom"
-            || route["base_url"] != LOCAL
+            || !route["api_key"].is_null()
+            || match self.provider {
+                Provider::Ollama => route["provider"] != "custom" || route["base_url"] != LOCAL,
+                Provider::Hermes => route["provider"] != "llamacpp" || !route["base_url"].is_null(),
+            }
             || route["safe_mode"] != true
             || route["toolsets"] != json!([])
             || (info["model"].is_string() && info["model"] != self.model)

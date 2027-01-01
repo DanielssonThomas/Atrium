@@ -7,6 +7,10 @@ import { createRuntime, readMemory, speech } from './runtime';
 export { labMode, type Runtime } from './runtime';
 export const services = {
   server: {
+    startLocal: (expected: string) => invoke<void>('start_local', { expected }),
+    stopLocal: () => invoke<void>('stop_local'),
+    owns: () => invoke<boolean>('owns_server'),
+    stop: () => invoke<void>('stop_server'),
     register: (expected: string, alias: string) => invoke<void>('register_model', { expected, alias }),
     locate: () => invoke<string | null>('locate_server'),
     start: (expected: string) => invoke<void>('start_server', { expected }),
@@ -28,7 +32,17 @@ export const services = {
   forgetCounts: (profile: string) => invoke<void>('forget_counts', { profile }),
 };
 export type Services = typeof services;
-export type { Route, LocalModel, Setup, Snapshot, Progress, Line, Usage, MemoryReport } from './wire';
+export type {
+  Provider,
+  Route,
+  LocalModel,
+  Setup,
+  Snapshot,
+  Progress,
+  Line,
+  Usage,
+  MemoryReport,
+} from './wire';
 
 export type Rect = { x: number; y: number; width: number; height: number };
 export type View = 'a' | 'b';

@@ -1,5 +1,5 @@
 import { Reconnect } from './reconnect.svelte';
-import type { Runtime, Setup, Snapshot } from '../native';
+import type { Runtime, Provider, Setup, Snapshot } from '../native';
 
 type Connection = 'checking' | 'setup' | 'connecting' | 'ready' | 'offline';
 export class Conversation {
@@ -67,8 +67,17 @@ export class Conversation {
       !s.decisions
     );
   }
+  private available(model: string, provider: Provider) {
+    const s = this.setup;
+    return (
+      !!s &&
+      (provider === 'hermes'
+        ? !!s.local.port && s.local.models.includes(model)
+        : s.online && s.models.includes(model))
+    );
+  }
   get modelAvailable() {
-    return !!this.setup?.selected && this.setup.online && this.setup.models.includes(this.setup.selected);
+    return !!this.setup?.selected && this.available(this.setup.selected, this.setup.provider);
   }
   get stoppable() {
     if (this.operation && this.admitted) return this.operation;
@@ -131,14 +140,14 @@ export class Conversation {
       this.busy = false;
     }
   }
-  async configure(model: string, automatic: boolean) {
+  async configure(model: string, automatic: boolean, provider: Provider) {
     if (!this.setup?.launcher || this.setup.selected || this.busy) return;
     this.reconnect.clear();
     this.busy = true;
     this.issue = '';
     this.phase = 'connecting';
     try {
-      await this.api.configure(this.setup.launcher, model, automatic);
+      await this.api.configure(this.setup.launcher, model, automatic, provider);
     } catch (error) {
       this.issue = String(error);
       this.phase = 'setup';
@@ -185,22 +194,23 @@ export class Conversation {
       this.operation = '';
     }
   }
-  async restart(expected: string, model?: string) {
+  async restart(expected: string, model?: string, provider: Provider = 'ollama') {
     const allowed = model
       ? this.settled &&
-        this.setup?.online &&
-        this.setup.models.includes(model) &&
-        model !== this.setup.selected
+        this.available(model, provider) &&
+        (model !== this.setup?.selected || provider !== this.setup.provider)
       : this.canSend;
     if (!allowed || this.snapshot?.session !== expected)
       throw new Error('Review the current conversation first.');
     this.busy = true;
     try {
-      const state = model ? await this.api.restart(expected, model) : await this.api.restart(expected);
+      const state = model
+        ? await this.api.restart(expected, model, provider)
+        : await this.api.restart(expected);
       if (model && this.setup && !this.disposed) {
         if (state.model !== model || state.session === expected)
           throw new Error('Review the model and reconnect.');
-        this.setup = { ...this.setup, selected: model };
+        this.setup = { ...this.setup, selected: model, provider };
       }
       if (!this.disposed) this.accept(state);
     } catch (error) {

@@ -56,6 +56,17 @@ pub async fn memory_report(webview: Webview, profile: String) -> Result<wire::Me
 }
 
 #[tauri::command]
+pub async fn install_hermes(webview: Webview) -> Result<()> {
+    crate::trusted(&webview)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let _idle = scope::idle_for_shutdown(&webview)?;
+        setup::installer::run()
+    })
+    .await
+    .map_err(|_| "Hermes installation interrupted. Refresh to check progress.")?
+}
+
+#[tauri::command]
 pub async fn inspect_runtime(webview: Webview, profile: String) -> Result<Setup> {
     tauri::async_runtime::spawn_blocking(move || {
         let a = access(&webview, &profile)?;

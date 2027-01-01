@@ -62,6 +62,7 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
   createRuntime.mockReturnValue(api);
   const services: Services = {
     server: {
+      install: vi.fn(),
       cloud: vi.fn(async () => ({ state: 'signin', models: [] as string[] })),
       signIn: vi.fn(),
       loaded: vi.fn(async () => [] as string[]),

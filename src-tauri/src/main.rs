@@ -51,6 +51,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             lab_mode,
             place_views,
+            runtime::install_hermes,
             runtime::inspect_runtime,
             runtime::server::locate_server,
             runtime::server::start_server,

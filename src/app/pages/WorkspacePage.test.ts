@@ -101,7 +101,25 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
     const draft = find('textarea[aria-label="Message"]');
     draft.value = 'private unsent';
     draft.dispatchEvent(new Event('input', { bubbles: true }));
+    const connection = find('nav button[title="Connection settings"]');
+    expect(
+      connection.querySelectorAll('svg'),
+      'Connection opens a page without a dropdown icon',
+    ).toHaveLength(0);
+    expect(root.querySelector('nav [data-corner-lotus]')).toBeNull();
+    for (const name of ['Voice', 'Profiles', 'Appearance', 'Context']) {
+      expect(find(`nav button[title="${name}"]`)).toBeNull();
+    }
+    expect(root.querySelector('nav')?.textContent).not.toContain('Mute');
+    const openSettings = (name: string) => {
+      find('nav button[title="Settings"]').click();
+      flushSync();
+      button(name);
+    };
+    openSettings('Voice & wake');
     button('Mute');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    flushSync();
     for (const title of ['Statistics', 'Memory', 'Connection settings', 'Settings']) {
       const opener = find(`button[title="${title}"]`);
       opener.focus();
@@ -111,6 +129,8 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
       expect(find(`section[data-page="${title.split(' ')[0]}"]`)).toBeTruthy();
       expect(draft.closest('[hidden]')).toBeTruthy();
       expect(find('[data-corner-lotus]')).toBeTruthy();
+      expect(find('nav button[title="Connection settings"]')).toBe(connection);
+      expect(connection.nextElementSibling).toBe(find('[data-corner-lotus]'));
       if (title === 'Settings') expect(root.querySelectorAll('[role=tab]').length).toBeGreaterThan(3);
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       flushSync();
@@ -119,20 +139,23 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
       expect(find('textarea[aria-label="Message"]')).toBe(draft);
       expect(draft.value).toBe('private unsent');
     }
-    find('button[title="Profiles"]').click();
+    find('nav button[title="History"]').click();
     flushSync();
-    choose('aside label:nth-of-type(2) select', 'two');
+    expect(connection.nextElementSibling).toBe(find('[data-corner-lotus]'));
+    expect(find('[data-corner-lotus] button[aria-label="Dictate a message"]')).toBeTruthy();
+    openSettings('Profiles');
+    const profilePanel = '[role="tabpanel"]:not([hidden])';
+    choose(`${profilePanel} label:nth-of-type(2) select`, 'two');
     expect(createRuntime).toHaveBeenCalledOnce();
     expect(createRuntime.mock.calls[0][1]()).toBe('long');
     expect(draft.value).toBe('private unsent');
-    choose('aside select', 'atrium');
+    choose(`${profilePanel} select`, 'atrium');
     button('Activate');
     expect(find('textarea[aria-label="Message"]').value).toBe('');
     expect(createRuntime.mock.calls[1][0]).toBe('atrium');
     expect(root.querySelector('nav')?.textContent).toContain('Unmute');
-    find('button[title="Profiles"]').click();
-    flushSync();
-    choose('aside select', id);
+    openSettings('Profiles');
+    choose(`${profilePanel} select`, id);
     button('Activate');
     expect(find('textarea[aria-label="Message"]').value).toBe('private unsent');
     expect(api.submit).not.toHaveBeenCalled();

@@ -153,12 +153,10 @@
 {/snippet}
 
 <main style:--corner={`${look.values.corner}px`}>
-  {#snippet corner()}{@render lotus(true)}{/snippet}
-  <ControlsOrganism corner={page ? corner : undefined} {assistant} {voice} {session} {panel} {toggle} />
-  <WorkspaceCanvasMolecule {voice} {session} {drawer} page={!!page} {panel} {look} {toggle}>
+  {#snippet dictate(inHeader: boolean)}
     <button
       type="button"
-      class={['emblem', { compact }]}
+      class={['emblem', { compact, inHeader }]}
       disabled={preview || voice.muted || voice.transcribing}
       onclick={() => voice.toggle()}
       aria-label={voice.recording ? 'Finish dictation' : 'Dictate a message'}
@@ -166,8 +164,23 @@
     >
       {@render lotus(compact, preview && !desk.activity)}
     </button>
+  {/snippet}
+  {#snippet corner()}
+    {#if panel === 'History'}{@render dictate(true)}{:else}{@render lotus(true)}{/if}
+  {/snippet}
+  <ControlsOrganism
+    corner={page || panel === 'History' ? corner : undefined}
+    {assistant}
+    {voice}
+    {session}
+    {panel}
+    {toggle}
+  />
+  <WorkspaceCanvasMolecule {voice} {session} {drawer} page={!!page} {panel} {look} {toggle}>
     {#if panel === 'History'}
       <HistoryOrganism {session} assistant={profiles.current.name} />
+    {:else}
+      {@render dictate(false)}
     {/if}
     {#snippet compose()}
       <ComposerOrganism
@@ -246,6 +259,12 @@
     top: calc(68px + var(--corner) / 2);
     left: calc(24px + var(--corner) / 2);
     width: var(--corner);
+  }
+  .emblem.inHeader {
+    position: static;
+    transform: none;
+    width: 100%;
+    height: 100%;
   }
   @media (prefers-reduced-motion: reduce) {
     .emblem {

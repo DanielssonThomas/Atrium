@@ -20,12 +20,9 @@
     voice: Voice;
   } = $props();
   const tabs = [
-    ['Context', 'M4 5h16v13H9l-5 3V5Zm4 5h8m-8 4h5'],
-    ['Voice', 'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3'],
     ['Memory', 'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0'],
     ['History', 'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v6l3 2'],
     ['Statistics', 'M4 20V11M10 20V5M16 20V9M22 20V2'],
-    ['Appearance', 'M12 2C8 8 5 10 5 15a7 7 0 1 0 14 0c0-5-3-7-7-13ZM9 15q0 3 3 3'],
     [
       'Settings',
       'M10 2h4l.5 2.5 2.5 1.4 2.4-.8 2 3.5-2 1.7v3.4l2 1.7-2 3.5-2.4-.8-2.5 1.4L14 22h-4l-.5-2.5L7 18.1l-2.4.8-2-3.5 2-1.7v-3.4l-2-1.7 2-3.5 2.4.8 2.5-1.4ZM8.5 12a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0',
@@ -34,9 +31,6 @@
 </script>
 
 <nav aria-label="Workspace">
-  {#if corner}
-    <div data-corner-lotus>{@render corner()}</div>
-  {/if}
   <ButtonAtom
     class="status"
     onclick={() => toggle('Connection')}
@@ -55,17 +49,19 @@
         <span class="model"> · {session.setup.selected}</span>
       </span>
     {/if}
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" /></svg>
   </ButtonAtom>
+  {#if corner}
+    <div data-corner-lotus>{@render corner()}</div>
+  {/if}
   {#if session.stoppable}
     <ButtonAtom disabled={session.stopping} onclick={() => session.stop()}>Stop</ButtonAtom>
   {/if}
-  <ButtonAtom title="Profiles" aria-pressed={panel === 'Profiles'} onclick={() => toggle('Profiles')}>
-    <span class="assistant">{assistant}</span>
-  </ButtonAtom>
-  <ButtonAtom aria-pressed={voice.muted} onclick={() => voice.setMuted(!voice.muted)}
-    >{voice.muted ? 'Unmute' : voice.mic.monitoring ? 'Mic on · Mute' : 'Mute'}</ButtonAtom
-  >
+  {#if voice.muted || voice.mic.monitoring || voice.recording || voice.pending || voice.speaking || voice.transcribing}
+    <ButtonAtom aria-pressed={voice.muted} onclick={() => voice.setMuted(!voice.muted)}>
+      {voice.muted ? 'Unmute' : voice.mic.monitoring ? 'Mic on · Mute' : 'Mute'}
+    </ButtonAtom>
+  {/if}
+  <span class="assistant" title={assistant}>{assistant}</span>
   {#each tabs as [name, path]}
     <ButtonAtom
       class="tool"
@@ -83,23 +79,19 @@
   nav {
     position: absolute;
     inset: 20px 24px auto;
+    height: 38px;
     display: flex;
     align-items: center;
     gap: 6px;
     z-index: 2;
   }
   [data-corner-lotus] {
-    position: absolute;
-    right: calc(100% + 6px);
+    flex: none;
     width: var(--corner);
     height: var(--corner);
+    transform: translateY(max(0px, calc(var(--corner) / 2 - 35px)));
   }
-  nav:has([data-corner-lotus]) {
-    left: calc(20px + var(--corner));
-    top: 8px;
-    min-height: var(--corner);
-  }
-  nav :global(button) {
+  nav > :global(button) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -112,8 +104,9 @@
     font-size: 13px;
   }
   nav :global(.status) {
-    margin-right: auto;
-    padding: 0 10px 0 14px;
+    flex: none;
+    height: 38px;
+    padding-inline: 14px;
   }
   .route {
     color: inherit;
@@ -128,7 +121,11 @@
     }
   }
   .assistant {
-    display: block;
+    margin-left: auto;
+    margin-right: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    min-width: 0;
     max-width: clamp(72px, 12vw, 190px);
     overflow: hidden;
     white-space: nowrap;
@@ -139,7 +136,7 @@
     height: 38px;
     padding: 0;
   }
-  nav :global(button[aria-pressed='true']) {
+  nav > :global(button[aria-pressed='true']) {
     color: var(--canvas);
     background: var(--pearl);
   }
@@ -163,10 +160,9 @@
   }
   @media (max-width: 1000px) {
     nav {
-      inset-inline: 12px;
       gap: 4px;
     }
-    nav :global(button) {
+    nav > :global(button) {
       padding-inline: 5px;
       white-space: nowrap;
       gap: 4px;
@@ -174,15 +170,13 @@
     nav :global(.status) {
       padding-inline: 6px;
       flex-direction: column;
-      height: auto;
-      min-height: 38px;
+      line-height: 1.15;
       gap: 1px;
       font-size: 12px;
       max-width: 130px;
       white-space: normal;
     }
-    nav :global(.status i),
-    nav :global(.status svg) {
+    nav :global(.status i) {
       display: none;
     }
     nav :global(.tool) {

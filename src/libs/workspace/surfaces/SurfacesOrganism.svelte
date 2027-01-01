@@ -1,6 +1,7 @@
 <script lang="ts">
   import { flushSync, onMount, untrack } from 'svelte';
   import type { Services } from '../../native';
+  import { Pages } from './pages.svelte';
   import { Broker } from './broker';
   import { loadView, saveView } from './recovery';
   import { tools } from './contract';
@@ -22,10 +23,11 @@
   let safe = $state.raw({ x: 0, y: 0, width: 0, height: 0 });
   let scope = '';
   const cards = $derived(layout(scene, safe));
+  const pages = new Pages(() => ({ stage, cards, hidden }));
   const broker = untrack(
     () =>
       new Broker(profile, {
-        measure: () => (hidden ? null : measure(stage, scene)),
+        measure: () => (hidden ? null : pages.measure(measure(stage, scene))),
         present: (next, focus) => {
           flushSync(() => {
             scene = next;
@@ -34,6 +36,7 @@
           if (attached) saveView(profile, next);
           if (focus)
             stage.querySelector<HTMLElement>(`[data-surface="${focus}"]`)?.focus({ preventScroll: true });
+          return pages.sync(focus);
         },
       }),
   );
@@ -52,7 +55,15 @@
   $effect(() => {
     if (granted && context !== scope) stop();
   });
+  $effect(() => {
+    if (attached) {
+      void hidden;
+      void safe;
+      untrack(() => void pages.sync());
+    }
+  });
   onMount(() => {
+    let unwatch: (() => void) | undefined;
     let disposed = false;
     let disconnect: (() => void) | undefined;
     const resize = new ResizeObserver(() => {
@@ -65,10 +76,15 @@
         tools,
         (name, args) => {
           if (disposed || scope !== context) return { status: 'denied' };
-          return broker.call(name, args);
+          const pending = pages.sync();
+          if (!pending) return broker.call(name, args);
+          return pending.then((ok) =>
+            ok && !disposed && scope === context ? broker.call(name, args) : { status: 'unknown' },
+          );
         },
         () => {
           stop();
+          pages.clear();
           attached = false;
         },
       )
@@ -76,6 +92,14 @@
         if (!off) return;
         if (disposed) return off();
         disconnect = off;
+        pages.layout = off.layout;
+        void off
+          .watch?.(() => void pages.sync())
+          .then((stop) => {
+            if (disposed) stop();
+            else unwatch = stop;
+          })
+          .catch(() => {});
         attached = true;
         const saved = loadView(profile);
         if (saved) broker.restore(saved);
@@ -85,6 +109,8 @@
       disposed = true;
       stop();
       resize.disconnect();
+      unwatch?.();
+      pages.clear();
       disconnect?.();
     };
   });
@@ -97,7 +123,13 @@
 />
 <div class="surface-layer" bind:this={stage} {hidden}>
   {#each cards as card (card.id)}
-    <SurfaceMolecule {card} expanded={card.id === scene.expanded} manual={(m) => broker.manual(m)} />
+    <SurfaceMolecule
+      {card}
+      {pages}
+      full={scene.full === card.id}
+      expanded={card.id === scene.expanded}
+      manual={(m) => broker.manual(m)}
+    />
   {/each}
 </div>
 {#if !hidden && (attached || cards.some((c) => c.minimized))}
@@ -113,7 +145,7 @@
       <button type="button" onclick={allow}>Allow layout tools</button>
       <button type="button" onclick={() => (dismissed = true)}>Dismiss</button>
     {/if}
-    {#each cards.filter((c) => c.minimized) as item (item.id)}
+    {#each scene.cards.filter((c) => c.minimized) as item (item.id)}
       <button type="button" onclick={() => broker.manual({ action: 'restore', id: item.id })}
         >Restore {item.content.title}</button
       >

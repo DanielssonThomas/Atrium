@@ -66,7 +66,8 @@ impl Bridge {
 }
 
 #[tauri::command]
-pub fn workspace_connect(
+pub async fn workspace_connect(
+    dock: State<'_, crate::browser::dock::Dock>,
     webview: Webview,
     bridge: State<'_, Bridge>,
     profile: String,
@@ -85,6 +86,7 @@ pub fn workspace_connect(
     if args.next().is_some() {
         return Ok(false);
     }
+    dock.reset(&binding, &profile)?;
     let mut link = bridge.0.lock().map_err(|_| UNAVAILABLE)?;
     if link.closed {
         return Ok(false);
@@ -116,12 +118,14 @@ pub fn workspace_connect(
 }
 
 #[tauri::command]
-pub fn workspace_disconnect(
+pub async fn workspace_disconnect(
+    dock: State<'_, crate::browser::dock::Dock>,
     webview: Webview,
     bridge: State<'_, Bridge>,
     binding: String,
 ) -> Result<()> {
     crate::trusted(&webview)?;
+    dock.detach(&binding)?;
     bridge.detach(&binding)
 }
 

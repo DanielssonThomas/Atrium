@@ -2,7 +2,15 @@
   import type { Mutation } from './contract';
   import type { Placed } from './layout';
   import ContentAtom from './ContentAtom.svelte';
-  let { card, manual, expanded }: { card: Placed; manual: (m: Mutation) => void; expanded: boolean } =
+  import type { Pages } from './pages.svelte';
+  import BrowserAtom from './BrowserAtom.svelte';
+  let {
+    card,
+    manual,
+    expanded,
+    pages,
+    full,
+  }: { card: Placed; manual: (m: Mutation) => void; expanded: boolean; pages: Pages; full: boolean } =
     $props();
   const anchored = $derived(card.content.kind === 'browser');
   function move(dx: number, dy: number, resize: boolean) {
@@ -56,6 +64,11 @@
       onclick={() => manual({ action: expanded ? 'restore' : 'focus', id: card.id })}
       >{card.content.title}</button
     >
+    {#if anchored}
+      <button type="button" onclick={() => manual({ action: full ? 'restore' : 'full', id: card.id })}
+        >{full ? 'Back' : 'Full'}</button
+      >
+    {/if}
     <button type="button" aria-label="Minimize" onclick={() => manual({ action: 'minimize', id: card.id })}
       >−</button
     >
@@ -63,7 +76,11 @@
       >×</button
     >
   </header>
-  <ContentAtom content={card.content} />
+  {#if anchored}
+    <BrowserAtom {card} {pages} />
+  {:else}
+    <ContentAtom content={card.content} />
+  {/if}
   {#if !anchored}
     <button
       type="button"

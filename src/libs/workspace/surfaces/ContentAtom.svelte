@@ -5,9 +5,6 @@
 
 <div>
   <small>Assistant card · {content.source}</small>
-  {#if content.kind === 'browser'}
-    <strong>Browser space reserved · page unavailable</strong>
-  {/if}
   <p>{content.body}</p>
 </div>
 
@@ -19,11 +16,6 @@
   }
   small {
     color: var(--muted);
-  }
-  strong {
-    display: block;
-    margin-top: 8px;
-    color: var(--warning);
   }
   p {
     white-space: pre-wrap;

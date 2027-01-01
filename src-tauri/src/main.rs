@@ -47,11 +47,13 @@ fn main() {
         .manage(Mutex::new(BrowserPair::default()))
         .manage(runtime::Broker::default())
         .manage(workspace::Bridge::default())
+        .manage(browser::dock::Dock::default())
         .manage(speech::Speech::default())
         .manage(wake::Wake::default())
         .manage(loopback::Monitor::default())
         .invoke_handler(tauri::generate_handler![
             lab_mode,
+            browser::dock::workspace_browsers,
             workspace::workspace_connect,
             workspace::workspace_disconnect,
             workspace::workspace_reply,

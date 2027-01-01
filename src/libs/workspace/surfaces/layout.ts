@@ -1,13 +1,14 @@
 import type { Bounds, SavedCard, Mutation } from './contract';
 
 export type Card = SavedCard;
-export type Scene = { cards: Card[]; expanded?: string };
+export type Scene = { cards: Card[]; expanded?: string; full?: string };
 export type Placed = Card & { box: Bounds };
 export const alternatives = ['focus', 'restore', 'minimize'];
 
 export function change(scene: Scene, mutations: Mutation[]) {
   const cards = [...scene.cards];
   let expanded = scene.expanded;
+  let full = scene.full;
   let focus: string | undefined;
   for (const m of mutations) {
     const index = cards.findIndex((c) => c.id === m.id);
@@ -21,6 +22,16 @@ export function change(scene: Scene, mutations: Mutation[]) {
     if (!card) throw Error('Unknown card');
     const anchored = card.content.kind === 'browser';
     if (anchored && (m.action === 'place' || m.action === 'overlap')) return null;
+    if (m.action === 'full') {
+      if (!anchored || card.minimized) throw Error('A visible browser is required');
+      full = focus = m.id;
+      continue;
+    }
+    if (m.id === full && m.action === 'restore') {
+      full = undefined;
+      continue;
+    }
+    if (m.id === full || m.action === 'focus') full = undefined;
     if (m.id === expanded && m.action !== 'focus') expanded = undefined;
     if (m.id === focus && (m.action === 'close' || m.action === 'minimize')) focus = undefined;
     if (m.action === 'close') cards.splice(index, 1);
@@ -30,14 +41,18 @@ export function change(scene: Scene, mutations: Mutation[]) {
     else if (m.action === 'focus' || m.action === 'overlap') {
       if (m.action === 'overlap' && cards.some((c) => c.content.kind === 'browser' && !c.minimized))
         return null;
-      cards.splice(index, 1);
-      cards.push({ ...card, minimized: false });
       focus = card.id;
-      if (anchored) expanded = card.id;
+      if (anchored) {
+        cards[index] = { ...card, minimized: false };
+        expanded = card.id;
+      } else {
+        cards.splice(index, 1);
+        cards.push({ ...card, minimized: false });
+      }
     } else cards[index] = { ...card, minimized: m.action === 'minimize' };
   }
   if (cards.filter((c) => c.content.kind === 'browser').length > 2) throw Error('Too many anchors');
-  return { scene: { cards, expanded }, focus };
+  return { scene: { cards, expanded, full }, focus };
 }
 
 function clamp(box: Bounds, safe: Bounds): Bounds {
@@ -53,6 +68,7 @@ function clamp(box: Bounds, safe: Bounds): Bounds {
 
 export function layout(scene: Scene, safe: Bounds): Placed[] {
   const { cards, expanded } = scene;
+  if (scene.full) return cards.map((c) => ({ ...c, minimized: c.id !== scene.full, box: safe }));
   const anchors = cards.filter((c) => c.content.kind === 'browser' && !c.minimized);
   const gap = 10;
   const width = anchors.length

@@ -8,6 +8,7 @@ export { labMode, type Runtime } from './runtime';
 import { kanban } from './kanban';
 export type { BoardCheck } from './kanban';
 import { workspace } from './workspace';
+export type { BrowserLayout, BrowserReceipt, BrowserSlot } from './workspace';
 export const services = {
   kanban,
   workspace,

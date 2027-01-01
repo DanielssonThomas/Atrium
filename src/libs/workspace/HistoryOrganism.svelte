@@ -1,33 +1,53 @@
 <script lang="ts">
   import type { Conversation } from '../runtime';
+
+  import HistorySearchMolecule from './HistorySearchMolecule.svelte';
+
   let { session, assistant }: { session: Conversation; assistant: string } = $props();
+  const history = $derived(session.snapshot?.history ?? []);
+  // Reset the editable query only when the conversation identity changes.
+  let query = $derived.by(() => {
+    session.snapshot?.session;
+    return '';
+  });
+  const term = $derived(query.trim().toLowerCase());
+  const matches = $derived(term ? history.filter((line) => line.text.toLowerCase().includes(term)) : history);
   let log: HTMLElement;
   $effect(() => {
     const changed = session.partial || session.snapshot?.history.length;
-    if (changed) log.scrollTop = log.scrollHeight;
+    if (changed && !term) log.scrollTop = log.scrollHeight;
   });
 </script>
 
-<section bind:this={log} aria-label="Conversation history" role="log">
-  {#each session.snapshot?.history ?? [] as line}
-    <article class={{ own: line.role === 'user' }}>
-      <strong>{line.role === 'user' ? 'You' : assistant}</strong>{line.text}
-    </article>
-  {:else}
-    {#if !session.submitted}<p>Your conversation will appear here.</p>{/if}
-  {/each}
-  {#if session.submitted}<article class="own"><strong>You</strong>{session.submitted}</article>{/if}
-  {#if session.partial}<article><strong>{assistant}</strong>{session.partial}</article>{/if}
-  {#if session.snapshot?.decisions}<p>
-      Review {session.snapshot.decisions} pending decisions in Hermes.
-    </p>{/if}
-  {#if session.snapshot?.outcome}<small>Last turn · {session.snapshot.outcome}</small>{/if}
-</section>
+<div class="history">
+  <HistorySearchMolecule bind:query count={matches.length} />
+  <section bind:this={log} aria-label="Conversation history" role="log">
+    {#each matches as line}
+      <article class={{ own: line.role === 'user' }}>
+        <strong>{line.role === 'user' ? 'You' : assistant}</strong>{line.text}
+      </article>
+    {:else}
+      {#if term}<p>No matching messages.</p>{:else if !session.submitted}<p>
+          Your conversation will appear here.
+        </p>{/if}
+    {/each}
+    {#if session.submitted}<article class="own"><strong>You</strong>{session.submitted}</article>{/if}
+    {#if session.partial}<article><strong>{assistant}</strong>{session.partial}</article>{/if}
+    {#if session.snapshot?.decisions}<p>
+        Review {session.snapshot.decisions} pending decisions in Hermes.
+      </p>{/if}
+    {#if session.snapshot?.outcome}<small>Last turn · {session.snapshot.outcome}</small>{/if}
+  </section>
+</div>
 
 <style>
-  section {
+  .history {
+    display: flex;
+    flex-direction: column;
     position: absolute;
     inset: calc(44px + var(--corner)) max(8%, 60px) 118px;
+  }
+  section {
     overflow: auto;
     scrollbar-width: thin;
     padding: 0 12px;

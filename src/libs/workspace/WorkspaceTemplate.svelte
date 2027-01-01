@@ -190,7 +190,7 @@
           restart={(id) => session.restart(id)}
         />
       {:else if panel === 'Voice'}
-        <VoiceOrganism {voice} {latest} />
+        <VoiceOrganism {voice} {latest} limits={services.limits} />
       {:else if panel === 'Memory'}
         <MemoryOrganism
           profile={profiles.current.name}
@@ -199,7 +199,7 @@
           forget={() => services.forgetCounts(id)}
         />
       {:else if panel === 'Connection'}
-        <SetupOrganism {session} />
+        <SetupOrganism {session} server={services.server} />
       {:else}
         <StatisticsOrganism {session} />
       {/if}

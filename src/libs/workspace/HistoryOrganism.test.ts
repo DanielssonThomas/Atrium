@@ -28,7 +28,12 @@ function render() {
   ];
   const session = {
     get snapshot() {
-      return { session: state.get('session'), history, decisions: 2, outcome: 'completed' };
+      return {
+        session: state.get('session'),
+        history,
+        decisions: 2,
+        outcome: state.get('outcome') ?? 'completed',
+      };
     },
     submitted: 'Current request',
     get partial() {
@@ -89,4 +94,12 @@ it('resets the query when the session changes', () => {
   flushSync();
   expect(required<HTMLInputElement>(target, 'input')?.value).toBe('');
   expect(target.textContent).toContain('Another message');
+});
+
+it('preserves the filter through a replacement snapshot in the same conversation', () => {
+  const { input, search, state } = render();
+  search('Needle');
+  state.set('outcome', 'new receipt');
+  flushSync();
+  expect(input.value).toBe('Needle');
 });

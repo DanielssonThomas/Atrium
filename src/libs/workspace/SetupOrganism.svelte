@@ -2,7 +2,9 @@
   import { ButtonAtom } from '../ui/button';
   import type { Conversation } from '../runtime';
   import TurnReviewMolecule from './TurnReviewMolecule.svelte';
-  let { session }: { session: Conversation } = $props();
+  import type { Services } from '../native';
+  import ServerMolecule from './ServerMolecule.svelte';
+  let { session, server }: { session: Conversation; server: Services['server'] } = $props();
   let model = $state('');
   let automatic = $state(true);
   const setup = $derived(session.setup);
@@ -33,10 +35,13 @@
     Install Hermes for Windows or set HERMES_HOME to the directory containing bin\hermes.exe, then refresh.
   </p>
 {/if}
+{#if setup && !setup.online}
+  <ServerMolecule {server} disabled={busy} refresh={() => void session.connect()} />
+{/if}
 {#if setup?.selected}
   <h3>{setup.selected}</h3>
-  {#if !session.modelAvailable}<p>
-      Start Ollama with this model available, then reconnect to send a message.
+  {#if !session.modelAvailable && setup.online}<p>
+      Restore this model in Ollama, then reconnect to send a message.
     </p>{/if}
   <p>{setup.automatic ? 'Start an absent gateway automatically' : 'Attach to a running gateway only'}</p>
   {#if session.snapshot}<small>Session</small><code>{session.snapshot.session}</code>{/if}
@@ -62,12 +67,8 @@
     disabled={busy || !model || !setup.launcher}
     onclick={() => session.configure(model, automatic)}>Connect Hermes</ButtonAtom
   >
-{:else if setup}
-  <p>
-    {setup.online
-      ? 'No compatible local models found. Install a local text model in Ollama, then refresh.'
-      : 'Ollama is offline. Start it on this PC and refresh to select a local model.'}
-  </p>
+{:else if setup?.online}
+  <p>No compatible local models found. Install a local text model in Ollama, then refresh.</p>
 {/if}
 {#if session.issue}<p role="alert">{session.issue}</p>{/if}
 {#if session.snapshot?.uncertain}

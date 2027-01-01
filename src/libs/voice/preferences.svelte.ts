@@ -1,0 +1,53 @@
+import type { Microphone } from './microphone.svelte';
+import type { Speech } from './speech.svelte';
+
+// A profile owns its own explicit device choices; restoring them never starts audio.
+export function audioPreferences(
+  profile: string,
+  mic: Pick<Microphone, 'selected'>,
+  speech: Pick<Speech, 'selected'>,
+) {
+  const key = `atrium.voice.preferences.${encodeURIComponent(profile)}`;
+  let saved = $state(true);
+  let input: string | undefined;
+  let voice: string | undefined;
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw !== null) {
+      const prefs: unknown = JSON.parse(raw);
+      if (!prefs || typeof prefs !== 'object') throw new Error('Invalid preferences');
+      const record = prefs as Record<string, unknown>;
+      if (record.input !== undefined && typeof record.input !== 'string') throw new Error('Invalid input');
+      if (record.voice !== undefined && typeof record.voice !== 'string') throw new Error('Invalid voice');
+      input = record.input as string | undefined;
+      voice = record.voice as string | undefined;
+      if (input !== undefined) mic.selected = input;
+      if (voice !== undefined) speech.selected = voice;
+    }
+  } catch {
+    saved = false;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(key, JSON.stringify({ input, voice }));
+      saved = true;
+    } catch {
+      saved = false;
+    }
+  }
+
+  return {
+    get saved() {
+      return saved;
+    },
+    selectInput(value: string) {
+      input = mic.selected = value;
+      save();
+    },
+    selectVoice(value: string) {
+      voice = speech.selected = value;
+      save();
+    },
+  };
+}

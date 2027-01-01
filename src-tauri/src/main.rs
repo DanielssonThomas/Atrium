@@ -1,12 +1,14 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod browser;
+mod limits;
 mod loopback;
 mod output;
 mod pages;
 mod placement;
 mod runtime;
 mod speech;
+mod wake;
 mod windows;
 
 use browser::BrowserPair;
@@ -44,11 +46,14 @@ fn main() {
         .manage(Mutex::new(BrowserPair::default()))
         .manage(runtime::Broker::default())
         .manage(speech::Speech::default())
+        .manage(wake::Wake::default())
         .manage(loopback::Monitor::default())
         .invoke_handler(tauri::generate_handler![
             lab_mode,
             place_views,
             runtime::inspect_runtime,
+            runtime::server::locate_server,
+            runtime::server::start_server,
             runtime::memory_report,
             runtime::read_activity,
             runtime::forget_counts,
@@ -58,6 +63,12 @@ fn main() {
             speech::prepare_voice,
             speech::release_voice,
             speech::transcribe,
+            wake::start_wake,
+            wake::stop_wake,
+            wake::wake_frame,
+            wake::reveal_workspace,
+            limits::read_limits,
+            limits::save_limits,
             runtime::clear_usage,
             runtime::configure_runtime,
             runtime::resume_session,

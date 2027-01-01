@@ -43,7 +43,7 @@
     <span class="assistant">{assistant}</span>
   </ButtonAtom>
   <ButtonAtom aria-pressed={voice.muted} onclick={() => voice.setMuted(!voice.muted)}
-    >{voice.muted ? 'Unmute' : 'Mute'}</ButtonAtom
+    >{voice.muted ? 'Unmute' : voice.mic.monitoring ? 'Mic on · Mute' : 'Mute'}</ButtonAtom
   >
   {#each tabs as [name, path]}
     <ButtonAtom

@@ -1,4 +1,5 @@
 import { Channel, invoke } from '@tauri-apps/api/core';
+import type { Recognizer } from './wire';
 import type { Setup, Progress, Snapshot, Usage, MemoryReport } from './wire';
 
 export function createRuntime(profile: string, guidance: () => string) {
@@ -28,9 +29,10 @@ export function createRuntime(profile: string, guidance: () => string) {
   };
 }
 export const speech = {
-  prepare: () => invoke<void>('prepare_voice'),
+  prepare: (recognizer: Recognizer) => invoke<void>('prepare_voice', { recognizer }),
   release: () => invoke<void>('release_voice'),
-  transcribe: (samples: number[]) => invoke<string>('transcribe', { samples }),
+  transcribe: (samples: number[], recognizer: Recognizer) =>
+    invoke<string>('transcribe', { samples, recognizer }),
 };
 export const readMemory = (profile: string) => invoke<MemoryReport>('memory_report', { profile });
 export const labMode = () => invoke<boolean>('lab_mode');

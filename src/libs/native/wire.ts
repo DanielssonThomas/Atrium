@@ -7,3 +7,5 @@ export type Setup = { launcher: string | null, models: Array<string>, selected: 
 export type Snapshot = { context: Context, session: string, model: string, history: Array<Line>, pending: string | null, running: boolean, uncertain: boolean, recovery: string | null, decisions: number, outcome: string | null, usage: Usage, };
 export type Context = { tokens: number | null, limit: number | null, source: string | null, };
 export type Progress = { operation: string, admission: string, text: string, };
+export type Limits = { idleSeconds: number, sessionSeconds: number, dailyCents: number, monthlyCents: number, warningPercent: number, };
+export type Recognizer = "Tiny" | "Base";

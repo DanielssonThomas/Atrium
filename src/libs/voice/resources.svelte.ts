@@ -1,6 +1,8 @@
+import type { Recognizer } from '../native';
+
 export type VoiceEngine = {
-  prepare(): Promise<void>;
-  transcribe(samples: number[]): Promise<string>;
+  prepare(recognizer: Recognizer): Promise<void>;
+  transcribe(samples: number[], recognizer: Recognizer): Promise<string>;
   release(): Promise<void>;
 };
 
@@ -15,11 +17,13 @@ function valid(seconds: number) {
 
 // Recognition owns weights. System speech is acquired per utterance by the OS.
 export class Resources {
+  recognizer = $state<Recognizer>('Tiny');
+  private loaded?: Recognizer;
   mode = $state<Mode>('Balanced');
   seconds = $state(defaultSeconds);
   state = $state('Released');
   saved = $state(true);
-  private busy = false;
+  private busy = $state(false);
   private disposed = false;
   private timer?: ReturnType<typeof setTimeout>;
   private idle = performance.now();
@@ -30,6 +34,7 @@ export class Resources {
   constructor(private engine: Pick<VoiceEngine, 'prepare' | 'release'>) {
     try {
       const prefs = JSON.parse(localStorage.getItem(key) ?? '{}');
+      if (prefs.recognizer === 'Base') this.recognizer = 'Base';
       if (valid(prefs.seconds)) this.seconds = prefs.seconds;
       if (modes.includes(prefs.mode)) this.mode = prefs.mode;
     } catch {
@@ -43,6 +48,18 @@ export class Resources {
     this.save();
   }
 
+  get canChange() {
+    return !this.busy && !this.disposed && this.state !== 'Loading' && this.state !== 'Releasing';
+  }
+
+  changeRecognizer(choice: Recognizer) {
+    if (!this.canChange) return false;
+    if (this.recognizer === choice) return true;
+    this.recognizer = choice;
+    this.save(true);
+    return true;
+  }
+
   timeout(seconds: number) {
     if (!valid(seconds)) return false;
     this.seconds = seconds;
@@ -50,15 +67,20 @@ export class Resources {
     return true;
   }
 
-  private save() {
+  private save(replace = false) {
     ++this.policy;
+    if (replace) this.release();
     try {
-      localStorage.setItem(key, JSON.stringify({ mode: this.mode, seconds: this.seconds }));
+      localStorage.setItem(
+        key,
+        JSON.stringify({ mode: this.mode, seconds: this.seconds, recognizer: this.recognizer }),
+      );
       this.saved = true;
     } catch {
       this.saved = false;
     }
     this.schedule();
+    if (replace && this.mode === 'Responsive') void this.ready();
   }
 
   begin() {
@@ -83,10 +105,12 @@ export class Resources {
   ready() {
     this.queue = this.queue.then(async () => {
       if (this.disposed || (!this.busy && this.mode !== 'Responsive')) return;
-      if (this.state !== 'Ready') {
+      if (this.state !== 'Ready' || this.loaded !== this.recognizer) {
         this.state = 'Loading';
         try {
-          await this.engine.prepare();
+          const choice = this.recognizer;
+          await this.engine.prepare(choice);
+          this.loaded = choice;
           this.state = 'Ready';
         } catch {
           this.state = 'Unavailable';
@@ -119,6 +143,7 @@ export class Resources {
       this.state = 'Releasing';
       try {
         await this.engine.release();
+        this.loaded = undefined;
         this.state = 'Released';
       } catch {
         this.state = 'Release failed';

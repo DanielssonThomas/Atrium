@@ -9,7 +9,7 @@ import { Visualizer } from '../visualizer';
 export function workspace(
   profiles: Profiles,
   drafts: Map<string, string>,
-  { createRuntime, playbackSource, speech }: Services,
+  { createRuntime, playbackSource, speech, wake }: Services,
   gate: AudioGate,
 ) {
   const id = profiles.current.id;
@@ -27,6 +27,7 @@ export function workspace(
         session.draft += (session.draft && !/\s$/.test(session.draft) ? ' ' : '') + text;
     },
     gate,
+    { engine: wake, profile: id, name: profiles.current.name },
   );
   const visualizer = new Visualizer(playbackSource, id);
   onMount(() => {

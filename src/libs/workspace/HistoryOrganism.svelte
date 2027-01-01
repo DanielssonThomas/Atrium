@@ -6,9 +6,14 @@
   let { session, assistant }: { session: Conversation; assistant: string } = $props();
   const history = $derived(session.snapshot?.history ?? []);
   // Reset the editable query only when the conversation identity changes.
-  let query = $derived.by(() => {
-    session.snapshot?.session;
-    return '';
+  let query = $state('');
+  let conversation: string | undefined;
+  $effect.pre(() => {
+    const id = session.snapshot?.session;
+    if (conversation !== id) {
+      conversation = id;
+      query = '';
+    }
   });
   const term = $derived(query.trim().toLowerCase());
   const matches = $derived(term ? history.filter((line) => line.text.toLowerCase().includes(term)) : history);

@@ -8,6 +8,7 @@ mod ollama;
 mod protocol;
 mod recovery;
 mod scope;
+pub mod server;
 mod session;
 mod setup;
 mod socket;

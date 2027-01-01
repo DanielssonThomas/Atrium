@@ -1,13 +1,14 @@
 <script lang="ts">
   import { ButtonAtom } from '../ui/button';
   import type { Voice } from './voice.svelte';
-  import { defaultSeconds, modes } from './resources.svelte';
-  let { voice, latest }: { voice: Voice; latest: string } = $props();
+  import type { Services } from '../native';
+  import { WakeMolecule } from '../wake';
+  import { WakeTrialsMolecule } from '../trials';
+  import { LiveLimitsMolecule } from '../live';
+  import ResourcesMolecule from './ResourcesMolecule.svelte';
+  let { voice, latest, limits }: { voice: Voice; latest: string; limits?: Services['limits'] } = $props();
   const mic = $derived(voice.mic);
   const speech = $derived(voice.speech);
-  const resources = $derived(voice.resources);
-  let invalid = $state(false);
-  let timeoutField = $state<HTMLInputElement>();
   const status = $derived(
     voice.muted
       ? 'Muted'
@@ -23,7 +24,9 @@
                 ? 'Talking'
                 : voice.speaking
                   ? 'Queued'
-                  : 'Idle',
+                  : mic.monitoring
+                    ? 'Local name wake'
+                    : 'Idle',
   );
 </script>
 
@@ -40,10 +43,10 @@
       value={mic.selected}
       onchange={(e) => {
         voice.stop();
-        mic.selected = e.currentTarget.value;
+        voice.preferences.selectInput(e.currentTarget.value);
       }}
     >
-      <option value="">System default</option>
+      <option value="">System default · manual recording</option>
       {#if mic.selected && !mic.devices.some((d) => d.deviceId === mic.selected)}<option
           value={mic.selected}
           disabled>Disconnected</option
@@ -62,13 +65,17 @@
     <meter aria-label="Input level" value={voice.level}></meter>
   </div>
   <small>Up to 30 seconds · English · Edit in the composer</small>
+  {#if voice.wake}
+    <WakeMolecule wake={voice.wake} />
+    <WakeTrialsMolecule configuration={voice.wake.scope} hits={voice.wake.hits} active={voice.wake.enabled} />
+  {/if}
   <label
     >Local playback · System output
     <select
       value={speech.selected}
       onchange={(e) => {
         voice.stop();
-        speech.selected = e.currentTarget.value;
+        voice.preferences.selectVoice(e.currentTarget.value);
       }}
     >
       {#if !speech.voices.some((v) => v.voiceURI === speech.selected)}<option value={speech.selected} disabled
@@ -85,59 +92,23 @@
     >{voice.speaking ? 'Stop playback' : 'Read latest'}</ButtonAtom
   >
   <p role="status">{status} {voice.message}</p>
+  {#if !voice.speaking}
+    <ButtonAtom
+      disabled={voice.muted ||
+        voice.pending ||
+        voice.recording ||
+        voice.transcribing ||
+        !speech.voices.some((v) => v.voiceURI === speech.selected)}
+      onclick={() => voice.read('You are hearing the selected local voice.')}>Test voice</ButtonAtom
+    >
+  {/if}
+  {#if !voice.preferences.saved}<p role="alert">Could not save this assistant’s audio choices.</p>{/if}
   <div>
     <input id="read-replies" type="checkbox" bind:checked={voice.autoRead} disabled={!speech.voices.length} />
     <label for="read-replies">Read new replies aloud this session</label>
   </div>
-  <h3>Resource use</h3>
-  <div>
-    {#each modes as mode}
-      <ButtonAtom
-        aria-pressed={resources.mode === mode}
-        onclick={() => {
-          invalid = false;
-          resources.select(mode);
-        }}>{mode}</ButtonAtom
-      >
-    {/each}
-  </div>
-  {#if resources.mode === 'Balanced'}
-    <label
-      >Idle timeout (seconds)
-      <div>
-        <input
-          bind:this={timeoutField}
-          type="number"
-          min="1"
-          max="2147483"
-          value={resources.seconds}
-          aria-invalid={invalid}
-          onchange={(e) => (invalid = !resources.timeout(e.currentTarget.valueAsNumber))}
-        />
-        <ButtonAtom
-          onclick={() => {
-            resources.timeout(defaultSeconds);
-            if (timeoutField) timeoutField.value = String(defaultSeconds);
-            invalid = false;
-          }}>Reset</ButtonAtom
-        >
-      </div></label
-    >
-    {#if invalid}<small role="alert"
-        >Enter a positive whole number. Still using {resources.seconds} seconds.</small
-      >{/if}
-  {:else if resources.mode === 'Responsive'}<small
-      >Keep recognition ready between turns. Memory use unavailable.</small
-    >
-  {:else}<small>Release recognition after each turn.</small>{/if}
-  <p>
-    Recognition · {voice.transcribing && resources.state === 'Ready' ? 'In use' : resources.state}<br
-    />Playback · {speech.queued ? status : speech.voices.length ? 'Ready (system)' : 'Unavailable'}
-  </p>
-  {#if ['Release failed', 'Unavailable'].includes(resources.state)}<ButtonAtom
-      onclick={() => resources.retry()}>Retry</ButtonAtom
-    >{/if}
-  {#if !resources.saved}<p role="alert">Resource preferences could not be saved.</p>{/if}
+  <ResourcesMolecule {voice} {status} />
+  {#if limits}<LiveLimitsMolecule {...limits} />{/if}
 </section>
 
 <style>
@@ -173,9 +144,7 @@
     color: var(--muted);
     line-height: 1.45;
   }
-  [role='alert'] {
-    color: var(--warning);
-  }
+
   select {
     width: 100%;
     min-width: 0;

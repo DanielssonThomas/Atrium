@@ -21,6 +21,7 @@ try {
         npm run build &&
         cargo fmt --manifest-path $manifest --check &&
         cargo clippy --locked --release --manifest-path $manifest --all-targets -- -D warnings &&
+        .\tools\windows\stage-test-runtime.ps1 -Manifest $manifest &&
         cargo test --locked --release --manifest-path $manifest &&
         cargo build --locked --release --manifest-path $manifest
     if ($LASTEXITCODE -ne 0) { throw "Verification failed with exit code $LASTEXITCODE" }

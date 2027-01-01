@@ -4,11 +4,28 @@ use std::{fs, io::Read, path::Path, sync::Mutex};
 use tauri::{Manager, Webview};
 use whisper_rs::{FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters};
 
-const MODEL: &str = "models/ggml-tiny.en.bin";
-const DIGEST: [u8; 32] = [
-    0x92, 0x1e, 0x4c, 0xf8, 0x68, 0x6f, 0xdd, 0x99, 0x3d, 0xcd, 0x08, 0x1a, 0x5d, 0xa5, 0xb6, 0xc3,
-    0x65, 0xbf, 0xde, 0x11, 0x62, 0xe7, 0x2b, 0x08, 0xd7, 0x5a, 0xc7, 0x52, 0x89, 0x92, 0x0b, 0x1f,
-];
+#[derive(serde::Deserialize, Debug, Eq, PartialEq, Clone, Copy)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub enum Recognizer {
+    Tiny,
+    Base,
+}
+impl Recognizer {
+    fn model(self) -> (&'static str, usize, &'static str) {
+        match self {
+            Self::Tiny => (
+                "models/ggml-tiny.en.bin",
+                77_704_715,
+                "921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f",
+            ),
+            Self::Base => (
+                "models/ggml-base.en.bin",
+                147_964_211,
+                "a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002",
+            ),
+        }
+    }
+}
 const MISSING: &str = "Place the verified English voice model in the models folder beside Atrium.";
 const FAILED: &str = "Local dictation failed. Try a shorter recording or type your message.";
 
@@ -26,28 +43,42 @@ fn synthetic_fixture_if_supplied() {
         return;
     };
     let root = Path::new(&dir);
-    let ctx = load(&root.join(MODEL)).unwrap();
-    let bytes = fs::read(root.join("speech.pcm")).unwrap();
-    let samples = bytes
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .map(|p| i16::from_le_bytes([p[0], p[1]]))
-        .collect::<Vec<_>>();
-    let text = recognize(&ctx, &samples).unwrap().to_lowercase();
-    assert!(text.contains("silver") && text.contains("garden"), "{text}");
+    for choice in [Recognizer::Tiny, Recognizer::Base] {
+        let ctx = load(root, choice).unwrap();
+        let bytes = fs::read(root.join("speech.pcm")).unwrap();
+        let samples = bytes
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|p| i16::from_le_bytes([p[0], p[1]]))
+            .collect::<Vec<_>>();
+        let text = recognize(&ctx, &samples).unwrap().to_lowercase();
+        assert!(
+            text.contains("silver") && text.contains("garden"),
+            "{choice:?} {text}"
+        );
+    }
 }
 
 #[derive(Default)]
-pub struct Speech(Mutex<Option<WhisperContext>>);
-fn load(path: &Path) -> Result<WhisperContext> {
+pub struct Speech(Mutex<Loaded>);
+type Loaded = Option<(Recognizer, WhisperContext)>;
+fn load(root: &Path, choice: Recognizer) -> Result<WhisperContext> {
+    let (filename, size, digest) = choice.model();
+    let path = root.join(filename);
     let mut bytes = Vec::new();
     fs::File::open(path)
         .map_err(|_| MISSING)?
-        .take(77_704_716)
+        .take(size as u64 + 1)
         .read_to_end(&mut bytes)
         .map_err(|_| MISSING)?;
-    if bytes.len() != 77_704_715 || Sha256::digest(&bytes)[..] != DIGEST {
+    if bytes.len() != size
+        || Sha256::digest(&bytes)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
+            != digest
+    {
         return Err("Voice model integrity check failed. Restore the original model.".into());
     }
     let mut options = WhisperContextParameters::default();
@@ -85,7 +116,7 @@ fn recognize(ctx: &WhisperContext, samples: &[i16]) -> Result<String> {
 
 async fn engine<T: Send + 'static>(
     webview: Webview,
-    run: impl FnOnce(&mut Option<WhisperContext>) -> Result<T> + Send + 'static,
+    run: impl FnOnce(&mut Loaded) -> Result<T> + Send + 'static,
 ) -> Result<T> {
     trusted(&webview)?;
     tauri::async_runtime::spawn_blocking(move || {
@@ -96,16 +127,20 @@ async fn engine<T: Send + 'static>(
     .await
     .map_err(|_| FAILED)?
 }
-fn prepare(model: &mut Option<WhisperContext>) -> Result<&WhisperContext> {
-    if model.is_none() {
+fn prepare(model: &mut Loaded, choice: Recognizer) -> Result<&WhisperContext> {
+    if model.as_ref().is_none_or(|(current, _)| *current != choice) {
+        *model = None;
         let exe = std::env::current_exe().map_err(|_| MISSING)?;
-        *model = Some(load(&exe.parent().ok_or(MISSING)?.join(MODEL))?);
+        *model = Some((choice, load(exe.parent().ok_or(MISSING)?, choice)?));
     }
-    model.as_ref().ok_or_else(|| FAILED.into())
+    model
+        .as_ref()
+        .map(|(_, ctx)| ctx)
+        .ok_or_else(|| FAILED.into())
 }
 #[tauri::command]
-pub async fn prepare_voice(webview: Webview) -> Result<()> {
-    engine(webview, |model| prepare(model).map(|_| ())).await
+pub async fn prepare_voice(webview: Webview, recognizer: Recognizer) -> Result<()> {
+    engine(webview, move |model| prepare(model, recognizer).map(|_| ())).await
 }
 #[tauri::command]
 pub async fn release_voice(webview: Webview) -> Result<()> {
@@ -116,7 +151,14 @@ pub async fn release_voice(webview: Webview) -> Result<()> {
     .await
 }
 #[tauri::command]
-pub async fn transcribe(webview: Webview, samples: Vec<i16>) -> Result<String> {
+pub async fn transcribe(
+    webview: Webview,
+    samples: Vec<i16>,
+    recognizer: Recognizer,
+) -> Result<String> {
     validate(&samples)?;
-    engine(webview, move |model| recognize(prepare(model)?, &samples)).await
+    engine(webview, move |model| {
+        recognize(prepare(model, recognizer)?, &samples)
+    })
+    .await
 }

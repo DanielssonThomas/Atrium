@@ -54,6 +54,9 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
   };
   createRuntime.mockReturnValue(api);
   const services: Services = {
+    server: { locate: vi.fn(async () => null), start: vi.fn() },
+    limits: { read: vi.fn(), save: vi.fn() },
+    wake: { start: vi.fn(), stop: vi.fn(), frame: vi.fn(), reveal: vi.fn() },
     createRuntime,
     readMemory: vi.fn(),
     forgetCounts: vi.fn(),

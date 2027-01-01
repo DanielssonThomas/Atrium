@@ -1,4 +1,10 @@
 {
+  "src/libs/voice/VoiceOrganism.test.ts": {
+    "owner": "Local audio lifecycle integration tests",
+    "cohesion": "The recording, keyword handoff, mute and playback paths share one simulated browser audio graph and the same component lifecycle.",
+    "decision": "Keep these integration cases together. Isolated stream, calibration, capture and timeout behavior have their own tests.",
+    "reviewer": "Codex integration review"
+  },
   "src/libs/composer/ComposerOrganism.svelte": {
     "owner": "Composer input and submission",
     "cohesion": "The accessible form binds a single draft to keyboard, paste, drop and submit. All paths share the pending file and admission checks.",

@@ -1,4 +1,6 @@
 import { Microphone } from './microphone.svelte';
+import { audioPreferences } from './preferences.svelte';
+import { Wake, type WakeConfig } from '../wake';
 import { Speech } from './speech.svelte';
 import { Resources, type VoiceEngine } from './resources.svelte';
 
@@ -21,15 +23,33 @@ export class Voice {
   readonly speech = new Speech((message) => this.complete(message));
   private generation = 0;
   private disposed = false;
-  private busy = false;
+  private busy = $state(false);
+  readonly wake?: Wake;
+  readonly preferences: ReturnType<typeof audioPreferences>;
   private pendingSamples?: number[];
 
   constructor(
     private engine: VoiceEngine,
     private draft: (text: string) => void,
     private gate = new AudioGate(),
+    wake?: WakeConfig,
   ) {
     this.resources = new Resources(engine);
+    this.preferences = audioPreferences(wake?.profile ?? 'atrium', this.mic, this.speech);
+    if (wake)
+      this.wake = new Wake(
+        wake,
+        this.mic,
+        () => !this.disposed && !this.muted && !this.busy,
+        () => {
+          if (this.disposed || this.muted || !this.mic.monitoring) return this.stop();
+          this.generation++;
+          this.message = '';
+          this.busy = true;
+          this.resources.begin();
+          this.mic.beginRequest();
+        },
+      );
     window.addEventListener('pageshow', this.resume);
     window.addEventListener('focus', this.resume);
     document.addEventListener('visibilitychange', this.resume);
@@ -87,7 +107,7 @@ export class Voice {
       await this.resources.ready();
       if (generation !== this.generation) return;
       if (this.resources.state !== 'Ready') throw new Error('Unavailable');
-      const text = (await this.engine.transcribe(samples)).trim();
+      const text = (await this.engine.transcribe(samples, this.resources.recognizer)).trim();
       if (generation !== this.generation) return;
       if (text) this.draft(text);
       this.complete(text ? 'Review your draft before sending.' : 'No speech recognized. Try again or type.');
@@ -122,26 +142,33 @@ export class Voice {
   }
 
   private start() {
-    this.stop();
+    this.wake?.pause();
+    this.reset();
     this.resources.begin();
     this.busy = true;
   }
 
   stop(message = '') {
+    this.wake?.disable();
+    this.reset(message);
+  }
+
+  private reset(message = '') {
     ++this.generation;
     this.mic.close().fill(0);
     this.pendingSamples?.fill(0);
     this.pendingSamples = undefined;
     this.speech.stop();
-    this.complete(message);
+    this.complete(message, false);
   }
 
-  private complete(message: string) {
+  private complete(message: string, resume = true) {
     this.mic.forget();
     this.transcribing = false;
     this.message = message;
     if (this.busy) this.resources.end();
     this.busy = false;
+    if (resume) void this.wake?.resume();
   }
 
   dispose = () => {

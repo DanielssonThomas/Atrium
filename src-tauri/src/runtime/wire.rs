@@ -97,6 +97,8 @@ fn runtime_types_match_renderer() {
         Snapshot::decl(),
         Context::decl(),
         Progress::decl(),
+        crate::limits::Limits::decl(),
+        crate::speech::Recognizer::decl(),
     ]
     .map(|d| format!("export {d}\n"))
     .join("");

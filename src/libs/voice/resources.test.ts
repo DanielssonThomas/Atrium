@@ -3,6 +3,22 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Resources } from './resources.svelte';
 
 const engine = { prepare: vi.fn(async () => {}), release: vi.fn(async () => {}) };
+it('retains the independent local model choice and changes weights only between turns', async () => {
+  const r = new Resources(engine);
+  expect(r.recognizer).toBe('Tiny');
+  r.select('Responsive');
+  await vi.advanceTimersByTimeAsync(0);
+  expect(engine.prepare).toHaveBeenLastCalledWith('Tiny');
+  r.begin();
+  expect(r.changeRecognizer('Base')).toBe(false);
+  r.end();
+  expect(r.changeRecognizer('Base')).toBe(true);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(engine.release).toHaveBeenCalledOnce();
+  expect(engine.prepare).toHaveBeenLastCalledWith('Base');
+  r.dispose();
+  expect(new Resources(engine).recognizer).toBe('Base');
+});
 beforeEach(() => {
   localStorage.clear();
   vi.useFakeTimers();

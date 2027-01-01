@@ -68,7 +68,16 @@ beforeEach(() => {
     'speechSynthesis',
     Object.assign(new EventTarget(), { speak, cancel, getVoices: () => [...voices] }),
   );
-  voice = new Voice(engine, draft);
+  voice = new Voice(engine, draft, undefined, {
+    profile: 'atrium',
+    name: 'Atrium',
+    engine: {
+      start: vi.fn(),
+      stop: vi.fn(async () => {}),
+      frame: vi.fn(async () => true),
+      reveal: vi.fn(async () => {}),
+    },
+  });
   component = mount(VoiceOrganism, { target: document.body, props: { voice, latest: 'Latest answer' } });
   flushSync();
 });
@@ -87,6 +96,27 @@ function click(label: string) {
   flushSync();
 }
 const settle = () => vi.advanceTimersByTimeAsync(0);
+it('turns a keyword into one editable local draft and disarms immediately on mute', async () => {
+  click('Enable wake');
+  await settle();
+  expect(voice.mic.monitoring).toBe(true);
+  audio();
+  await settle();
+  expect(voice.recording).toBe(true);
+  expect(draft).not.toHaveBeenCalled();
+  expect(access).toHaveBeenCalledOnce();
+  audio();
+  click('Finish');
+  await settle();
+  expect(draft).toHaveBeenCalledExactlyOnceWith('draft');
+  expect(pcm).toHaveLength(4);
+  expect(voice.mic.monitoring).toBe(true);
+  click('Mute');
+  expect(voice.mic.monitoring).toBe(false);
+  expect(voice.wake?.enabled).toBe(false);
+  click('Unmute');
+  expect(voice.mic.monitoring).toBe(false);
+});
 it('uses the exact input only on request, captures mono i16 and inserts once after stop', async () => {
   await settle();
   expect(access).not.toHaveBeenCalled();
@@ -153,6 +183,20 @@ it('finishes after 30 seconds', async () => {
   await vi.advanceTimersByTimeAsync(30000);
   expect(track.stop).toHaveBeenCalledOnce();
   expect(draft).toHaveBeenCalledOnce();
+});
+it('previews the selected local voice with no connection or microphone', async () => {
+  voices.push({ localService: true, name: 'Preview', voiceURI: 'preview', lang: 'en-US' });
+  try {
+    speechSynthesis.dispatchEvent(new Event('voiceschanged'));
+    await settle();
+    click('Test voice');
+    expect(speak.mock.calls[0][0].voice.name).toBe('Preview');
+    expect(access).not.toHaveBeenCalled();
+    click('Stop playback');
+    expect(voice.speaking).toBe(false);
+  } finally {
+    voices.pop();
+  }
 });
 it('refuses remote speech and ignores interrupted queued callbacks', async () => {
   voice.read('Private');

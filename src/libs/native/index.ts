@@ -1,9 +1,25 @@
 import { invoke } from '@tauri-apps/api/core';
+import type { Limits } from './wire';
+export type { Limits, Recognizer } from './wire';
 import { playbackSource } from './output';
 import { listen } from '@tauri-apps/api/event';
 import { createRuntime, readMemory, speech } from './runtime';
 export { labMode, type Runtime } from './runtime';
 export const services = {
+  server: {
+    locate: () => invoke<string | null>('locate_server'),
+    start: (expected: string) => invoke<void>('start_server', { expected }),
+  },
+  limits: {
+    read: () => invoke<Limits>('read_limits'),
+    save: (settings: Limits | null) => invoke<Limits>('save_limits', { settings }),
+  },
+  wake: {
+    start: (id: string, phrase: string) => invoke<void>('start_wake', { id, phrase }),
+    stop: (id: string) => invoke<void>('stop_wake', { id }),
+    frame: (id: string, samples: number[]) => invoke<boolean>('wake_frame', { id, samples }),
+    reveal: () => invoke<void>('reveal_workspace'),
+  },
   createRuntime,
   readMemory,
   speech,

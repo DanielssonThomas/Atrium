@@ -82,6 +82,13 @@ pub struct LocalService {
 pub enum Provider {
     Hermes,
     Ollama,
+    Chatgpt,
+}
+#[derive(Serialize, serde::Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Subscription {
+    pub state: String,
+    pub models: Vec<String>,
 }
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
@@ -143,6 +150,7 @@ fn runtime_types_match_renderer() {
         Line::decl(),
         LocalModel::decl(),
         Provider::decl(),
+        Subscription::decl(),
         LocalService::decl(),
         Setup::decl(),
         Snapshot::decl(),

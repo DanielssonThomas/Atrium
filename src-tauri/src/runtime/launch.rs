@@ -43,8 +43,8 @@ pub(super) fn isolated(exe: &Path, home: &Path) -> Command {
 }
 pub(super) fn gateway(b: &Binding, home: &Path) -> Result<Command> {
     b.verify()?;
-    let mut cli = if b.provider == super::wire::Provider::Hermes {
-        let project = super::local::paths::installed(&b.exe)
+    let mut cli = if b.provider != super::wire::Provider::Ollama {
+        let project = super::local::paths::installation(&b.exe)
             .ok_or(MISMATCH)?
             .join("hermes-agent");
         let mut cli = super::local::paths::interpreter(&b.exe, home)?;
@@ -53,7 +53,10 @@ pub(super) fn gateway(b: &Binding, home: &Path) -> Result<Command> {
     } else {
         isolated(&b.exe, home)
     };
-    cli.args(["-p", "default", "gateway"]);
+    if b.provider != super::wire::Provider::Chatgpt {
+        cli.args(["-p", "default"]);
+    }
+    cli.arg("gateway");
     Ok(cli)
 }
 fn attach(b: &Binding, home: &Path, start: bool) -> Result<Value> {
@@ -77,13 +80,20 @@ fn attach(b: &Binding, home: &Path, start: bool) -> Result<Value> {
     }
     Ok(data)
 }
-pub fn discover(b: &Binding, root: &Path) -> Result<(Value, String)> {
+pub(super) fn home(b: &Binding, root: &Path) -> Result<std::path::PathBuf> {
+    if b.provider == super::wire::Provider::Chatgpt {
+        return super::subscription::home(root, &b.exe, false);
+    }
     let home = root.join("hermes");
     fs::create_dir_all(&home).map_err(|_| "Unable to prepare a private Atrium home.")?;
     let physical = fs::canonicalize(&home).map_err(|_| MISMATCH)?;
     if physical != fs::canonicalize(root).map_err(|_| MISMATCH)?.join("hermes") {
         return Err(MISMATCH.into());
     }
+    Ok(home)
+}
+pub fn discover(b: &Binding, root: &Path) -> Result<(Value, String)> {
+    let home = home(b, root)?;
     let mut data = attach(b, &home, false)?;
     if data["state"] == "absent"
         && b.automatic

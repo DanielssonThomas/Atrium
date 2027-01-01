@@ -25,13 +25,26 @@ pub(super) fn create(
     let mut params = json!({"request_id":request,"source":"gui","safe_mode":true,
        "model":model,"toolsets":[],"follow_profile_config":false});
     match provider {
+        Provider::Chatgpt => params["provider"] = json!("openai-codex"),
         Provider::Hermes => params["provider"] = json!("llamacpp"),
         Provider::Ollama => {
             params["provider"] = json!("custom");
             params["base_url"] = json!(LOCAL);
         }
     }
-    socket.rpc("session.create", params, &mut |_| {})
+    // The durable request ID makes this empty-session operation idempotent.
+    // Never replay prompts or generic refusals in the transport.
+    let mut result = socket.rpc("session.create", params.clone(), &mut |_| {});
+    for delay in [650, 1500, 3000] {
+        if result.as_ref().err().map(String::as_str)
+            != Some(crate::runtime::socket::CREATE_INTERRUPTED)
+        {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(delay));
+        result = socket.rpc("session.create", params.clone(), &mut |_| {});
+    }
+    result
 }
 
 fn clear(state: &Snapshot) -> bool {
@@ -47,22 +60,23 @@ impl Session {
 
     pub fn switch_model(
         &mut self,
+        root: &Path,
         db: &Journal,
         expected: &str,
         model: &str,
         provider: Provider,
     ) -> Result<Snapshot> {
         if model.is_empty() || (model == self.model && provider == self.provider) {
-            return Err("Choose a different local model.".into());
+            return Err("Choose a different model.".into());
         }
-        self.start_fresh(db, expected, Some((model, provider)))
+        self.start_fresh(db, expected, Some((root, model, provider)))
     }
 
     fn start_fresh(
         &mut self,
         db: &Journal,
         expected: &str,
-        model: Option<(&str, Provider)>,
+        model: Option<(&Path, &str, Provider)>,
     ) -> Result<Snapshot> {
         if expected != self.id || !clear(&self.refresh(db)?) {
             return Err("Finish outstanding work and decisions before starting fresh.".into());
@@ -71,7 +85,7 @@ impl Session {
         // restart key always targets the model of the current conversation.
         let mut replacement = None;
         let mut key = String::from("restart");
-        if let Some((model, provider)) = model {
+        if let Some((root, model, provider)) = model {
             let previous = db.get("binding")?.ok_or(MISMATCH)?;
             let mut binding = setup::binding(db)?.ok_or(MISMATCH)?;
             if binding.model != self.model || binding.provider != self.provider {
@@ -79,12 +93,17 @@ impl Session {
             }
             binding.model = model.to_owned();
             binding.provider = provider;
+            if (self.provider == Provider::Chatgpt) != (provider == Provider::Chatgpt) {
+                let (data, profile) = launch::discover(&binding, root)?;
+                self.socket = Socket::open(data, profile)?;
+            }
             replacement = Some((
                 previous,
                 serde_json::to_string(&binding).map_err(|_| MISMATCH)?,
             ));
             self.provider = provider;
             key = match provider {
+                Provider::Chatgpt => format!("restart:c|{model}"),
                 Provider::Ollama => format!("restart:{model}"),
                 Provider::Hermes => format!("restart:h|{model}"),
             };

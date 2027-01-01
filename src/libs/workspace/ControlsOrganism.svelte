@@ -43,7 +43,18 @@
     aria-pressed={panel === 'Connection'}
     title="Connection settings"
   >
-    <i class={{ ok: session.phase === 'ready' }}></i><span role="status">{session.label}</span>
+    <i class={{ ok: session.phase === 'ready' && session.modelAvailable }}></i>
+    <span role="status">{session.label}</span>
+    {#if session.setup?.selected}
+      <span class="route" title={session.setup.selected}>
+        {session.setup.provider === 'chatgpt'
+          ? 'ChatGPT'
+          : session.setup.provider === 'hermes'
+            ? 'Hermes Local'
+            : 'Ollama'}
+        <span class="model"> · {session.setup.selected}</span>
+      </span>
+    {/if}
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" /></svg>
   </ButtonAtom>
   {#if session.stoppable}
@@ -104,6 +115,18 @@
     margin-right: auto;
     padding: 0 10px 0 14px;
   }
+  .route {
+    color: var(--pearl);
+    max-width: min(21vw, 320px);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 1200px) {
+    .model {
+      display: none;
+    }
+  }
   .assistant {
     display: block;
     max-width: clamp(72px, 12vw, 190px);
@@ -150,8 +173,17 @@
     }
     nav :global(.status) {
       padding-inline: 6px;
+      flex-direction: column;
+      height: auto;
+      min-height: 38px;
+      gap: 1px;
+      font-size: 12px;
       max-width: 130px;
       white-space: normal;
+    }
+    nav :global(.status i),
+    nav :global(.status svg) {
+      display: none;
     }
     nav :global(.tool) {
       width: 34px;

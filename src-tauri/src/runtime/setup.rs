@@ -10,6 +10,7 @@ impl Provider {
         match self {
             Provider::Hermes => local::prepare(root, model),
             Provider::Ollama => ollama::validate(model),
+            Provider::Chatgpt => super::subscription::validate(root, model),
         }
     }
 }

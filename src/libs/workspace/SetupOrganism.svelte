@@ -1,7 +1,9 @@
 <script lang="ts">
-  import { ButtonAtom } from '../ui/button';
+  import { untrack, onDestroy } from 'svelte';
+  import { ModelConnection } from './model-connection.svelte';
+  import AccountMolecule from './AccountMolecule.svelte';
   import type { Conversation } from '../runtime';
-  import { ModelPicker } from './model-picker.svelte';
+  import { ModelPicker, key } from './model-picker.svelte';
   import type { Services } from '../native';
   import type { ModelImport } from './model-import.svelte';
   import TurnReviewMolecule from './TurnReviewMolecule.svelte';
@@ -15,35 +17,42 @@
     server,
     importer,
   }: { session: Conversation; server: Services['server']; importer: ModelImport } = $props();
-  const picker = new ModelPicker();
   const setup = $derived(session.setup);
+  const connection = untrack(() => new ModelConnection(server, session));
+  onDestroy(() => connection.dispose());
+  const launcher = $derived(setup?.launcher);
+  const services = $derived(setup && `${setup.local.port}:${setup.online}:${session.active}`);
+  $effect(() => {
+    if (launcher !== undefined) void connection.inspect(launcher);
+  });
+  $effect(() => {
+    if (services) void connection.inspectLoaded();
+  });
+  const cloud = $derived(connection.cloud.models);
+  const connected = $derived(connection.connected);
+  const picker = new ModelPicker();
   const busy = $derived(
-    session.phase === 'checking' || session.phase === 'connecting' || !!session.operation,
+    !!connection.pending ||
+      session.phase === 'checking' ||
+      session.phase === 'connecting' ||
+      !!session.operation,
   );
-  const rows = $derived(setup ? picker.visible(setup) : []);
+  const rows = $derived(setup ? picker.visible(setup, cloud) : []);
   const selected = $derived(picker.selected(rows, setup));
 </script>
 
 <div class="connection">
-  <header>
-    <div>
-      <strong>{setup?.selected ?? 'Choose a local reasoning model'}</strong>
-      <p>
-        {setup?.provider === 'ollama' ? 'Ollama' : 'Hermes Local'} · {setup?.selected
-          ? 'Saved connection'
-          : 'Default'}　 /　 {setup?.launcher ? 'Hermes installed' : 'Setup required'}
-      </p>
-    </div>
-    <ButtonAtom disabled={busy || !!importer.pending} onclick={() => session.connect()}
-      >{busy
-        ? 'Connecting…'
-        : session.retrySeconds
-          ? 'Retry now'
-          : setup?.selected
-            ? 'Refresh and reconnect'
-            : 'Refresh'}</ButtonAtom
-    >
-  </header>
+  <AccountMolecule
+    filtered={picker.source === 'chatgpt'}
+    toggleCloud={() => {
+      picker.source = picker.source === 'chatgpt' ? 'all' : 'chatgpt';
+      picker.query = '';
+    }}
+    {connection}
+    {session}
+    {connected}
+    disabled={busy || !!importer.pending}
+  />
   {#if session.issue}<p role="alert">{session.issue}</p>{/if}
   {#if session.phase === 'offline'}
     <p>
@@ -67,9 +76,53 @@
         refresh.
       </p>
     {/if}
+
+    <div class="layout">
+      <ModelLibraryMolecule
+        {cloud}
+        {connected}
+        loaded={connection.loaded}
+        running={session.active}
+        {setup}
+        {selected}
+        {picker}
+        {rows}
+      />
+      <div class="review">
+        {#if selected}
+          {#key key(selected)}
+            {#key session.snapshot?.session}
+              <ModelReviewMolecule
+                {connection}
+                {connected}
+                model={selected}
+                {setup}
+                {session}
+                {server}
+                {importer}
+                {busy}
+              />
+            {/key}
+          {/key}
+        {/if}
+        {#if importer.pending}<p role="status">
+            Registering {importer.pending}… This can take several minutes.
+          </p>
+        {:else if importer.notice}<p role="status">{importer.notice}</p>
+        {:else if importer.error}<p role="alert">{importer.error}</p>{/if}
+        {#if connection.issue && connection.issue !== session.issue}<p role="alert">
+            {connection.issue}
+          </p>{/if}
+        <ConnectionDetailsMolecule
+          local={selected?.provider !== 'chatgpt'}
+          {setup}
+          session={session.snapshot?.session}
+        />
+      </div>
+    </div>
     <div class="services">
       <LocalServiceMolecule {server} {setup} disabled={busy} refresh={() => session.connect()} />
-      <details open={setup.provider === 'ollama' || (!!selected && !selected.file)}>
+      <details open={setup.provider === 'ollama' || selected?.provider === 'ollama'}>
         <summary>Ollama · {setup.online ? 'Online on 11434' : 'Optional'}</summary>
         <ServerMolecule
           {server}
@@ -81,54 +134,12 @@
         />
       </details>
     </div>
-    {#if setup.selected && !session.modelAvailable}<p>
-        Start the saved service or choose another available model after reconnecting.
-      </p>{/if}
-    <div class="layout">
-      <ModelLibraryMolecule {setup} {selected} {picker} {rows} />
-      <div class="review">
-        {#if selected}
-          {#key selected}
-            {#key session.snapshot?.session}
-              <ModelReviewMolecule model={selected} {setup} {session} {server} {importer} {busy} />
-            {/key}
-          {/key}
-        {/if}
-        {#if importer.pending}<p role="status">
-            Registering {importer.pending}… This can take several minutes.
-          </p>
-        {:else if importer.notice}<p role="status">{importer.notice}</p>
-        {:else if importer.error}<p role="alert">{importer.error}</p>{/if}
-        <ConnectionDetailsMolecule {setup} session={session.snapshot?.session} />
-      </div>
-    </div>
   {/if}
 </div>
 
 <style>
   .connection {
     overflow-wrap: anywhere;
-  }
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 18px;
-    border: 1px solid #ffffff19;
-    border-radius: 16px;
-    background: #ffffff06;
-  }
-  header :global(button) {
-    flex-shrink: 0;
-  }
-  header p {
-    margin: 5px 0 0;
-    font-size: 12px;
-  }
-  strong {
-    font-size: 16px;
-    font-weight: 550;
   }
   .services {
     display: flex;
@@ -154,7 +165,7 @@
     grid-template-columns: minmax(0, 1.42fr) minmax(270px, 1fr);
     align-items: start;
     gap: clamp(16px, 3vw, 40px);
-    margin-top: 18px;
+    margin-block: 18px;
   }
   .review {
     position: sticky;
@@ -171,11 +182,7 @@
   .connection :global([role='alert']) {
     color: var(--warning);
   }
-  @media (max-height: 700px) {
-    .review {
-      position: static;
-    }
-  }
+
   @media (max-width: 670px) {
     .layout {
       grid-template-columns: 1fr;

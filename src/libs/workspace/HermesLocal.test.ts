@@ -53,6 +53,9 @@ it('defaults to the smallest compatible Hermes file and connects and stops with 
   } as unknown as Runtime;
   const session = new Conversation(api);
   const server = {
+    cloud: vi.fn(async () => ({ state: 'signin', models: [] as string[] })),
+    signIn: vi.fn(),
+    loaded: vi.fn(async () => [] as string[]),
     startLocal: vi.fn(async () => {
       setup.local = { installed: true, port: 18434, models: ['simple', 'large'] };
     }),
@@ -80,10 +83,13 @@ it('defaults to the smallest compatible Hermes file and connects and stops with 
   try {
     await tick();
     expect(target.querySelector('article h3')?.textContent).toBe('simple');
+    expect(target.querySelector('article button.primary')?.textContent.trim()).toBe('Connect');
+    expect(target.querySelector('[aria-pressed="true"]')?.textContent).toContain('Selected');
+    expect(target.textContent).toContain('ChatGPT');
     expect(server.startLocal).not.toHaveBeenCalled();
     await click('Start Hermes Local');
     expect(server.startLocal).toHaveBeenCalledExactlyOnceWith('launcher');
-    await click('Connect Hermes Local');
+    await click('Connect');
     expect(configure).toHaveBeenCalledExactlyOnceWith('launcher', 'simple', true, 'hermes');
     expect(session.canSend).toBe(true);
     await click('Stop Hermes Local');
@@ -92,6 +98,10 @@ it('defaults to the smallest compatible Hermes file and connects and stops with 
     expect(server.stopLocal).toHaveBeenCalledOnce();
     expect(session.canSend).toBe(false);
     expect(session.snapshot?.session).toBe('s');
+    await click('Connect');
+    expect(server.startLocal).toHaveBeenCalledTimes(2);
+    expect(session.canSend).toBe(true);
+    expect(configure).toHaveBeenCalledOnce();
     expect(server.start).not.toHaveBeenCalled();
     expect(server.register).not.toHaveBeenCalled();
   } finally {

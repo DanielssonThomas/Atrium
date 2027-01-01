@@ -13,19 +13,19 @@ use std::{
 };
 use tauri::{Manager, Webview};
 
-const HOME: &str = "hermes-local";
+pub(super) const HOME: &str = "hermes-local";
 const FAILED: &str =
     "Hermes Local could not start. Check the Hermes engine installation and model folder.";
 #[derive(serde::Deserialize)]
-struct Router {
-    id: String,
-    port: u16,
-    models: Vec<String>,
+pub(super) struct Router {
+    pub(super) id: String,
+    pub(super) port: u16,
+    pub(super) models: Vec<String>,
     #[cfg(test)]
     unloaded: bool,
 }
 
-fn ready(home: &Path) -> Option<Router> {
+pub(super) fn ready(home: &Path) -> Option<Router> {
     let guard = File::open(home.join("owner.lock")).ok()?;
     if !matches!(
         guard.try_lock_shared(),

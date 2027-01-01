@@ -1,5 +1,7 @@
 mod catalog;
 #[cfg(test)]
+mod gateway_fixture;
+#[cfg(test)]
 mod gateway_tests;
 mod journal;
 mod launch;
@@ -9,11 +11,13 @@ mod memory;
 mod ollama;
 mod protocol;
 mod recovery;
+pub mod residency;
 mod scope;
 pub mod server;
 mod session;
 mod setup;
 mod socket;
+pub mod subscription;
 #[cfg(test)]
 mod tests;
 mod turn;
@@ -103,7 +107,7 @@ pub async fn restart_session(
         let snapshot = if let Some(model) = model {
             let provider = provider.unwrap_or(wire::Provider::Ollama);
             provider.validate(&access.root, &model)?;
-            view.switch_model(&access.db, &expected, &model, provider)?
+            view.switch_model(&access.root, &access.db, &expected, &model, provider)?
         } else {
             view.restart(&access.db, &expected)?
         };

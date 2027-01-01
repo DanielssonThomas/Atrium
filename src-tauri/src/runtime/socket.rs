@@ -12,6 +12,8 @@ use tungstenite::{
 };
 
 pub const LOST: &str = "Connection interrupted. Checking the original session…";
+pub(super) const CREATE_INTERRUPTED: &str =
+    "Hermes could not prepare the conversation. Reconnect to check it.";
 pub struct Socket {
     ws: WebSocket<TcpStream>,
     next: u64,
@@ -98,6 +100,9 @@ impl Socket {
                     }
                     if v["id"] == id {
                         if !v["error"].is_null() {
+                            if method == "session.create" && v["error"]["code"] == -32603 {
+                                return Err(CREATE_INTERRUPTED.into());
+                            }
                             return Err(format!(
                                 "Hermes declined {method}. Check the local route and session."
                             ));

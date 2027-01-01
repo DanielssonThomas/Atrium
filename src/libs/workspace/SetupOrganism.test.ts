@@ -53,6 +53,9 @@ it('lists local files alongside live and offline tags without silently importing
     connect: vi.fn(async () => {}),
   } as unknown as Conversation;
   const server = {
+    cloud: vi.fn(async () => ({ state: 'signin', models: [] as string[] })),
+    signIn: vi.fn(),
+    loaded: vi.fn(async () => [] as string[]),
     startLocal: vi.fn(),
     stopLocal: vi.fn(),
     locate: vi.fn(async () => 'ollama'),
@@ -103,7 +106,9 @@ it('lists local files alongside live and offline tags without silently importing
     expect(session.restart).not.toHaveBeenCalled();
     click('second');
     expect(session.restart).not.toHaveBeenCalled();
+    click('Connect');
     click('Switch and start fresh');
+    await tick();
     expect(session.restart).toHaveBeenCalledExactlyOnceWith('one', 'second', 'ollama');
   } finally {
     await unmount(page);

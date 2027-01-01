@@ -6,7 +6,7 @@ Atrium is a voice-first desktop home for a [Hermes](https://hermesagent.com/docs
 - Report what actually happened. An approval, a submitted request and a finished task are different events.
 - Start with a neutral assistant. Keep identities replaceable, local operation useful and external services optional.
 
-**Windows development build.** The desktop starts in the neutral Atrium workspace. The optional [Hermes connection](docs/runtime.md#desktop-lifecycle) uses an isolated home with Hermes Local by default and optional Ollama support. Review setup before enabling it. An independent [layout lab](https://github.com/DanielssonThomas/Atrium/issues/2) remains available for manual qualification. Benchmarks are deferred until the owner schedules a quiet run.
+**Windows development build.** The desktop starts in the neutral Atrium workspace. The optional [Hermes connection](docs/runtime.md#desktop-lifecycle) uses an isolated home with Hermes Local by default and optional Ollama or ChatGPT subscription support. Review setup before enabling it. An independent [layout lab](https://github.com/DanielssonThomas/Atrium/issues/2) remains available for manual qualification. Benchmarks are deferred until the owner schedules a quiet run.
 
 ## Open the desktop
 
@@ -22,13 +22,19 @@ The droplet opens Appearance, including 75% center size, a 64 px corner view and
 
 Open **Settings** with the gear or **/settings**. The six tabs cover models and services, voice and wake detection, appearance, profiles, context and data. A compact lotus stays visible beside the profile on full pages.
 
-For new profiles, choose **Start Hermes Local** in **Models & services**. Select a compatible file, check the gateway preference and choose **Connect Hermes Local**. Atrium uses the GGUF in the current Hermes installation’s shared models directory. There is no import step. Start checks launch presets with the installed engine. Sending a prompt can load weights and use the GPU. Older downloads outside the shared directory may need to be staged in Hermes first.
+Open **Models & services**. Select a row on the left to inspect it. Use **Connect** on the right to start a local service if needed and open the conversation. Browsing leaves the active model alone. **Selected** marks the row under review. **Connected** identifies the current route. **Running** means a turn is in progress. **Loaded** is a snapshot of local models in memory. Refresh to check again.
+
+**Hermes Local** is the default. Choose a compatible GGUF from the shared Hermes models directory. Connect checks launch presets in place. Sending a prompt can load weights and use the GPU. Older downloads outside the shared directory may need to be staged in Hermes first.
+
+**ChatGPT** uses your existing Hermes subscription sign-in. Opening this page checks the account catalog online through Hermes. Choose **View ChatGPT** to filter the list. If prompted, use **Sign in with ChatGPT**, finish in the browser and return to Atrium. Only models returned for the account appear. Network failures and expired access can prevent verification. Local models stay available.
+
+Connecting to ChatGPT creates an isolated, named Hermes profile for this assistant. Hermes manages authentication. The local and subscription routes keep separate conversations and memory. Messages, included file text and assistant guidance sent with ChatGPT selected go to the online service and use your plan allowance. This is separate from GPT-Live voice. Review drafts and attachments when changing destinations.
 
 Atrium discovers the Windows Hermes launcher in `HERMES_HOME\bin` or `%USERPROFILE%\.hermes\bin`. The direct route expects the managed Windows checkout with its installed engine, tools and selected Python environment. Each assistant uses its own gateway home. Atrium shares the engine’s local state across these homes using Windows junctions. The launcher fingerprint and model are saved on connection.
 
 Services started from this build stay available when you close Atrium. Return to **Models & services** to stop one and release its port. Finish active or unresolved turns in every profile first. Ollama also needs to have unloaded its models. If Atrium cannot verify ownership, use the service’s own controls. An existing Ollama connection keeps its saved route.
 
-To change a connected model, select **Switch and start fresh** after the current turn and any decisions settle. The new model and foreground conversation are saved together only after Hermes verifies an empty session. Old records, profile memory and unsent drafts remain. Reopening historical sessions and changing a pinned launcher still require separate support.
+To change a connected model, select a new row, click **Connect** and confirm **Switch and start fresh** after the current turn and any decisions settle. The new model and foreground conversation are saved together only after Hermes verifies an empty session. Old records, profile memory and unsent drafts remain. Reopening historical sessions and changing a pinned launcher still require separate support.
 
 **Connection**, **Memory** and **Statistics** use the main workspace. Escape returns to the composer when no voice operation needs stopping. Search the model library by name or architecture and filter by source. Atrium reads the local Ollama inventory, on-disk manifests and GGUF metadata from the shared Hermes models folder and older profile locations. It skips companion assets and incomplete shard sets. On-disk entries can appear while a server is offline.
 

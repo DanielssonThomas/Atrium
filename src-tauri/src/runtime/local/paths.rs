@@ -3,11 +3,14 @@ use std::process::Command;
 
 const UNAVAILABLE: &str = "Install the Hermes Local engine and stage a GGUF in Hermes first.";
 pub(in crate::runtime) fn installed(exe: &Path) -> Option<&Path> {
+    installation(exe).filter(|root| root.join("models").is_dir())
+}
+pub(in crate::runtime) fn installation(exe: &Path) -> Option<&Path> {
     let root = exe.parent()?.parent()?;
     (exe.is_file()
         && root.join("hermes-agent/hermes_bootstrap.py").is_file()
         && root.join("tools").is_dir()
-        && root.join("models").is_dir())
+        && root.join("installs").is_dir())
     .then_some(root)
 }
 
@@ -41,7 +44,7 @@ pub(super) fn connect(root: &Path, home: &Path) -> Result<()> {
 }
 
 pub(in crate::runtime) fn interpreter(exe: &Path, home: &Path) -> Result<Command> {
-    let root = installed(exe).ok_or(UNAVAILABLE)?;
+    let root = installation(exe).ok_or(UNAVAILABLE)?;
     let tools = root.join("tools");
     let reply = launch::isolated(exe, root)
         .arg("--print-runtime-command")

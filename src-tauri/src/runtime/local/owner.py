@@ -16,6 +16,34 @@ from hermes_cli.local_runtime.binaries import runtimes_root
 from hermes_cli.local_runtime.presets import read_preset_decisions
 
 
+def report_residency(home, identity, router):
+    prefix = "residency-" + identity + "-"
+    for request in home.glob(prefix + "*.request"):
+        nonce = request.name[len(prefix):-len(".request")]
+        try:
+            if str(uuid.UUID(nonce)) != nonce:
+                continue
+            response = home / (prefix + nonce + ".json")
+            if response.exists():
+                continue
+            inventory = router.models(timeout_s=5)
+            state = dict(id=identity, nonce=nonce,
+                         models=[name for name, status in inventory.items() if status == "loaded"])
+            if not request.exists():
+                continue
+            temp = home / (prefix + nonce + ".tmp")
+            temp.write_text(json.dumps(state), encoding="utf-8")
+            if request.exists():
+                temp.replace(response)
+                if not request.exists():
+                    response.unlink(missing_ok=True)
+            else:
+                temp.unlink(missing_ok=True)
+        except Exception:
+            # A metadata query must not take down the owner or expose router credentials.
+            continue
+
+
 def serve(home, minimum):
     if runtimes_root() != home / "runtimes" / "llamacpp" or bootstrap.models_dir() != home / "models":
         raise RuntimeError("Unexpected Hermes home")
@@ -40,6 +68,7 @@ def serve(home, minimum):
         temp.write_text(json.dumps(state), encoding="utf-8")
         temp.replace(ready)
         while not stop.exists():
+            report_residency(home, identity, router)
             time.sleep(1)
     finally:
         bootstrap.shutdown_local_runtime()

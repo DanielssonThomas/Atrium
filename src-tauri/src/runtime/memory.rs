@@ -7,21 +7,20 @@ fn memory_stays_under_the_selected_home() {
     let dir = base.join("hermes/memories");
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join("USER.md"), "first\r\n§\r\nsecond").unwrap();
-    assert_eq!(records(&base, "USER.md").unwrap(), ["first", "second"]);
+    assert_eq!(
+        records(&base.join("hermes"), "USER.md").unwrap(),
+        ["first", "second"]
+    );
     assert_eq!(records(&base.join("other"), "USER.md"), None);
-    assert_eq!(records(&base, "MEMORY.md"), None);
+    assert_eq!(records(&base.join("hermes"), "MEMORY.md"), None);
     fs::write(dir.join("MEMORY.md"), vec![b'a'; LIMIT + 1]).unwrap();
-    assert_eq!(records(&base, "MEMORY.md"), None);
+    assert_eq!(records(&base.join("hermes"), "MEMORY.md"), None);
     fs::remove_dir_all(base).unwrap();
 }
 
 const LIMIT: usize = 256 * 1024;
 fn records(root: &Path, name: &str) -> Option<Vec<String>> {
-    let file = fs::canonicalize(root)
-        .ok()?
-        .join("hermes")
-        .join("memories")
-        .join(name);
+    let file = fs::canonicalize(root).ok()?.join("memories").join(name);
     if fs::canonicalize(&file).ok()? != file || !file.is_file() {
         return None;
     }
@@ -44,14 +43,16 @@ fn records(root: &Path, name: &str) -> Option<Vec<String>> {
     )
 }
 pub(super) fn read(scope: &Access) -> Result<MemoryReport> {
-    let connected = setup::binding(&scope.db)?.is_some() && scope.db.get("session")?.is_some();
-    let source = |name| {
-        if connected {
-            records(&scope.root, name)
-        } else {
-            None
-        }
+    let binding = setup::binding(&scope.db)?;
+    let home = if scope.db.get("session")?.is_some() {
+        binding
+            .as_ref()
+            .map(|b| super::launch::home(b, &scope.root))
+            .transpose()?
+    } else {
+        None
     };
+    let source = |name| home.as_ref().and_then(|path| records(path, name));
     let preferences = source("USER.md");
     let notes = source("MEMORY.md");
     let count =

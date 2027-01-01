@@ -40,6 +40,7 @@ fn peer(script: Vec<(&'static str, Value)>) -> (Socket, thread::JoinHandle<()>) 
             Ok(res)
         })
         .unwrap();
+        let mut interrupted = None;
         for (method, result) in [
             ("runtime.describe", hello()),
             ("client.capabilities", json!({})),
@@ -59,6 +60,16 @@ fn peer(script: Vec<(&'static str, Value)>) -> (Socket, thread::JoinHandle<()>) 
             let frame = ws.read().unwrap();
             let req: Value = serde_json::from_str(frame.to_text().unwrap()).unwrap();
             assert_eq!(req["method"], method);
+            if result == json!({"fixture":"internal"}) {
+                assert_eq!(method, "session.create");
+                interrupted = Some(req["params"].clone());
+                ws.send(Message::Text(json!({"jsonrpc":"2.0","id":req["id"],"error":{"code":-32603,"message":"internal error"}}).to_string().into())).unwrap();
+                continue;
+            }
+            if let Some(first) = interrupted.take() {
+                assert_eq!(method, "session.create");
+                assert_eq!(req["params"], first);
+            }
             if method == "session.create" && !result.is_null() {
                 if result["info"]["launch_request"]["provider"] == "llamacpp" {
                     assert_eq!(req["params"]["provider"], "llamacpp");
@@ -283,5 +294,22 @@ fn restored_admission_can_only_stop_its_original_turn_and_waits_for_receipt() {
     assert_eq!(state.outcome.as_deref(), Some("cancelled"));
     assert!(state.pending.is_none());
     assert_eq!(state.usage.tokens, None);
+    worker.join().unwrap();
+}
+
+#[test]
+fn cloud_creation_retries_transient_internal_failure_with_the_original_request_only() {
+    let db = Journal::open(Path::new(":memory:")).unwrap();
+    db.bind("binding",&json!({"provider":"chatgpt","model":"test-cloud","exe":"hermes","digest":[0],"automatic":true}).to_string()).unwrap();
+    let mut next = snapshot();
+    next["info"]["launch_request"] =
+        json!({"model":"test-cloud","provider":"openai-codex","safe_mode":true,"toolsets":[]});
+    next["info"]["model"] = json!("test-cloud");
+    let (socket, worker) = peer(vec![
+        ("session.create", json!({"fixture":"internal"})),
+        ("session.create", next),
+    ]);
+    let (_, state) = Session::attach(socket, "test-cloud", &db).unwrap();
+    assert_eq!(state.session, "s");
     worker.join().unwrap();
 }

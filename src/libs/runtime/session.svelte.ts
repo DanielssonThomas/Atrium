@@ -69,6 +69,7 @@ export class Conversation {
   }
   private available(model: string, provider: Provider) {
     const s = this.setup;
+    if (provider === 'chatgpt') return !!s && !!model;
     return (
       !!s &&
       (provider === 'hermes'
@@ -96,8 +97,8 @@ export class Conversation {
     if (this.operation) return 'Sending';
     if (this.phase === 'ready' && !this.modelAvailable) return 'Model offline';
     return {
-      checking: 'Checking local setup',
-      setup: 'Set up local AI',
+      checking: 'Checking models',
+      setup: 'Choose a model',
       ready: 'Connected',
     }[this.phase];
   }

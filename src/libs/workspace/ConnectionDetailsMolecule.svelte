@@ -1,13 +1,13 @@
 <script lang="ts">
   import type { Setup } from '../native';
-  let { setup, session }: { setup: Setup; session?: string } = $props();
+  let { setup, session, local }: { setup: Setup; session?: string; local: boolean } = $props();
 </script>
 
 <footer>
-  <p>
-    Hermes requires at least {setup.min_context.toLocaleString('en-US')} tokens. Atrium checks the selected model
-    before connecting.
-  </p>
+  {#if local}<p>
+      Local models require at least {setup.min_context.toLocaleString('en-US')} tokens. Atrium checks the selected
+      model before connecting.
+    </p>{/if}
   <details>
     <summary>Connection details</summary>
     <p>Closing Atrium leaves accepted work with Hermes.</p>

@@ -1,13 +1,5 @@
-import type { Services, LocalModel, Setup } from '../native';
+import type { Services, LocalModel } from '../native';
 
-export function status(model: LocalModel, setup: Setup) {
-  if (model.name === setup.selected && !!model.file === (setup.provider === 'hermes')) return 'Current';
-  if (!model.file)
-    return setup.models.includes(model.name) ? 'In Ollama' : setup.online ? 'On disk only' : 'Offline';
-  if (model.context != null && model.context < setup.min_context) return 'Short context';
-  if (!setup.local.port) return 'On disk';
-  return setup.local.models.includes(model.name) ? 'Ready' : 'Check preset';
-}
 export function footprint(model: LocalModel) {
   return model.size_mib == null
     ? 'Size unknown'

@@ -66,6 +66,9 @@ impl Session {
             || route["model"] != self.model
             || !route["api_key"].is_null()
             || match self.provider {
+                Provider::Chatgpt => {
+                    route["provider"] != "openai-codex" || !route["base_url"].is_null()
+                }
                 Provider::Ollama => route["provider"] != "custom" || route["base_url"] != LOCAL,
                 Provider::Hermes => route["provider"] != "llamacpp" || !route["base_url"].is_null(),
             }

@@ -1,34 +1,48 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
-  import { ButtonAtom } from '../ui/button';
-  import type { LocalModel, Services, Setup } from '../native';
+  import { untrack, onMount } from 'svelte';
+  import type { Services, Setup } from '../native';
   import type { Conversation } from '../runtime';
+  import { ButtonAtom } from '../ui/button';
   import { type ModelImport, footprint } from './model-import.svelte';
-
+  import { isSaved, type ModelChoice } from './model-picker.svelte';
+  import type { ModelConnection } from './model-connection.svelte';
   let {
     model,
     setup,
     session,
-    importer,
     server,
+    importer,
+    connection,
+    connected,
     busy,
   }: {
-    model: LocalModel;
+    model: ModelChoice;
     setup: Setup;
     session: Conversation;
-    importer: ModelImport;
     server: Services['server'];
+    importer: ModelImport;
+    connection: ModelConnection;
+    connected: boolean;
     busy: boolean;
   } = $props();
   let automatic = $state(true);
+  let confirming = $state(false);
   let executable = $state<string | null>();
-  let switching = $state(false);
-  const tag = $derived(model.name);
-  const provider = $derived(model.file ? 'hermes' : 'ollama');
-  const available = $derived(
-    provider === 'hermes' ? setup.local.models.includes(tag) : setup.models.includes(tag),
-  );
   const original = untrack(() => session.snapshot?.session);
+  const cloud = $derived(model.provider === 'chatgpt');
+  const current = $derived(isSaved(model, setup));
+  const switching = $derived(!!setup.selected && !current);
+  const short = $derived(!!model.file && model.context !== null && model.context < setup.min_context);
+  const unavailable = $derived(
+    model.file
+      ? !setup.local.port
+        ? !setup.local.installed
+        : !setup.local.models.includes(model.name)
+      : !cloud && setup.online && !setup.models.includes(model.name),
+  );
+  const blocked = $derived(
+    switching && (!session.settled || !original || original !== session.snapshot?.session),
+  );
   onMount(() => {
     if (model.file && model.alias && !setup.models.includes(model.alias))
       void server
@@ -36,22 +50,76 @@
         .then((path) => (executable = path))
         .catch(() => (executable = null));
   });
-  async function change() {
-    if (!tag || !original || switching) return;
-    switching = true;
-    try {
-      await session.restart(original, tag, provider);
-    } catch {
-      // Conversation exposes the connection issue and retains the old foreground.
-    } finally {
-      switching = false;
+  function connect() {
+    if (switching && !confirming) {
+      confirming = true;
+      return;
     }
+    confirming = false;
+    void connection.connect(model, setup, automatic, original);
   }
 </script>
 
 <article>
-  <small>{model.file ? 'Hermes Local' : 'OLLAMA'} · {footprint(model)}</small>
+  <small
+    >{cloud
+      ? 'ChatGPT · Subscription'
+      : `${model.file ? 'Hermes Local' : 'Ollama'} · ${footprint(model)}`}</small
+  >
   <h3>{model.name}</h3>
+  {#if current && connected}
+    <p class="active">
+      {session.active ? 'Running · Processing this turn' : 'Connected · Ready for messages'}
+    </p>
+  {:else}
+    {#if short}
+      <p>
+        This file has a short context. Choose a model with at least {setup.min_context.toLocaleString(
+          'en-US',
+        )} tokens.
+      </p>
+    {:else if unavailable}
+      <p>
+        {model.file
+          ? 'Hermes Local has no compatible preset. Check the installation or restart it after adding models.'
+          : 'The live Ollama server does not list this tag. Check its model folder.'}
+      </p>
+    {:else if cloud}
+      <p>
+        Messages go to ChatGPT through Hermes and use your plan allowance. This assistant has a separate
+        Hermes profile for cloud conversations and memory.
+      </p>
+    {:else if model.file}
+      <p>
+        {setup.local.port
+          ? 'Uses the original GGUF in Hermes.'
+          : 'Connect starts Hermes Local and checks this file in place.'} Sending a message may use your GPU.
+      </p>
+    {:else}
+      <p>
+        {setup.online ? 'Use the local Ollama server.' : 'Connect starts Ollama locally on port 11434.'} Sending
+        a message may use your GPU.
+      </p>
+    {/if}
+    {#if !setup.selected && !short && !unavailable}
+      <label><input type="checkbox" bind:checked={automatic} /> Start the gateway if absent</label>
+    {/if}
+    {#if blocked}<p>Reconnect and finish pending work before switching.</p>
+    {:else if switching}
+      <p>Switching starts a fresh conversation. The old one stays in Hermes. Your draft stays here.</p>
+    {/if}
+    <ButtonAtom
+      class="primary"
+      disabled={busy || short || unavailable || blocked || !setup.launcher || !!importer.pending}
+      onclick={connect}
+      >{connection.pending === model.name
+        ? 'Connecting…'
+        : confirming
+          ? 'Switch and start fresh'
+          : 'Connect'}</ButtonAtom
+    >
+    {#if confirming}<ButtonAtom onclick={() => (confirming = false)}>Cancel</ButtonAtom>{/if}
+  {/if}
   {#if model.file}
     <p>
       {model.architecture} · {model.context
@@ -59,58 +127,6 @@
         : 'Context unknown'}{model.parts > 1 ? ` · ${model.parts} parts` : ''}
     </p>
     <details><summary>File location</summary><code>{model.file}</code></details>
-  {/if}
-  {#if available}
-    {#if setup.selected === tag && provider === setup.provider}
-      <p>This is the current reasoning model. Voice settings are independent.</p>
-    {:else if setup.selected}
-      <p>
-        Switching starts a new conversation. Your unsent draft and profile memory stay here. The old
-        conversation stays in Hermes.
-      </p>
-      {#if !session.settled || !original || original !== session.snapshot?.session}
-        <p>Reconnect and finish pending work and decisions before switching.</p>
-      {/if}
-      <ButtonAtom
-        class="primary"
-        disabled={busy ||
-          !session.settled ||
-          !original ||
-          original !== session.snapshot?.session ||
-          switching}
-        onclick={change}>{switching ? 'Switching…' : 'Switch and start fresh'}</ButtonAtom
-      >
-    {:else}
-      <label><input type="checkbox" bind:checked={automatic} /> Start the gateway if absent</label>
-      <p>
-        Connect saves your choice and runs Hermes in a separate home. Hermes may download dependencies. It
-        won't start at login.
-      </p>
-      <ButtonAtom
-        class="primary"
-        disabled={busy || !setup.launcher}
-        onclick={() => tag && session.configure(tag, automatic, provider)}
-        >Connect {model.file ? 'Hermes Local' : 'via Ollama'}</ButtonAtom
-      >
-    {/if}
-  {:else if !model.file}
-    <p>
-      {setup.online
-        ? 'This tag is stored on disk but the running Ollama server does not list it. Check the server’s model directory and refresh.'
-        : 'Start Ollama to use this model.'}
-    </p>
-  {:else if model.context != null && model.context < setup.min_context}
-    <p>
-      This model’s context is too short for Hermes. Choose a version with at least {setup.min_context.toLocaleString(
-        'en-US',
-      )} tokens.
-    </p>
-  {:else if !setup.local.port}
-    <p>Start Hermes Local above to use this file directly. Your GGUF stays in place.</p>
-  {:else}
-    <p>
-      Hermes did not confirm a large enough context for this file. Restart Hermes Local if you just added it.
-    </p>
   {/if}
   {#if model.file && model.alias && !setup.models.includes(model.alias) && setup.online}
     <details>
@@ -137,6 +153,15 @@
 </article>
 
 <style>
+  article :global(button.primary) {
+    width: 100%;
+    margin: 4px 0;
+    min-height: 42px;
+    font-weight: 600;
+  }
+  .active {
+    color: #a7e5cd;
+  }
   article {
     overflow-wrap: anywhere;
   }

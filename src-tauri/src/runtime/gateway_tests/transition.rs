@@ -35,10 +35,10 @@ fn switch_commits_verified_route_and_retains_original_records() {
     ]);
     let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
     assert!(viewer
-        .switch_model(&db, "stale", "other", Provider::Ollama)
+        .switch_model(Path::new("."), &db, "stale", "other", Provider::Ollama)
         .is_err());
     let next = viewer
-        .switch_model(&db, "s", "other", Provider::Ollama)
+        .switch_model(Path::new("."), &db, "s", "other", Provider::Ollama)
         .unwrap();
     worker.join().unwrap();
     assert_eq!(next.model, "other");
@@ -74,7 +74,7 @@ fn failed_switch_retains_original_route_and_isolates_retries_by_model() {
         ]);
         let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
         assert!(viewer
-            .switch_model(&db, "s", "other", Provider::Ollama)
+            .switch_model(Path::new("."), &db, "s", "other", Provider::Ollama)
             .is_err());
         worker.join().unwrap();
         assert_eq!(db.get("binding").unwrap(), original);
@@ -128,7 +128,7 @@ fn unconfirmed_turn_blocks_switch_before_creation() {
     ]);
     let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
     assert!(viewer
-        .switch_model(&db, "s", "other", Provider::Ollama)
+        .switch_model(Path::new("."), &db, "s", "other", Provider::Ollama)
         .is_err());
     assert_eq!(db.get("session").unwrap().as_deref(), Some("s"));
     worker.join().unwrap();
@@ -207,7 +207,7 @@ fn native_switch_and_resume_verify_provider_without_custom_url() {
     ]);
     let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
     viewer
-        .switch_model(&db, "s", "other", Provider::Hermes)
+        .switch_model(Path::new("."), &db, "s", "other", Provider::Hermes)
         .unwrap();
     worker.join().unwrap();
     let (socket, worker) = peer(vec![("session.resume", native.clone())]);

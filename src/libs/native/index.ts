@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
-import type { Limits } from './wire';
+import type { Limits, Subscription } from './wire';
 export type { Limits, Recognizer } from './wire';
 import { playbackSource } from './output';
 import { listen } from '@tauri-apps/api/event';
@@ -7,6 +7,9 @@ import { createRuntime, readMemory, speech } from './runtime';
 export { labMode, type Runtime } from './runtime';
 export const services = {
   server: {
+    cloud: (expected: string) => invoke<Subscription>('subscription_models', { expected }),
+    signIn: (expected: string) => invoke<void>('sign_in_chatgpt', { expected }),
+    loaded: () => invoke<string[]>('loaded_models'),
     startLocal: (expected: string) => invoke<void>('start_local', { expected }),
     stopLocal: () => invoke<void>('stop_local'),
     owns: () => invoke<boolean>('owns_server'),
@@ -34,6 +37,7 @@ export const services = {
 export type Services = typeof services;
 export type {
   Provider,
+  Subscription,
   Route,
   LocalModel,
   Setup,

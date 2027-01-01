@@ -1,5 +1,7 @@
 <script lang="ts">
-  import type { Line } from '../native';
+  import type { Line, Provider } from '../native';
+  import MemoryLayersMolecule from './MemoryLayersMolecule.svelte';
+  import SourcesMolecule from './SourcesMolecule.svelte';
   import ActivityMolecule from './ActivityMolecule.svelte';
   import GrowthMolecule from './GrowthMolecule.svelte';
   import RetentionMolecule from './RetentionMolecule.svelte';
@@ -7,21 +9,24 @@
 
   let {
     profile,
+    provider,
     history,
     read,
     forget,
   }: {
     profile: string;
+    provider?: Provider;
     history: Line[] | undefined;
     read: () => Promise<MemoryReport>;
     forget?: () => Promise<void>;
   } = $props();
   let report = $state<MemoryReport | null>(null);
   let status = $state<'loading' | 'ready' | 'unavailable'>('loading');
-  import SourcesMolecule from './SourcesMolecule.svelte';
+  let sources = $state<SourcesMolecule>();
   $effect(() => {
     // Bind each request to this profile and discard late responses on switch or unmount.
     void profile;
+    void provider;
     let active = true;
     report = null;
     status = 'loading';
@@ -45,13 +50,13 @@
   <header>
     <span class="eyebrow">MEMORY / LOCAL</span>
     <h3>{profile}</h3>
-    <p>Current conversation and authorized Hermes memory</p>
   </header>
   {#if status === 'loading'}
     <p role="status">Loading memory sources…</p>
   {:else if status === 'unavailable'}
     <p role="status">Memory sources are unavailable. Check the connection and try again.</p>
   {:else if report}
+    <MemoryLayersMolecule {provider} {history} {report} inspect={(id) => sources?.inspect(id)} />
     <div class="overview">
       <div class="panel growth">
         <GrowthMolecule observations={report.observations} messages={history?.length ?? null} />
@@ -66,7 +71,9 @@
       </div>
       <div class="panel activity"><ActivityMolecule days={report.days} /></div>
     </div>
-    <SourcesMolecule {profile} {report} {history} />
+    {#key profile}
+      <SourcesMolecule bind:this={sources} {profile} {report} {history} />
+    {/key}
   {/if}
 </section>
 

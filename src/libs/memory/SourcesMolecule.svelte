@@ -1,13 +1,21 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import type { Line } from '../native';
   import type { MemoryReport } from './report';
   let { profile, history, report }: { profile: string; history: Line[] | undefined; report: MemoryReport } =
     $props();
   let query = $state('');
   const matches = (value: string) => value.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+
+  export async function inspect(id: string) {
+    query = '';
+    await tick();
+    inspector?.querySelector<HTMLElement>('#' + id)?.focus();
+  }
+  let inspector = $state<HTMLElement>();
 </script>
 
-<section class="inspector" aria-labelledby="sources-heading">
+<section bind:this={inspector} class="inspector" aria-labelledby="sources-heading">
   <div class="section-title">
     <h4 id="sources-heading">Source layers</h4>
     <span>INSPECT</span>
@@ -16,8 +24,8 @@
     >Search entries <input type="search" bind:value={query} placeholder="Search memory" /></label
   >
   <div class="source-grid">
-    <div class="source">
-      <h5>Current conversation <span>· {profile}</span></h5>
+    <section class="source" id="conversation" tabindex="-1" aria-labelledby="conversation-heading">
+      <h5 id="conversation-heading">Current conversation <span>· {profile}</span></h5>
       {#if history === undefined}<p>Conversation unavailable.</p>{:else}
         <ul class="entries">
           {#each history.filter((line) => matches(line.text)) as line}<li>
@@ -27,9 +35,9 @@
             </li>{/each}
         </ul>
       {/if}
-    </div>
-    <div class="source">
-      <h5>Durable preferences <span>· Hermes USER.md</span></h5>
+    </section>
+    <section class="source" id="preferences" tabindex="-1" aria-labelledby="preferences-heading">
+      <h5 id="preferences-heading">Durable preferences <span>· Hermes USER.md</span></h5>
       {#if report.preferences === null}<p>Preferences unavailable.</p>{:else}
         <ul class="entries">
           {#each report.preferences.filter(matches) as entry}<li>{entry}</li>{:else}<li>
@@ -37,9 +45,9 @@
             </li>{/each}
         </ul>
       {/if}
-    </div>
-    <div class="source">
-      <h5>Memory notes <span>· Hermes MEMORY.md</span></h5>
+    </section>
+    <section class="source" id="notes" tabindex="-1" aria-labelledby="notes-heading">
+      <h5 id="notes-heading">Memory notes <span>· Hermes MEMORY.md</span></h5>
       {#if report.notes === null}<p>Memory notes unavailable.</p>{:else}
         <ul class="entries">
           {#each report.notes.filter(matches) as entry}<li>{entry}</li>{:else}<li>
@@ -47,7 +55,7 @@
             </li>{/each}
         </ul>
       {/if}
-    </div>
+    </section>
     <div class="source">
       <h5>Searchable history <span>· Hermes</span></h5>
       <p>
@@ -104,6 +112,9 @@
   }
   .source {
     padding: 16px;
+  }
+  .source:focus {
+    outline: 2px solid var(--focus);
   }
   .section-title {
     display: flex;

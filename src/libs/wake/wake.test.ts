@@ -68,6 +68,25 @@ it('starts only on opt-in, opens one request for overlapping hits and re-arms af
   expect(mic.monitor).toHaveBeenCalledTimes(2);
   wake.disable();
 });
+it('counts hits during a detector test without revealing the workspace or opening a request', async () => {
+  const { wake, engine, request, receive, mic } = setup();
+  const enable: (testOnly?: boolean) => Promise<void> = wake.toggle.bind(wake);
+  await enable(true);
+  receive();
+  await vi.waitFor(() => expect(wake.hits).toBe(1));
+  expect(engine.reveal).not.toHaveBeenCalled();
+  expect(request).not.toHaveBeenCalled();
+  receive();
+  await vi.waitFor(() => expect(wake.hits).toBe(2));
+  wake.pause();
+  await wake.resume();
+  expect(mic.monitoring).toBe(false);
+  expect(wake.enabled).toBe(false);
+  await wake.toggle();
+  receive();
+  await vi.waitFor(() => expect(request).toHaveBeenCalledOnce());
+  wake.disable();
+});
 it('discards late hits after interruption and does not reopen the input', async () => {
   const { wake, engine, request, receive, mic } = setup();
   let resolve!: (value: boolean) => void;

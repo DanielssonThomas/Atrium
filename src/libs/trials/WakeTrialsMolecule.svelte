@@ -102,7 +102,7 @@
       <option value="other">Other</option>
     </select>
   </label>
-  {#if !active}<p>The detector is inactive. Enable it before starting a trial.</p>{/if}
+  {#if !active}<p>The test detector is inactive. Start a detector test first.</p>{/if}
   {#if trial}
     <p>Trial in progress. Speak, then finish the trial.</p>
     <ButtonAtom onclick={finish} disabled={!active}>Finish trial</ButtonAtom>

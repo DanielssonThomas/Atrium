@@ -4,12 +4,14 @@
   import type { Voice } from './voice.svelte';
   import type { Services } from '../native';
   import { WakeMolecule } from '../wake';
-  import { WakeTrialsMolecule } from '../trials';
+  import { GuidedTrialsMolecule, TrialModeMolecule, WakeTrialsMolecule } from '../trials';
   import { LiveLimitsMolecule } from '../live';
   import ResourcesMolecule from './ResourcesMolecule.svelte';
   let { voice, latest, limits }: { voice: Voice; latest: string; limits?: Services['limits'] } = $props();
   const mic = $derived(voice.mic);
   const speech = $derived(voice.speech);
+  let guided = $state(true);
+  const testing = $derived(!!voice.wake?.testing && !voice.wake.busy);
   const status = $derived(
     voice.muted
       ? 'Muted'
@@ -68,7 +70,18 @@
   <small>Up to 30 seconds · English · Edit in the composer</small>
   {#if voice.wake}
     <WakeMolecule wake={voice.wake} />
-    <WakeTrialsMolecule configuration={voice.wake.scope} hits={voice.wake.hits} active={voice.wake.enabled} />
+    <TrialModeMolecule wake={voice.wake} bind:guided>
+      {#if guided}
+        {#key voice.wake.scope}<GuidedTrialsMolecule
+            active={testing}
+            calibrated={voice.wake.calibrated}
+            hits={voice.wake.hits}
+            phrase={voice.wake.phrase}
+          />{/key}
+      {:else}
+        <WakeTrialsMolecule configuration={voice.wake.scope} hits={voice.wake.hits} active={testing} />
+      {/if}
+    </TrialModeMolecule>
   {/if}
   <label
     >Local playback · System output

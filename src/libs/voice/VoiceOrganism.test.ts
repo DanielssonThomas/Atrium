@@ -96,6 +96,20 @@ function click(label: string) {
   flushSync();
 }
 const settle = () => vi.advanceTimersByTimeAsync(0);
+it('keeps test hits out of the composer and closes the microphone when leaving voice settings', async () => {
+  click('Start detector test');
+  await settle();
+  expect(voice.mic.monitoring).toBe(true);
+  audio();
+  await settle();
+  expect(voice.wake?.hits).toBe(1);
+  expect(voice.recording).toBe(false);
+  expect(draft).not.toHaveBeenCalled();
+  await unmount(component);
+  expect(voice.mic.monitoring).toBe(false);
+  expect(voice.wake?.enabled).toBe(false);
+  component = mount(VoiceOrganism, { target: document.body, props: { voice, latest: '' } });
+});
 it('turns a keyword into one editable local draft and disarms immediately on mute', async () => {
   click('Enable wake');
   await settle();

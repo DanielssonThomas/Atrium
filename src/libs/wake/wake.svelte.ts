@@ -19,6 +19,7 @@ export class Wake implements WakeControls {
   busy = $state(false);
   calibrating = $state(false);
   hits = $state(0);
+  testing = $state(false);
   private stream?: Stream;
   private timer?: ReturnType<typeof setTimeout>;
   private calibration = new Calibration(() => this.identity);
@@ -62,10 +63,11 @@ export class Wake implements WakeControls {
     this.disable();
     this.longer = value;
   }
-  async toggle() {
+  async toggle(testOnly = false) {
     if (this.enabled || this.busy) return this.disable();
     if (!this.available) return;
     this.cancel();
+    this.testing = testOnly;
     this.enabled = true;
     await this.resume();
   }
@@ -95,6 +97,7 @@ export class Wake implements WakeControls {
         return this.disable('Select a specific microphone above, then try again.');
       this.busy = example;
       this.status = example ? `Say “${this.phrase}” now` : `Listening for “${this.phrase}”`;
+      if (this.testing) this.status = 'Detector test active · requests off';
       if (example)
         this.timer = setTimeout(() => this.finishExample('No match. Record this example again.'), 6000);
     } catch (error) {
@@ -113,6 +116,7 @@ export class Wake implements WakeControls {
     }
     if (this.busy || !this.enabled || peak < this.calibration.floor) return;
     this.hits++;
+    if (this.testing) return;
     const active = this.stream;
     this.status = 'Name detected';
     this.busy = true;
@@ -140,6 +144,8 @@ export class Wake implements WakeControls {
     }
   }
   pause() {
+    if (this.testing) this.enabled = false;
+    this.testing = false;
     this.release();
     this.calibrating = false;
     this.calibration.clear();

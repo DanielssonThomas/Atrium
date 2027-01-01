@@ -22,6 +22,8 @@ Open **Settings → Voice & wake** for input, playback and recognition settings.
 
 **Settings → Appearance** includes 75% center size, a 64 px corner view and five motion previews. Previews use sample signals. Optional playback analysis starts only after opting in and returning to idle. It analyzes the Windows default playback mix locally, including other apps. It stops during microphone use, speech, work, mute, reduced motion or when hidden. It starts off each launch. Local wake detection is optional. Cloud voice remains unavailable.
 
+In **Settings → Voice & wake → Test name detection**, choose a specific microphone and turn regular wake off. Select **Guided** or **Manual**, then **Start detector test**. Test hits only increment counters. For each attempt, start, speak once, pause for detection, then finish. The guided sequence covers 60 intended wakes and 100 negatives. **Export attempts** saves only completed rows, without audio, assistant name or microphone ID. Label the file privately with the name and device. Export before changing settings or leaving the tab. Stop testing before returning to regular wake. Repeat each name separately before and after calibration. A passing count alone does not establish accuracy in everyday use.
+
 Under **Voice & wake**, adjust local speech speed, pitch and volume for the current assistant. **Test voice** uses the next playback settings. **Reset playback** leaves the chosen microphone and voice alone.
 
 In **Statistics**, filter by configured provider, model, date and outcome. The filtered CSV uses those same rows. The configured provider identifies the saved route. It cannot confirm downstream fallback. Older receipts without provider metadata appear as unknown.

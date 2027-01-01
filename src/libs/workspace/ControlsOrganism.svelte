@@ -1,0 +1,92 @@
+<script lang="ts">
+  import { ButtonAtom } from '../ui/button';
+  import type { Conversation } from '../runtime';
+  import type { Panel } from './panels';
+  let { session, panel, toggle }: { session: Conversation; panel: Panel; toggle: (target: Panel) => void } =
+    $props();
+  const tabs = [
+    ['History', 'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v6l3 2'],
+    ['Statistics', 'M4 20V11M10 20V5M16 20V9M22 20V2'],
+    ['Appearance', 'M12 2C8 8 5 10 5 15a7 7 0 1 0 14 0c0-5-3-7-7-13ZM9 15q0 3 3 3'],
+  ] as const;
+</script>
+
+<nav aria-label="Workspace">
+  <ButtonAtom
+    class="status"
+    onclick={() => toggle('Connection')}
+    aria-pressed={panel === 'Connection'}
+    title="Connection settings"
+  >
+    <i class={{ ok: session.phase === 'ready' }}></i><span role="status">{session.label}</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" /></svg>
+  </ButtonAtom>
+  {#if session.stoppable}
+    <ButtonAtom disabled={session.stopping} onclick={() => session.stop()}>Stop</ButtonAtom>
+  {/if}
+  {#each tabs as [name, path]}
+    <ButtonAtom
+      class="tool"
+      aria-label={name}
+      title={name}
+      aria-pressed={panel === name}
+      onclick={() => toggle(name)}
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d={path} /></svg>
+    </ButtonAtom>
+  {/each}
+</nav>
+
+<style>
+  nav {
+    position: absolute;
+    inset: 20px 24px auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 2;
+  }
+  nav :global(button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 20px;
+    color: var(--muted);
+    background: #ffffff04;
+    border-color: #ffffff12;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  nav :global(.status) {
+    margin-right: auto;
+    padding: 0 10px 0 14px;
+  }
+  nav :global(.tool) {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+  }
+  nav :global(button[aria-pressed='true']) {
+    color: var(--canvas);
+    background: var(--pearl);
+  }
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.55;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  i {
+    background: currentColor;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  i.ok {
+    background: #a7e5cd;
+  }
+</style>

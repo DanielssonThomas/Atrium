@@ -1,0 +1,73 @@
+use serde::Serialize;
+
+#[derive(Serialize, Default)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Usage {
+    pub settled: u32,
+    pub covered: u32,
+    pub tokens: Option<u32>,
+    pub input: Option<u32>,
+    pub output: Option<u32>,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Line {
+    pub role: String,
+    pub text: String,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Setup {
+    pub launcher: Option<String>,
+    pub models: Vec<String>,
+    pub selected: Option<String>,
+    pub automatic: bool,
+    pub online: bool,
+    pub usage: Usage,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Snapshot {
+    pub session: String,
+    pub model: String,
+    pub history: Vec<Line>,
+    pub pending: Option<String>,
+    pub running: bool,
+    pub uncertain: bool,
+    pub decisions: u32,
+    pub outcome: Option<String>,
+    pub usage: Usage,
+}
+
+#[derive(Serialize, Clone)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Progress {
+    pub operation: String,
+    pub admission: String,
+    pub text: String,
+}
+
+#[test]
+fn runtime_types_match_renderer() {
+    use ts_rs::TS;
+    let source = [
+        Usage::decl(),
+        Line::decl(),
+        Setup::decl(),
+        Snapshot::decl(),
+        Progress::decl(),
+    ]
+    .map(|d| format!("export {d}\n"))
+    .join("");
+    let path = "../src/libs/native/wire.ts";
+    if std::env::var_os("ATRIUM_EXPORT_TYPES").is_some() {
+        std::fs::write(path, &source).unwrap();
+    }
+    assert_eq!(
+        std::fs::read_to_string(path).unwrap().replace("\r\n", "\n"),
+        source
+    );
+}

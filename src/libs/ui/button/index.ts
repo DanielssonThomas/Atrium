@@ -1,1 +1,1 @@
-export { default as ButtonAtom } from "./ButtonAtom.svelte";
+export { default as ButtonAtom } from './ButtonAtom.svelte';

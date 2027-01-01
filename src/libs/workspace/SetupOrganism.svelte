@@ -1,0 +1,93 @@
+<script lang="ts">
+  import { ButtonAtom } from '../ui/button';
+  import type { Conversation } from '../runtime';
+  let { session }: { session: Conversation } = $props();
+  let model = $state('');
+  let automatic = $state(true);
+  const setup = $derived(session.setup);
+  const busy = $derived(
+    session.phase === 'checking' || session.phase === 'connecting' || !!session.operation,
+  );
+</script>
+
+<h3>Local conversation</h3>
+<p>
+  Atrium uses a separate Hermes home for your messages. Closing the window leaves accepted work with Hermes.
+</p>
+{#if setup?.launcher}
+  <small>Hermes launcher</small>
+  <code>{setup.launcher}</code>
+{:else}
+  <p>
+    Install Hermes for Windows or set HERMES_HOME to the directory containing bin\hermes.exe, then refresh.
+  </p>
+{/if}
+{#if setup?.selected}
+  <h3>{setup.selected}</h3>
+  {#if !session.modelAvailable}<p>
+      Start Ollama with this model available, then reconnect to send a message.
+    </p>{/if}
+  <p>{setup.automatic ? 'Start an absent gateway automatically' : 'Attach to a running gateway only'}</p>
+  {#if session.snapshot}<small>Session</small><code>{session.snapshot.session}</code>{/if}
+{:else if setup?.models.length}
+  <label
+    >Ollama model
+    <select bind:value={model}>
+      <option value="">Choose a local model</option>
+      {#each setup.models as name}<option value={name}>{name}</option>{/each}
+    </select>
+  </label>
+  <label><input type="checkbox" bind:checked={automatic} /> Start the gateway if absent</label>
+  <p>
+    Connect runs the launcher above and saves this model choice locally. Hermes may download runtime
+    dependencies and create files in Atrium’s data folder. It will not start at login.
+  </p>
+  <ButtonAtom
+    class="primary"
+    disabled={busy || !model || !setup.launcher}
+    onclick={() => session.configure(model, automatic)}>Connect Hermes</ButtonAtom
+  >
+{:else if setup}
+  <p>
+    {setup.online
+      ? 'No compatible local models found. Install a local text model in Ollama, then refresh.'
+      : 'Ollama is offline. Start it on this PC and refresh to select a local model.'}
+  </p>
+{/if}
+{#if session.issue}<p role="alert">{session.issue}</p>{/if}
+{#if session.snapshot?.uncertain}<p>
+    Hermes has not confirmed the last submission. Sending is locked to prevent duplication. Check the original
+    session before continuing.
+  </p>{/if}
+<ButtonAtom disabled={busy} onclick={() => session.connect()}
+  >{busy ? 'Connecting…' : setup?.selected ? 'Reconnect' : 'Refresh'}</ButtonAtom
+>
+
+<style>
+  code {
+    display: block;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+    padding: 12px;
+    background: #0003;
+    border-radius: 12px;
+    margin: 6px 0 16px;
+  }
+  small {
+    color: var(--muted);
+  }
+  label {
+    display: block;
+    margin: 20px 0;
+  }
+  select {
+    width: 100%;
+    margin-top: 8px;
+  }
+  input {
+    accent-color: var(--pearl);
+  }
+  [role='alert'] {
+    color: var(--warning);
+  }
+</style>

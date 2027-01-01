@@ -19,7 +19,13 @@
   }
 </script>
 
-<form class="composer" onsubmit={(event) => { event.preventDefault(); submit(); }}>
+<form
+  class="composer"
+  onsubmit={(event) => {
+    event.preventDefault();
+    submit();
+  }}
+>
   <textarea
     aria-label="Message"
     placeholder="Ask Atrium"
@@ -29,7 +35,13 @@
   ></textarea>
   <ButtonAtom type="submit" disabled={disabled || !draft.trim()} aria-label="Send message" class="send">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
-      <path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path
+        d="M12 19V5M6 11l6-6 6 6"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
     </svg>
   </ButtonAtom>
 </form>
@@ -61,8 +73,13 @@
     font: inherit;
     line-height: 21px;
   }
-  textarea::placeholder { color: var(--muted); }
-  .composer:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+  textarea::placeholder {
+    color: var(--muted);
+  }
+  .composer:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
   .composer :global(.send) {
     display: grid;
     flex: 0 0 36px;
@@ -75,5 +92,8 @@
     background: var(--pearl);
     color: var(--canvas);
   }
-  svg { width: 20px; height: 20px; }
+  svg {
+    width: 20px;
+    height: 20px;
+  }
 </style>

@@ -1,0 +1,148 @@
+use super::{
+    journal::Journal,
+    protocol::{check_receipt, field, MISMATCH},
+    session::Session,
+    setup,
+    wire::{Progress, Snapshot},
+    Result,
+};
+use serde_json::{json, Value};
+use std::sync::Mutex;
+use tauri::ipc::Channel;
+
+pub struct Turn {
+    pub operation: String,
+    pub session: String,
+    pub text: String,
+    pub updates: Channel<Progress>,
+}
+
+impl Session {
+    pub fn stop_pending(&mut self, db: &Journal, operation: &str) -> Result<()> {
+        let Some((id, Some(admission))) = db.pending(&self.id)? else {
+            return Err("No confirmed active turn. Reconnect to check its status.".into());
+        };
+        if id != operation {
+            return Err(MISMATCH.into());
+        }
+        let receipt = self.socket.rpc(
+            "prompt.cancel",
+            json!({
+                "session_id": self.id, "admission_id": admission
+            }),
+            &mut |_| {},
+        )?;
+        check_receipt(&receipt, &self.socket.profile, &self.id, Some(&admission))?;
+        Ok(())
+    }
+
+    pub fn dispatch(
+        &mut self,
+        db: &Journal,
+        turn: Turn,
+        stop: &Mutex<Option<String>>,
+    ) -> Result<Snapshot> {
+        if turn.session != self.id
+            || turn.text.trim().is_empty()
+            || turn.text.len() > 65536
+            || uuid::Uuid::parse_str(&turn.operation).is_err()
+        {
+            return Err("Invalid message or stale session.".into());
+        }
+        let before = self.refresh(db)?;
+        if before.running || before.pending.is_some() || before.uncertain || before.decisions > 0 {
+            return Err("Resolve the current operation before sending another.".into());
+        }
+        if !setup::models().is_some_and(|models| models.contains(&before.model)) {
+            return Err("Local model unavailable. Restore Ollama and reconnect.".into());
+        }
+        self.submit(db, turn, stop)
+    }
+    pub(super) fn submit(
+        &mut self,
+        db: &Journal,
+        turn: Turn,
+        stop: &Mutex<Option<String>>,
+    ) -> Result<Snapshot> {
+        db.begin(&turn.operation, &self.id, &turn.text)?;
+        let mut early = Vec::new();
+        let mut interrupted = false;
+        let result = self.socket.rpc(
+            "prompt.submit",
+            json!({"session_id":self.id,"submission_id":turn.operation,"text":turn.text}),
+            &mut |e| {
+                if early.len() < 128 {
+                    early.push(e.clone());
+                } else {
+                    interrupted = true;
+                }
+            },
+        )?;
+        let admission = check_receipt(&result, &self.socket.profile, &self.id, None)?.to_owned();
+        db.admit(&turn.operation, &admission)?;
+        let request = json!({"session_id":self.id,"admission_id":admission});
+        let mut text = String::new();
+        let publish = |s: &str| {
+            let _ = turn.updates.send(Progress {
+                operation: turn.operation.clone(),
+                admission: admission.clone(),
+                text: s.to_owned(),
+            });
+        };
+        publish("");
+        let mut stream = |event: &Value| {
+            if interrupted || event["session_id"] != self.id {
+                return;
+            }
+            if event["replay_epoch"] != self.epoch {
+                interrupted = true;
+                return;
+            }
+            let Some(seq) = event["seq"].as_u64() else {
+                interrupted = true;
+                return;
+            };
+            if seq <= self.seq {
+                return;
+            }
+            // Never splice text across missing events. The final session snapshot owns the answer.
+            if seq != self.seq + 1 {
+                interrupted = true;
+                return;
+            }
+            self.seq = seq;
+            if event["type"] != "message.delta" || event["admission_id"] != admission {
+                return;
+            }
+            if let Some(chunk) = event["payload"]["text"].as_str() {
+                if text.len() + chunk.len() <= 1024 * 1024 {
+                    text.push_str(chunk);
+                    publish(&text);
+                } else {
+                    interrupted = true;
+                }
+            }
+        };
+        early.iter().for_each(&mut stream);
+        // Only an explicit user action can request cancellation. A lost viewer never does.
+        let mut cancelled = false;
+        loop {
+            let requested = stop.lock().map_err(|_| MISMATCH)?.take();
+            if !cancelled && requested.as_ref() == Some(&turn.operation) {
+                cancelled = true;
+                self.socket
+                    .rpc("prompt.cancel", request.clone(), &mut stream)?;
+            }
+            let receipt = self
+                .socket
+                .rpc("prompt.receipt", request.clone(), &mut stream)?;
+            check_receipt(&receipt, &self.socket.profile, &self.id, Some(&admission))?;
+            match field(&receipt, "status")? {
+                "terminal" | "unknown" => break,
+                "started" | "queued" => std::thread::sleep(std::time::Duration::from_millis(300)),
+                _ => return Err(MISMATCH.into()),
+            }
+        }
+        self.refresh(db)
+    }
+}

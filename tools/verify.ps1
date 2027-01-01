@@ -5,6 +5,8 @@ Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
     $manifest = 'src-tauri/Cargo.toml'
     node tools/docs.mjs --check &&
+        node --test tools/architecture/*.test.mjs &&
+        node tools/architecture/check.mjs &&
         npm run check &&
         npm test &&
         npm run build &&

@@ -1,0 +1,87 @@
+use super::{protocol::MISMATCH, setup::Binding, Result};
+use serde_json::Value;
+use std::{
+    env, fs,
+    os::windows::process::CommandExt,
+    path::Path,
+    process::{Command, Stdio},
+};
+
+fn attach(b: &Binding, home: &Path, start: bool) -> Result<Value> {
+    b.verify()?;
+    let mut cli = Command::new(&b.exe);
+    cli.env_clear()
+        .current_dir(home)
+        .creation_flags(0x08000000)
+        .stdin(Stdio::null())
+        .stderr(Stdio::null());
+    for key in [
+        "SystemRoot",
+        "WINDIR",
+        "COMSPEC",
+        "PATH",
+        "PATHEXT",
+        "LOCALAPPDATA",
+        "APPDATA",
+        "TEMP",
+        "TMP",
+        "USERPROFILE",
+        "PROGRAMDATA",
+        "SYSTEMDRIVE",
+        "USERNAME",
+        "USERDOMAIN",
+        "PROGRAMFILES",
+        "PROGRAMFILES(X86)",
+    ] {
+        if let Some(value) = env::var_os(key) {
+            cli.env(key, value);
+        }
+    }
+    cli.env("HERMES_HOME", home)
+        .env("PYTHONUTF8", "1")
+        .env("PYTHONNOUSERSITE", "1")
+        .args([
+            "-p",
+            "default",
+            "gateway",
+            "attach",
+            "--json",
+            "--timeout",
+            if start { "45" } else { "5" },
+        ]);
+    if start {
+        cli.arg("--start");
+    }
+    let result = cli
+        .output()
+        .map_err(|_| "Unable to launch the approved Hermes executable.")?;
+    let data: Value = serde_json::from_slice(&result.stdout)
+        .map_err(|_| "Hermes returned an unsupported startup response. Check its installation.")?;
+    if result.status.success() != (data["state"] == "ready") {
+        return Err(MISMATCH.into());
+    }
+    Ok(data)
+}
+pub fn discover(b: &Binding, root: &Path) -> Result<(Value, String)> {
+    let home = root.join("hermes");
+    fs::create_dir_all(&home).map_err(|_| "Unable to prepare a private Atrium home.")?;
+    let physical = fs::canonicalize(&home).map_err(|_| MISMATCH)?;
+    if physical != fs::canonicalize(root).map_err(|_| MISMATCH)?.join("hermes") {
+        return Err(MISMATCH.into());
+    }
+    let mut data = attach(b, &home, false)?;
+    if data["state"] == "absent"
+        && b.automatic
+        && data["start_context"]["windows_service_session"] == false
+    {
+        data = attach(b, &home, true)?;
+    }
+    match data["state"].as_str() {
+        Some("ready") => Ok((data, home.to_string_lossy().into_owned())),
+        Some("absent") => {
+            Err("The isolated Hermes gateway is offline. Start it for Atrium and reconnect.".into())
+        }
+        Some("starting" | "draining") => Err("Hermes is changing state. Reconnecting…".into()),
+        _ => Err(MISMATCH.into()),
+    }
+}

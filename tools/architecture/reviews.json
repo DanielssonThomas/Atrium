@@ -1,0 +1,8 @@
+{
+  "src/libs/workspace/WorkspaceTemplate.svelte": {
+    "owner": "Workspace layout",
+    "cohesion": "The drawer, canvas, corner position, composer and compact history bounds respond to the same panels.",
+    "decision": "Keep responsive geometry and panel slots together. Setup, appearance, history, emblem and metrics own their own behavior.",
+    "reviewer": "Codex integration review"
+  }
+}

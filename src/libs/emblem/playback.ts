@@ -7,6 +7,7 @@ export function playback(canvas: HTMLCanvasElement, ring: HTMLElement) {
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   let scene: Scene;
   let frame = 0;
+  let rest: ReturnType<typeof setTimeout> | undefined;
   let last = 0;
   let time = 0;
   let progress = 0;
@@ -18,6 +19,7 @@ export function playback(canvas: HTMLCanvasElement, ring: HTMLElement) {
   let pixels = 0;
 
   function request() {
+    clearTimeout(rest);
     if (frame || document.hidden || !display || !pixels) return;
     frame = requestAnimationFrame(draw);
   }
@@ -51,11 +53,13 @@ export function playback(canvas: HTMLCanvasElement, ring: HTMLElement) {
       voice !== target ||
       compact !== Number(scene.compact) ||
       finish !== Number(music);
-    if (!reduced && (idle || moving)) request();
+    if (!reduced && moving) request();
+    else if (!reduced && idle) rest = setTimeout(request, 1000 / 24);
     else last = 0;
   }
 
   function suspend() {
+    clearTimeout(rest);
     cancelAnimationFrame(frame);
     last = frame = 0;
     waves = wave();
@@ -88,6 +92,7 @@ export function playback(canvas: HTMLCanvasElement, ring: HTMLElement) {
       media.removeEventListener('change', suspend);
       canvas.removeEventListener('webglcontextrestored', restore);
       resize.disconnect();
+      clearTimeout(rest);
       cancelAnimationFrame(frame);
       display?.dispose();
     },

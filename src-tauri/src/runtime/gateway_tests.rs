@@ -1,0 +1,207 @@
+//! In-process protocol peer. No installed launcher, model, credentials or desktop are used.
+use super::{journal::Journal, protocol::PROTOCOL, session::Session, socket::Socket, turn::Turn};
+use serde_json::{json, Value};
+use std::{
+    net::TcpListener,
+    path::Path,
+    sync::{Arc, Mutex},
+    thread,
+    time::Duration,
+};
+use tauri::ipc::{Channel, InvokeResponseBody};
+use tungstenite::{
+    handshake::server::{Request, Response},
+    Message,
+};
+
+fn hello() -> Value {
+    json!({"instance_id":"one","profile_id":"scope","authority_epoch":2,
+        "capabilities":["durable-admission-v1","event-replay-v1","local-cli-create-v1"],
+        "session_create":{"sources":["gui"]}})
+}
+
+fn peer(script: Vec<(&'static str, Value)>) -> (Socket, thread::JoinHandle<()>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let worker = thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        stream.set_nodelay(true).unwrap();
+        let mut ws = tungstenite::accept_hdr(stream, |req: &Request, mut res: Response| {
+            assert_eq!(
+                req.headers()["sec-websocket-protocol"],
+                format!("{PROTOCOL}, hermes-gateway-ticket.test")
+            );
+            res.headers_mut()
+                .insert("sec-websocket-protocol", PROTOCOL.parse().unwrap());
+            Ok(res)
+        })
+        .unwrap();
+        for (method, result) in [
+            ("runtime.describe", hello()),
+            ("client.capabilities", json!({})),
+        ]
+        .into_iter()
+        .chain(script)
+        {
+            if method == "event" {
+                ws.send(Message::Text(
+                    json!({"jsonrpc":"2.0","method":"event","params":result})
+                        .to_string()
+                        .into(),
+                ))
+                .unwrap();
+                continue;
+            }
+            let frame = ws.read().unwrap();
+            let req: Value = serde_json::from_str(frame.to_text().unwrap()).unwrap();
+            assert_eq!(req["method"], method);
+            if method == "session.detach" {
+                assert!(req["params"]["end_reason"].is_null());
+            }
+            if method == "prompt.submit" {
+                assert_eq!(req["params"]["text"], "question");
+            }
+            if result.is_null() {
+                return;
+            }
+            ws.send(Message::Text(
+                json!({"jsonrpc":"2.0","id":req["id"],"result":result})
+                    .to_string()
+                    .into(),
+            ))
+            .unwrap();
+        }
+    });
+    let mut endpoint = hello();
+    endpoint["runtime_protocol"] = json!(1);
+    endpoint["api_origin"] = json!(format!("http://{addr}"));
+    let socket = Socket::open(
+        json!({"endpoint":endpoint,"protocol":PROTOCOL,"ticket":"test",
+        "url":format!("ws://{addr}/api/ws")}),
+        "scope".into(),
+    )
+    .unwrap();
+    (socket, worker)
+}
+
+fn snapshot() -> Value {
+    json!({"session_id":"s","messages":[],"running":false,"prompts":[],"pending":[],
+       "last_sequence":0,"subscription_id":"sub","replay_epoch":"e","authority_epoch":2,
+       "info":{"profile_id":"scope","desktop_protocol":PROTOCOL,"model":"local",
+            "launch_request":{"provider":"custom","base_url":"http://127.0.0.1:11434/v1",
+                "model":"local","toolsets":[],"safe_mode":true}}})
+}
+fn turn(chunks: Arc<Mutex<Vec<String>>>) -> Turn {
+    Turn {
+        operation: uuid::Uuid::new_v4().to_string(),
+        session: "s".into(),
+        text: "question".into(),
+        updates: Channel::new(move |body| {
+            let InvokeResponseBody::Json(data) = body else {
+                panic!()
+            };
+            let msg: Value = serde_json::from_str(&data).unwrap();
+            chunks
+                .lock()
+                .unwrap()
+                .push(msg["text"].as_str().unwrap().into());
+            Ok(())
+        }),
+    }
+}
+
+#[test]
+fn lost_ack_never_causes_second_submit_on_reconnect() {
+    let db = Journal::open(Path::new(":memory:")).unwrap();
+    let (socket, worker) = peer(vec![
+        ("session.create", snapshot()),
+        ("prompt.submit", Value::Null),
+    ]);
+    let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
+    assert!(viewer
+        .submit(&db, turn(Default::default()), &Mutex::default())
+        .is_err());
+    worker.join().unwrap();
+    drop(viewer);
+    let (socket, worker) = peer(vec![("session.resume", snapshot())]);
+    let (_, state) = Session::attach(socket, "local", &db).unwrap();
+    assert!(state.uncertain);
+    assert_eq!(state.usage.settled, 0);
+    worker.join().unwrap();
+}
+
+#[test]
+fn replay_stream_and_settle_from_authoritative_history() {
+    let db = Journal::open(Path::new(":memory:")).unwrap();
+    let receipt = json!({"ref":{"session_id":"s","profile_id":"scope"},"admission_id":"a",
+        "status":"terminal","outcome":"completed","usage":{"input_tokens":100,"output_tokens":30}});
+    let mut started = receipt.clone();
+    started["status"] = json!("started");
+    let mut final_state = snapshot();
+    final_state["messages"] = json!([{"role":"user","text":"question"},{"role":"tool","text":"private"},
+        {"role":"assistant","text":"hidden","display_kind":"hidden"},{"role":"assistant","text":"answer","reasoning":"private"}]);
+    let event = |seq: u32, admission: &str, text: &str| {
+        (
+            "event",
+            json!({"type":"message.delta","session_id":"s",
+        "admission_id":admission,"seq":seq,"replay_epoch":"e","payload":{"text":text}}),
+        )
+    };
+    let (socket, worker) = peer(vec![
+        ("session.create", snapshot()),
+        ("prompt.submit", started),
+        event(1, "a", "an"),
+        event(1, "a", "duplicate"),
+        event(2, "other", "unrelated"),
+        event(3, "a", "swer"),
+        event(5, "a", "missing preceding event"),
+        ("prompt.receipt", receipt.clone()),
+        ("session.detach", json!({})),
+        ("session.resume", final_state),
+        ("prompt.receipt", receipt),
+    ]);
+    let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
+    let chunks = Arc::new(Mutex::new(Vec::new()));
+    let final_view = viewer
+        .submit(&db, turn(chunks.clone()), &Mutex::default())
+        .unwrap();
+    worker.join().unwrap();
+    assert_eq!(*chunks.lock().unwrap(), vec!["", "an", "answer"]);
+    assert_eq!(final_view.history.len(), 2);
+    assert_eq!(final_view.history[1].text, "answer");
+    assert_eq!(final_view.usage.tokens, Some(130));
+}
+
+#[test]
+fn restored_admission_can_only_stop_its_original_turn_and_waits_for_receipt() {
+    let db = Journal::open(Path::new(":memory:")).unwrap();
+    db.bind("session", "s").unwrap();
+    db.begin("original", "s", "question").unwrap();
+    db.admit("original", "a").unwrap();
+    let receipt = json!({"ref":{"session_id":"s","profile_id":"scope"},"admission_id":"a",
+        "status":"started"});
+    let mut done = receipt.clone();
+    done["status"] = json!("terminal");
+    done["outcome"] = json!("cancelled");
+    let (socket, worker) = peer(vec![
+        ("session.resume", snapshot()),
+        ("prompt.receipt", receipt.clone()),
+        ("prompt.cancel", receipt),
+        ("session.detach", json!({})),
+        ("session.resume", snapshot()),
+        ("prompt.receipt", done),
+    ]);
+    let (mut viewer, state) = Session::attach(socket, "local", &db).unwrap();
+    assert_eq!(state.pending.as_deref(), Some("original"));
+    assert!(viewer.stop_pending(&db, "different").is_err());
+    viewer.stop_pending(&db, "original").unwrap();
+    assert_eq!(db.usage().unwrap().settled, 0);
+    let state = viewer.refresh(&db).unwrap();
+    assert_eq!(state.outcome.as_deref(), Some("cancelled"));
+    assert!(state.pending.is_none());
+    assert_eq!(state.usage.tokens, None);
+    worker.join().unwrap();
+}

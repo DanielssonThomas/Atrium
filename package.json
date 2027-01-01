@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "check": "svelte-check --tsconfig ./tsconfig.json && biome lint src vite.config.ts",
-    "test": "node --test tools/gaming/score.test.mjs && vitest run src",
+    "test": "node --test tools/gaming/score.test.mjs && vitest run src --maxWorkers=2",
     "verify": "pwsh -NoProfile -File tools/verify.ps1"
   },
   "dependencies": {
@@ -15,6 +15,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2",
     "@sveltejs/vite-plugin-svelte": "^6",
+    "jsdom": "^26.1.0",
     "prettier": "^3",
     "prettier-plugin-svelte": "^3",
     "svelte": "^5",

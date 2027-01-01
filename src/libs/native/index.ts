@@ -1,5 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
+export { runtime, labMode, type Runtime } from './runtime';
+export type { Setup, Snapshot, Progress, Line, Usage } from './wire';
 
 export type Rect = { x: number; y: number; width: number; height: number };
 export type View = 'a' | 'b';

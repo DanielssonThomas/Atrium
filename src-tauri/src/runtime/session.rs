@@ -1,0 +1,151 @@
+use super::{
+    journal::Journal,
+    launch,
+    protocol::{check_receipt, field, MISMATCH, PROTOCOL},
+    setup::Binding,
+    socket::Socket,
+    wire::{Line, Snapshot},
+    Result,
+};
+use serde_json::{json, Value};
+use std::path::Path;
+use uuid::Uuid;
+
+const LOCAL: &str = "http://127.0.0.1:11434/v1";
+pub struct Session {
+    pub socket: Socket,
+    pub id: String,
+    pub epoch: String,
+    pub seq: u64,
+    subscription: String,
+    model: String,
+}
+impl Session {
+    pub fn connect(root: &Path, b: &Binding, db: &Journal) -> Result<(Self, Snapshot)> {
+        let (data, profile) = launch::discover(b, root)?;
+        Self::attach(Socket::open(data, profile)?, &b.model, db)
+    }
+    pub(super) fn attach(
+        mut socket: Socket,
+        model: &str,
+        db: &Journal,
+    ) -> Result<(Self, Snapshot)> {
+        let snapshot = if let Some(id) = db.get("session")? {
+            socket.rpc("session.resume", json!({"session_id":id}), &mut |_| {})?
+        } else {
+            let request = db
+                .get("request")?
+                .unwrap_or_else(|| Uuid::new_v4().to_string());
+            db.bind("request", &request)?;
+            socket.rpc("session.create",json!({"request_id":request,"source":"gui","safe_mode":true,
+       "model":model,"provider":"custom","base_url":LOCAL,"toolsets":[],"follow_profile_config":false}),&mut |_|{})?
+        };
+        let id = field(&snapshot, "session_id")?.to_owned();
+        let mut view = Session {
+            socket,
+            id,
+            model: model.to_owned(),
+            epoch: String::new(),
+            seq: 0,
+            subscription: String::new(),
+        };
+        view.check(&snapshot)?;
+        db.bind("session", &view.id)?;
+        let state = view.project(db, snapshot)?;
+        Ok((view, state))
+    }
+    fn check(&self, v: &Value) -> Result<()> {
+        let info = &v["info"];
+        let route = &info["launch_request"];
+        if v["session_id"] != self.id
+            || info["profile_id"] != self.socket.profile
+            || info["desktop_protocol"] != PROTOCOL
+            || route["model"] != self.model
+            || route["provider"] != "custom"
+            || route["base_url"] != LOCAL
+            || route["safe_mode"] != true
+            || route["toolsets"] != json!([])
+            || (info["model"].is_string() && info["model"] != self.model)
+        {
+            return Err(MISMATCH.into());
+        }
+        Ok(())
+    }
+    pub fn refresh(&mut self, db: &Journal) -> Result<Snapshot> {
+        if !self.subscription.is_empty() {
+            self.socket.rpc(
+                "session.detach",
+                json!({"session_id":self.id,"subscription_id":self.subscription}),
+                &mut |_| {},
+            )?;
+            self.subscription.clear();
+        }
+        let v = self
+            .socket
+            .rpc("session.resume", json!({"session_id":self.id}), &mut |_| {})?;
+        self.check(&v)?;
+        self.project(db, v)
+    }
+    fn project(&mut self, db: &Journal, v: Value) -> Result<Snapshot> {
+        self.epoch = field(&v, "replay_epoch")?.into();
+        self.seq = v["last_sequence"].as_u64().ok_or(MISMATCH)?;
+        self.subscription = field(&v, "subscription_id")?.into();
+        let history = v["messages"]
+            .as_array()
+            .ok_or(MISMATCH)?
+            .iter()
+            .filter_map(|row| {
+                let role = row["role"].as_str()?;
+                if !matches!(role, "assistant" | "user") || row["display_kind"] == "hidden" {
+                    return None;
+                }
+                let text = row["text"].as_str().or_else(|| row["content"].as_str())?;
+                Some(Line {
+                    role: role.to_owned(),
+                    text: text.to_owned(),
+                })
+            })
+            .collect();
+        let mut uncertain = false;
+        let mut pending = None;
+        let mut outcome = None;
+        if let Some((id, admission)) = db.pending(&self.id)? {
+            if let Some(a) = admission {
+                let r = self.socket.rpc(
+                    "prompt.receipt",
+                    json!({"session_id":self.id,"admission_id":a,"include_result":true}),
+                    &mut |_| {},
+                )?;
+                check_receipt(&r, &self.socket.profile, &self.id, Some(&a))?;
+                match field(&r, "status")? {
+                    "terminal" => {
+                        let status = field(&r, "outcome")?;
+                        db.settle(&self.id, &a, status, &r["usage"])?;
+                        outcome = Some(status.into())
+                    }
+                    "started" | "queued" => pending = Some(id),
+                    _ => uncertain = true,
+                }
+            } else {
+                uncertain = true
+            }
+        }
+        let decisions = ["prompts", "open_requests"]
+            .iter()
+            .filter_map(|k| v[*k].as_array())
+            .map(Vec::len)
+            .sum::<usize>() as u32;
+        Ok(Snapshot {
+            session: self.id.clone(),
+            model: self.model.clone(),
+            history,
+            pending,
+            running: v["running"].as_bool().ok_or(MISMATCH)?
+                || !v["pending"].as_array().ok_or(MISMATCH)?.is_empty(),
+            uncertain,
+            decisions,
+            outcome,
+            usage: db.usage()?,
+        })
+    }
+}

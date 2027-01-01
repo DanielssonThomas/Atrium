@@ -1,31 +1,23 @@
 import type { Services } from '../native';
-import type { WakeControls } from './controls';
+import type { WakeControls, WakeInput } from './controls';
 import { Stream } from './stream';
 import { Calibration } from './calibration.svelte';
 
 export type WakeConfig = { engine: Services['wake']; profile: string; name: string };
-interface Input {
-  devices: MediaDeviceInfo[];
-  selected: string;
-  readonly deviceId: string;
-  monitor(callback: (samples: number[]) => void): Promise<void>;
-  close(): number[];
-  forget(): void;
-}
 export class Wake implements WakeControls {
   enabled = $state(false);
   longer = $state(false);
   status = $state('Off');
   busy = $state(false);
   calibrating = $state(false);
-  hits = $state(0);
+  private detections = $state({ scope: '', count: 0 });
   testing = $state(false);
   private stream?: Stream;
   private timer?: ReturnType<typeof setTimeout>;
   private calibration = new Calibration(() => this.identity);
   constructor(
     private config: WakeConfig,
-    private mic: Input,
+    private mic: WakeInput,
     private allowed: () => boolean,
     private request: () => void,
   ) {}
@@ -46,6 +38,9 @@ export class Wake implements WakeControls {
   }
   get scope() {
     return `${this.identity}#${this.calibration.revision}`;
+  }
+  get hits() {
+    return this.detections.scope === this.scope ? this.detections.count : 0;
   }
   get available() {
     return this.allowed();
@@ -77,9 +72,14 @@ export class Wake implements WakeControls {
   private async open(example: boolean) {
     this.busy = true;
     this.status = 'Preparing local detector…';
+    let input = '';
     const detector = new Stream(
       this.config.engine,
-      (peak) => this.hit(peak),
+      (peak) => {
+        if (!input || input !== this.mic.selected || input !== this.mic.deviceId)
+          return this.disable('Microphone changed. Select the input and try again.');
+        this.hit(peak);
+      },
       () => this.disable('Wake stopped. Detector unavailable or too far behind.'),
     );
     this.stream = detector;
@@ -95,6 +95,7 @@ export class Wake implements WakeControls {
         this.mic.deviceId !== this.mic.selected
       )
         return this.disable('Select a specific microphone above, then try again.');
+      input = this.mic.deviceId;
       this.busy = example;
       this.status = example ? `Say “${this.phrase}” now` : `Listening for “${this.phrase}”`;
       if (this.testing) this.status = 'Detector test active · requests off';
@@ -115,7 +116,7 @@ export class Wake implements WakeControls {
       return;
     }
     if (this.busy || !this.enabled || peak < this.calibration.floor) return;
-    this.hits++;
+    this.detections = { scope: this.scope, count: this.hits + 1 };
     if (this.testing) return;
     const active = this.stream;
     this.status = 'Name detected';

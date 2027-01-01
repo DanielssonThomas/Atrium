@@ -51,7 +51,7 @@ export const services = {
   wake: {
     start: (id: string, phrase: string) => invoke<void>('start_wake', { id, phrase }),
     stop: (id: string) => invoke<void>('stop_wake', { id }),
-    frame: (id: string, samples: number[]) => invoke<boolean>('wake_frame', { id, samples }),
+    frame: (id: string, samples: number[]) => invoke<number | null>('wake_frame', { id, samples }),
     reveal: () => invoke<void>('reveal_workspace'),
   },
   createRuntime,

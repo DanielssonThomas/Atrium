@@ -50,6 +50,28 @@ impl Gate {
         result
     }
 }
+// Measure only this gate's speech segment, excluding synthetic padding.
+pub(super) fn peak_rms(audio: &[f32]) -> u16 {
+    let speech = &audio[BEFORE..audio.len() - QUIET - TAIL];
+    let energy = speech
+        .chunks(1024)
+        .map(|frame| frame.iter().map(|sample| sample * sample).sum::<f32>())
+        .fold(0.0, f32::max);
+    // A partial final frame is zero-padded.
+    ((energy / 1024.0).sqrt() * 32768.0).round() as u16
+}
+
+#[test]
+fn rms_excludes_previous_loud_audio_and_survives_callback_boundaries() {
+    let mut gate = Gate::default();
+    for level in [16000i16, 500, i16::MIN] {
+        assert!(gate.accept(&[level; 723]).is_none());
+        assert!(gate.accept(&[level; 1000]).is_none());
+        let clip = gate.accept(&[0; QUIET]).unwrap();
+        assert_eq!(peak_rms(&clip), level.unsigned_abs());
+    }
+}
+
 // Reject mentions inside a longer turn. The model timestamps mark token onsets,
 // so the final syllable needs more slack than the leading edge.
 pub(super) fn standalone(times: &[f32], length: usize, padding: usize) -> bool {

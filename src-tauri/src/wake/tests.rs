@@ -31,7 +31,9 @@ fn synthetic_wakes_if_supplied() {
                 .map(|pair| i16::from_le_bytes(*pair)),
         );
         samples.extend([0; 16000]);
-        let hit = samples.chunks(1024).any(|frame| detector.feed(frame));
+        let hit = samples
+            .chunks(1024)
+            .any(|frame| detector.feed(frame).is_some());
         println!("{name} / {clip} -> {hit}");
         if hit != expected {
             misses.push((name, clip));
@@ -78,7 +80,7 @@ fn noisy_variations_if_supplied() {
                     .collect::<Vec<_>>();
                 let mut hits = 0;
                 for frame in noisy.chunks(1024) {
-                    hits += usize::from(detector.feed(frame));
+                    hits += usize::from(detector.feed(frame).is_some());
                 }
                 assert_eq!(
                     hits,

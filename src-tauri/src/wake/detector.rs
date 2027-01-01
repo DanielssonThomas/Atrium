@@ -103,16 +103,17 @@ impl Detector {
         })
     }
 
-    pub fn feed(&mut self, pcm: &[i16]) -> bool {
-        let Some(mut audio) = self.gate.accept(pcm) else {
-            return false;
-        };
+    // None is no match. A match carries the loudest 64 ms RMS in this
+    // utterance, in PCM units. The acoustic confidence gate stays independent.
+    pub fn feed(&mut self, pcm: &[i16]) -> Option<u16> {
+        let mut audio = self.gate.accept(pcm)?;
         let stream = self.spotter.create_stream();
         let padding = if self.short { super::gate::BEFORE } else { 0 };
         if self.short {
             stream.accept_waveform(16000, &[0.; super::gate::BEFORE]);
         }
         stream.accept_waveform(16000, &audio);
+        let peak = super::gate::peak_rms(&audio);
         audio.fill(0.0);
         while self.spotter.is_ready(&stream) {
             self.spotter.decode(&stream);
@@ -121,9 +122,9 @@ impl Detector {
                     && super::gate::standalone(&r.timestamps, audio.len(), padding)
             }) {
                 self.spotter.reset(&stream);
-                return true;
+                return Some(peak);
             }
         }
-        false
+        None
     }
 }

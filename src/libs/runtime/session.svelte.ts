@@ -1,3 +1,4 @@
+import { Reconnect } from './reconnect.svelte';
 import type { Runtime, Setup, Snapshot } from '../native';
 
 type Connection = 'checking' | 'setup' | 'connecting' | 'ready' | 'offline';
@@ -14,9 +15,22 @@ export class Conversation {
   issue = $state('');
   private disposed = false;
   private busy = $state(false);
-  private attempts = 0;
-  private timer?: ReturnType<typeof setTimeout>;
+  private refreshDue = false;
+  private reconnect = new Reconnect(() => {
+    if (this.busy) this.refreshDue = true;
+    else void this.connect();
+  });
   private api: Runtime;
+  constructor(api: Runtime) {
+    this.api = api;
+  }
+  get retrySeconds() {
+    return this.reconnect.seconds;
+  }
+  wake() {
+    if (this.retrySeconds || (this.phase === 'ready' && this.active && !this.snapshot?.uncertain))
+      void this.connect();
+  }
   async clearUsage() {
     if (this.busy || this.operation) throw new Error('Wait for the current operation to finish.');
     this.busy = true;
@@ -26,15 +40,16 @@ export class Conversation {
       if (this.snapshot) this.snapshot = { ...this.snapshot, usage };
     } finally {
       this.busy = false;
-      if (this.active) this.retry(2500);
+      if (this.refreshDue) {
+        this.refreshDue = false;
+        void this.connect();
+      }
     }
-  }
-  constructor(api: Runtime) {
-    this.api = api;
   }
   get canSend() {
     const s = this.snapshot;
     return (
+      !this.disposed &&
       !!s &&
       this.modelAvailable &&
       !this.busy &&
@@ -58,6 +73,7 @@ export class Conversation {
   }
   get label() {
     if (this.phase === 'offline') return 'Disconnected';
+    if (this.phase === 'connecting') return 'Connecting';
     if (this.snapshot?.uncertain) return 'Unconfirmed turn';
     if (this.snapshot?.decisions) return 'Decision pending';
     if (this.stopping) return 'Stopping';
@@ -67,13 +83,8 @@ export class Conversation {
     return {
       checking: 'Checking local setup',
       setup: 'Set up local AI',
-      connecting: 'Connecting',
       ready: 'Connected',
     }[this.phase];
-  }
-  private retry(delay: number) {
-    clearTimeout(this.timer);
-    if (!this.disposed) this.timer = setTimeout(() => void this.connect(), delay);
   }
   private failed(error: unknown) {
     if (this.disposed) return;
@@ -81,32 +92,31 @@ export class Conversation {
     this.submitted = this.partial = '';
     this.phase = 'offline';
     this.issue = String(error);
-    if (/mismatch|restore the original|declined|unsupported/i.test(this.issue)) return;
-    if (this.attempts < 6)
-      this.retry(Math.min(30000, 1000 * 2 ** this.attempts++) * (0.85 + Math.random() * 0.3));
+    this.reconnect.failed(this.issue);
   }
   private accept(s: Snapshot) {
     this.snapshot = s;
     this.phase = 'ready';
     this.issue = '';
-    this.attempts = 0;
     this.partial = this.submitted = '';
     this.admitted = false;
     if (!s.pending && !s.running) this.stopping = false;
-    if ((s.pending || s.running) && !s.uncertain) this.retry(2500);
+    this.reconnect.restored(this.active && !s.uncertain);
   }
   async connect() {
     if (this.disposed || this.busy || this.operation) return;
     this.busy = true;
-    clearTimeout(this.timer);
+    this.reconnect.clear();
     try {
-      this.setup = await this.api.inspect();
+      const setup = await this.api.inspect();
       if (this.disposed) return;
-      if (!this.setup.selected) {
+      this.setup = setup;
+      if (!setup.selected) {
+        this.issue = '';
         this.phase = 'setup';
         return;
       }
-      this.phase = 'connecting';
+      if (this.phase !== 'ready') this.phase = 'connecting';
       const snapshot = await this.api.resume();
       if (!this.disposed) this.accept(snapshot);
     } catch (error) {
@@ -117,6 +127,7 @@ export class Conversation {
   }
   async configure(model: string, automatic: boolean) {
     if (!this.setup?.launcher || this.setup.selected || this.busy) return;
+    this.reconnect.clear();
     this.busy = true;
     this.issue = '';
     this.phase = 'connecting';
@@ -132,7 +143,7 @@ export class Conversation {
     await this.connect();
   }
   async send(text: string) {
-    if (this.disposed || !this.canSend || !this.snapshot || !text.trim() || this.busy) return;
+    if (!this.canSend || !this.snapshot || !text.trim()) return;
     const id = crypto.randomUUID();
     this.operation = id;
     this.submitted = text;
@@ -167,6 +178,6 @@ export class Conversation {
   }
   dispose() {
     this.disposed = true;
-    clearTimeout(this.timer);
+    this.reconnect.clear();
   }
 }

@@ -121,3 +121,76 @@ it('preserves a newer draft when the previous message is admitted', async () => 
   expect(session.snapshot?.history).toHaveLength(1);
   session.dispose();
 });
+function recovery() {
+  vi.useFakeTimers();
+  const api = adapter();
+  return { api, session: new Conversation(api) };
+}
+
+it('continues capped recovery beyond six attempts with a visible countdown and no dispatch', async () => {
+  const random = vi.spyOn(Math, 'random').mockReturnValue(0.999);
+  const { api, session } = recovery();
+  try {
+    await session.connect();
+    session.draft = 'keep this';
+    api.resume.mockRejectedValue('temporary loss');
+    await session.connect();
+    expect(session.label).toBe('Disconnected');
+    expect(session.retrySeconds).toBe(2);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(session.retrySeconds).toBe(1);
+    await vi.advanceTimersByTimeAsync(140000);
+    expect(api.resume.mock.calls.length).toBeGreaterThan(8);
+    expect(session.retrySeconds).toBeLessThanOrEqual(30);
+    api.resume.mockResolvedValue(snapshot);
+    await vi.advanceTimersByTimeAsync(30000);
+    expect(session.canSend).toBe(true);
+    expect(session.draft).toBe('keep this');
+    expect(vi.getTimerCount()).toBe(0);
+    expect(api.submit).not.toHaveBeenCalled();
+    expect(api.cancel).not.toHaveBeenCalled();
+  } finally {
+    random.mockRestore();
+    session.dispose();
+  }
+});
+
+it('ignores automatic wake events after a binding mismatch until explicit reconnect', async () => {
+  const { api, session } = recovery();
+  api.resume.mockRejectedValueOnce('Hermes identity or protocol mismatch');
+  await session.connect();
+  session.wake();
+  await vi.advanceTimersByTimeAsync(60000);
+  expect(api.resume).toHaveBeenCalledTimes(1);
+  expect(vi.getTimerCount()).toBe(0);
+  await session.connect();
+  expect(session.canSend).toBe(true);
+  session.dispose();
+});
+
+it('resumes promptly on wake and keeps polling the original pending turn until settled', async () => {
+  const { api, session } = recovery();
+  api.resume.mockRejectedValueOnce('lost').mockResolvedValueOnce({ ...snapshot, pending: 'saved' });
+  await session.connect();
+  session.wake();
+  session.wake();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(api.resume).toHaveBeenCalledTimes(2);
+  expect(session.stoppable).toBe('saved');
+  await vi.advanceTimersByTimeAsync(2500);
+  expect(session.canSend).toBe(true);
+  session.dispose();
+});
+
+it('retains the retry when usage maintenance spans the connection deadline', async () => {
+  const { api, session } = recovery();
+  api.resume.mockRejectedValueOnce('lost');
+  await session.connect();
+  api.clearUsage.mockImplementationOnce(async () => {
+    await vi.advanceTimersByTimeAsync(2000);
+    return usage;
+  });
+  await session.clearUsage();
+  expect(api.resume).toHaveBeenCalledTimes(2);
+  session.dispose();
+});

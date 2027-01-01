@@ -14,10 +14,20 @@
 <p>
   Atrium uses a separate Hermes home for your messages. Closing the window leaves accepted work with Hermes.
 </p>
+{#if session.phase === 'offline'}
+  {#if session.retrySeconds}
+    <p>Disconnected. Retrying in {session.retrySeconds} s.</p>
+  {:else}
+    <p>Automatic retries paused. Resolve the connection issue below, then try again.</p>
+  {/if}
+  {#if session.active}<p>
+      The last turn was in progress. Reconnecting checks its status without sending it again.
+    </p>{/if}
+{/if}
 {#if setup?.launcher}
   <small>Hermes launcher</small>
   <code>{setup.launcher}</code>
-{:else}
+{:else if setup}
   <p>
     Install Hermes for Windows or set HERMES_HOME to the directory containing bin\hermes.exe, then refresh.
   </p>
@@ -56,11 +66,17 @@
 {/if}
 {#if session.issue}<p role="alert">{session.issue}</p>{/if}
 {#if session.snapshot?.uncertain}<p>
-    Hermes has not confirmed the last submission. Sending is locked to prevent duplication. Check the original
-    session before continuing.
+    The last submission is unconfirmed. Sending is locked to prevent a duplicate. Check the original session
+    in Hermes, then reconnect to check its status.
   </p>{/if}
 <ButtonAtom disabled={busy} onclick={() => session.connect()}
-  >{busy ? 'Connecting…' : setup?.selected ? 'Reconnect' : 'Refresh'}</ButtonAtom
+  >{busy
+    ? 'Connecting…'
+    : session.retrySeconds
+      ? 'Retry now'
+      : setup?.selected
+        ? 'Reconnect'
+        : 'Refresh'}</ButtonAtom
 >
 
 <style>

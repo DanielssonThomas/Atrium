@@ -6,18 +6,15 @@
   let { runtime }: { runtime: Runtime } = $props();
   const session = new Conversation(untrack(() => runtime));
   onMount(() => {
-    const resume = () => {
-      if (session.phase === 'offline') void session.connect();
-    };
-    window.addEventListener('online', resume);
-    window.addEventListener('focus', resume);
     void session.connect();
-    return () => {
-      session.dispose();
-      window.removeEventListener('online', resume);
-      window.removeEventListener('focus', resume);
-    };
+    return () => session.dispose();
   });
 </script>
 
+<svelte:window ononline={() => session.wake()} onfocus={() => session.wake()} />
+<svelte:document
+  onvisibilitychange={() => {
+    if (!document.hidden) session.wake();
+  }}
+/>
 <WorkspaceTemplate {session} />

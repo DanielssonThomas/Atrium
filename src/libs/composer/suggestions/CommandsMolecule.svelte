@@ -6,9 +6,13 @@
     active,
     onChoose,
   }: { commands: Command[]; active: number; onChoose: (command: Command) => void } = $props();
+  let list: HTMLUListElement;
+  $effect(() => {
+    list.children[active]?.scrollIntoView?.({ block: 'nearest' });
+  });
 </script>
 
-<ul aria-label="Commands">
+<ul bind:this={list} aria-label="Commands">
   {#each commands as command, index (command.name)}
     <li>
       <ButtonAtom aria-current={index === active ? 'true' : undefined} onclick={() => onChoose(command)}>
@@ -20,6 +24,9 @@
 
 <style>
   ul {
+    max-height: min(30vh, 15rem);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
     list-style: none;
     padding: 0;
     margin: 0;

@@ -84,6 +84,7 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
       notes: [],
     })),
     forgetCounts: vi.fn(),
+    readSkills: vi.fn(async () => []),
     playbackSource: { start: vi.fn() },
     speech: { prepare: vi.fn(), release: vi.fn(), transcribe: vi.fn() },
   };

@@ -37,7 +37,21 @@ pub(super) fn empty_conversation(
             }
         };
         drop(first);
-        let (_, resumed) = Session::connect(root, b, db)?;
+        let (mut viewer, resumed) = Session::connect(root, b, db)?;
+        if b.automatic && b.provider == super::wire::Provider::Hermes {
+            let list = viewer.skill_names(db, &resumed.session)?;
+            if !list.iter().any(|name| name == "atrium-fixture") {
+                return Err("Missing synthetic skill from the isolated profile".into());
+            }
+            let expanded =
+                viewer.expand_skill(db, "/atrium-fixture \"quoted input\"\nsecond line")?;
+            if !expanded.contains("Synthetic fixture marker")
+                || !expanded.contains("\"quoted input\"\nsecond line")
+            {
+                return Err("Skill arguments or content did not round-trip.".into());
+            }
+            eprintln!("Verified isolated skill catalog, completion and text expansion without prompt submission");
+        }
         if state.session != resumed.session || state.model != b.model || !resumed.history.is_empty()
         {
             return Err("Failed to resume the same empty conversation".into());

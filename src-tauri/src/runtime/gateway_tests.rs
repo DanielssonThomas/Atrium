@@ -1,4 +1,5 @@
 //! In-process protocol peer. No installed launcher, model, credentials or desktop are used.
+mod skills;
 mod transition;
 use super::{journal::Journal, protocol::PROTOCOL, session::Session, socket::Socket, turn::Turn};
 use serde_json::{json, Value};
@@ -59,7 +60,20 @@ fn peer(script: Vec<(&'static str, Value)>) -> (Socket, thread::JoinHandle<()>) 
             }
             let frame = ws.read().unwrap();
             let req: Value = serde_json::from_str(frame.to_text().unwrap()).unwrap();
+            if method == "fixture.lost_skill_ack" {
+                assert_eq!(req["method"], "prompt.submit");
+                assert_eq!(req["params"]["text"], skills::DRAFT);
+                assert_eq!(req["params"]["api_text"], "Expanded skill instructions");
+                assert_eq!(req["params"]["session_id"], "s");
+                return;
+            }
             assert_eq!(req["method"], method);
+            if method == "command.dispatch" {
+                assert_eq!(
+                    req["params"],
+                    json!({"session_id":"s","name":"example","arg":"\"quoted text\"\nsecond line "})
+                );
+            }
             if result == json!({"fixture":"internal"}) {
                 assert_eq!(method, "session.create");
                 interrupted = Some(req["params"].clone());

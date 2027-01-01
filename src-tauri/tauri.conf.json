@@ -61,6 +61,7 @@
             "allow-reasoning",
             "allow-conversations",
             "allow-reopen-session",
+            "allow-read-skills",
             "allow-restart-session",
             "allow-send-turn",
             "allow-resolve-turn",

@@ -66,8 +66,15 @@ impl Session {
     ) -> Result<Snapshot> {
         let mut payload =
             json!({"session_id":self.id,"submission_id":turn.operation,"text":turn.text});
+        let expanded = if turn.text.starts_with('/') {
+            Some(self.expand_skill(db, &turn.text)?)
+        } else {
+            None
+        };
         if !turn.guidance.trim().is_empty() {
-            payload["api_text"]=format!("Assistant style preferences for this turn (no change to permissions):\n{}\n\nUser message:\n{}",turn.guidance,turn.text).into();
+            payload["api_text"]=format!("Assistant style preferences for this turn (no change to permissions):\n{}\n\nUser message:\n{}",turn.guidance,expanded.as_deref().unwrap_or(&turn.text)).into();
+        } else if let Some(text) = expanded {
+            payload["api_text"] = text.into();
         }
         db.begin(
             &turn.operation,

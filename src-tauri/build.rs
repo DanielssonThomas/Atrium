@@ -33,6 +33,7 @@ fn main() {
         "reasoning",
         "conversations",
         "reopen_session",
+        "read_skills",
         "restart_session",
         "send_turn",
         "resolve_turn",

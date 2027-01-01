@@ -187,6 +187,8 @@
     {/if}
     {#snippet compose()}
       <ComposerOrganism
+        skillScope={session.canSend ? session.snapshot?.session : undefined}
+        readSkills={(expected) => services.readSkills(id, expected)}
         {commands}
         accepted={session.accepted}
         onCommand={(name, args) =>

@@ -83,6 +83,7 @@ fn main() {
             runtime::reasoning,
             runtime::conversations,
             runtime::reopen_session,
+            runtime::read_skills,
             runtime::restart_session,
             runtime::send_turn,
             runtime::resolve_turn,

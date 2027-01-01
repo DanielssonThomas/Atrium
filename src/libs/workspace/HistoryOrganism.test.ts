@@ -36,6 +36,9 @@ function render() {
       };
     },
     submitted: 'Current request',
+    get issue() {
+      return state.get('issue') ?? '';
+    },
     get partial() {
       return state.get('partial');
     },
@@ -53,6 +56,14 @@ function render() {
   }
   return { target, input, search, state, history };
 }
+
+it('surfaces a rejected skill request without inserting it in the transcript', () => {
+  const { target, state } = render();
+  state.set('issue', 'Hermes could not verify this skill.');
+  flushSync();
+  expect(target.querySelector('[role=alert]')?.textContent).toContain('verify this skill');
+  expect(target.querySelector('[role=log]')?.textContent).not.toContain('verify this skill');
+});
 
 it('keeps conversations discoverable while the current session has decisions', () => {
   const { target } = render();

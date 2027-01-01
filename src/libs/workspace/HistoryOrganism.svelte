@@ -38,6 +38,11 @@
     {/key}
   {/if}
   <HistorySearchMolecule bind:query count={matches.length} />
+  {#if session.issue}
+    <p role="alert">{session.issue}</p>
+  {:else if session.snapshot?.uncertain}
+    <p role="alert">Delivery is unconfirmed. Review the original turn in Connection before trying again.</p>
+  {/if}
   <section bind:this={log} aria-label="Conversation history" role="log">
     {#each matches as line}
       <article class={{ own: line.role === 'user' }}>

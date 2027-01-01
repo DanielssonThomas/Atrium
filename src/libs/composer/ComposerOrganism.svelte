@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { discoverSkills, type ReadSkills } from './suggestions/skills.svelte';
   import { ButtonAtom } from '../ui/button';
   import AttachmentMolecule from './attachments/AttachmentMolecule.svelte';
   import { formatAttachments, readAttachment, type StagedFile } from './attachments/attachments';
@@ -13,6 +14,8 @@
     commands = [],
     onCommand,
     accepted,
+    readSkills,
+    skillScope,
   }: {
     draft: string;
     disabled: boolean;
@@ -21,17 +24,28 @@
     commands?: Command[];
     onCommand?: (name: string, args: string) => boolean | undefined;
     accepted?: string;
+    skillScope?: string;
+    readSkills?: ReadSkills;
   } = $props();
   let files: StagedFile[] = $state([]);
   let nextId = 0;
   let pending = $state(0);
   let error = $state('');
   let active = $state(0);
-  let dismissed = $state('');
+  let dismissed = $state<{ draft: string; scope?: string }>();
   let submittedIds: number[] | undefined = $state();
   let atSubmission = $state<string>();
-  let matches = $derived(dismissed === draft ? [] : commandMatches(draft, commands));
-  const unavailable = $derived(disabled && !(onCommand && draft.startsWith('/')));
+  let editor: HTMLTextAreaElement;
+  const scope = $derived(draft.startsWith('/') ? skillScope : undefined);
+  const skills = discoverSkills(
+    () => scope,
+    () => readSkills,
+  );
+  const catalog = $derived([...commands, ...skills.choices(commands)]);
+  const parsed = $derived(parseCommand(draft, catalog));
+  const hidden = $derived(dismissed?.draft === draft && dismissed.scope === scope);
+  const matches = $derived(hidden ? [] : commandMatches(draft, catalog));
+  const unavailable = $derived(disabled && !(onCommand && draft.startsWith('/') && !parsed?.command?.skill));
 
   $effect(() => {
     if (submittedIds && (accepted === undefined ? !draft : accepted !== atSubmission)) {
@@ -52,29 +66,35 @@
     pending -= selected.length;
   }
   function choose(command: Command) {
-    draft = '/' + command.name + ' ';
+    editor.focus();
+    draft = `/${command.name} `;
     error = '';
     active = 0;
   }
   function submit() {
     if (unavailable || !draft.trim() || pending || files.some((file) => file.error)) return;
-    const parsed = parseCommand(draft, commands);
     if (draft.startsWith('/')) {
-      if (!parsed?.command || !onCommand) {
-        error = 'Unknown command';
+      if (!parsed?.command || (!parsed.command.skill && !onCommand)) {
+        error = hidden || !skills.status ? 'Unknown command' : '';
         return;
       }
       if (files.length) {
         error = 'Remove staged files before running a command';
         return;
       }
-      if (onCommand(parsed.command.name, parsed.args) === false) {
-        error = 'This local command accepts no arguments.';
+      if (parsed.command.skill && parsed.args.trimStart().startsWith('/')) {
+        error = 'Run one skill at a time.';
         return;
       }
-      draft = '';
-      error = '';
-      return;
+      if (!parsed.command.skill) {
+        if (onCommand?.(parsed.command.name, parsed.args) === false) {
+          error = 'This local command accepts no arguments.';
+          return;
+        }
+        draft = '';
+        error = '';
+        return;
+      }
     }
     error = '';
     const text = files.length ? draft + '\n\n' + formatAttachments(files) : draft;
@@ -93,9 +113,9 @@
   }
   function handleKeydown(event: KeyboardEvent) {
     if (event.isComposing || event.keyCode === 229) return;
-    if (matches.length && event.key === 'Escape') {
+    if (draft.startsWith('/') && event.key === 'Escape') {
       event.preventDefault();
-      dismissed = draft;
+      dismissed = { draft, scope };
       return;
     }
     if (matches.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
@@ -103,8 +123,7 @@
       active = (active + (event.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
     } else if (
       matches.length &&
-      (event.key === 'Tab' ||
-        (event.key === 'Enter' && !event.shiftKey && !parseCommand(draft, commands)?.command))
+      (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey && !parsed?.command))
     ) {
       event.preventDefault();
       choose(matches[active % matches.length]);
@@ -128,18 +147,29 @@
   }}
 >
   <div class="content">
-    {#if matches.length}<CommandsMolecule commands={matches} {active} onChoose={choose} />{/if}
+    {#if matches.length}<CommandsMolecule
+        commands={matches}
+        active={active % matches.length}
+        onChoose={choose}
+      />{/if}
     {#if files.length}<AttachmentMolecule
         {files}
         onRemove={(id) => (files = files.filter((file) => file.id !== id))}
       />{/if}
+    {#if !hidden && skills.status}<p role="status">{skills.status}</p>{/if}
     {#if pending}<p role="status">Reading files…</p>{/if}
     {#if error}<p role="alert">{error}</p>{/if}
     <textarea
       aria-label="Message"
       placeholder={'Ask ' + assistant}
       rows="1"
+      bind:this={editor}
       bind:value={draft}
+      oninput={() => {
+        dismissed = undefined;
+        active = 0;
+        error = '';
+      }}
       onkeydown={handleKeydown}
       onpaste={(event) => {
         if (event.clipboardData?.files.length) {

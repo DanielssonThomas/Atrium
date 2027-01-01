@@ -52,6 +52,11 @@ fn installed_local_router_if_requested() {
             std::env::var_os("ATRIUM_CROSS_SMOKE").is_some(),
         )?;
         let b = setup::binding(&db)?.ok_or(FAILED)?;
+        if b.automatic {
+            let dir=launch::home(&b,&root)?.join("skills/atrium-fixture");
+            fs::create_dir_all(&dir).map_err(|_|FAILED)?;
+            fs::write(dir.join("SKILL.md"),"---\nname: atrium-fixture\ndescription: Check synthetic arguments.\n---\nSynthetic fixture marker\n").map_err(|_|FAILED)?;
+        }
         if !b.automatic {
             let attach = launch::discover(&b, &root);
             if !matches!(&attach, Err(message) if message.contains("gateway is offline")) {

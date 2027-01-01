@@ -90,6 +90,23 @@ pub async fn configure_runtime(
 }
 
 #[tauri::command]
+pub async fn read_skills(
+    webview: Webview,
+    profile: String,
+    expected: String,
+) -> Result<Vec<String>> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let a = access(&webview, &profile)?;
+        let state = webview.state::<Broker>().viewer(&profile)?;
+        let mut slot = state.session.try_lock().map_err(|_| "Session is busy.")?;
+        slot.as_mut()
+            .ok_or("Reconnect to discover skills.")?
+            .skill_names(&a.db, &expected)
+    })
+    .await
+    .map_err(|_| "Skills unavailable.")?
+}
+#[tauri::command]
 pub async fn conversations(webview: Webview, profile: String) -> Result<Vec<wire::Archived>> {
     tauri::async_runtime::spawn_blocking(move || access(&webview, &profile)?.db.conversations())
         .await

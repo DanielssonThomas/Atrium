@@ -30,6 +30,7 @@ export const services = {
   },
   createRuntime,
   readMemory,
+  readSkills: (profile: string, expected: string) => invoke<string[]>('read_skills', { profile, expected }),
   speech,
   playbackSource,
   forgetCounts: (profile: string) => invoke<void>('forget_counts', { profile }),

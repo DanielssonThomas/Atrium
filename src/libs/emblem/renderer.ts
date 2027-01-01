@@ -1,20 +1,12 @@
+import { drawArt } from './library/draw';
+import type { Art } from './library/art';
 import { shells, indices } from './shells';
-import { pose, type EmblemState, type wave } from './motion';
+import { pose, type wave } from './motion';
 import { viewSpan } from './framing';
 import { silhouette } from './silhouette';
 import { material } from './surface';
 
-export interface Scene {
-  state: EmblemState;
-  compact: boolean;
-  size: number;
-  pearl: string;
-  silver: string;
-  level: number;
-  bass: number;
-  bands?: number[];
-  finish?: 'satin' | 'matte' | 'polished';
-}
+import type { Scene } from './scene';
 
 function rgb(hex: string) {
   return [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -97,7 +89,27 @@ function hardware(gl: WebGLRenderingContext, canvas: HTMLCanvasElement) {
   };
 }
 
-export function renderer(canvas: HTMLCanvasElement) {
+export function renderer(canvas: HTMLCanvasElement, art?: Art) {
+  if (art) {
+    const ctx = canvas.getContext('2d');
+    return ctx
+      ? {
+          draw(
+            scene: Scene,
+            progress: number,
+            time: number,
+            waves: ReturnType<typeof wave>,
+            work: number,
+            voice: number,
+            compact: number,
+            glass: number,
+          ) {
+            drawArt(ctx, art, scene, progress, time, waves, work, voice, compact, glass);
+          },
+          dispose() {},
+        }
+      : null;
+  }
   const gl = canvas.getContext('webgl', { antialias: true, premultipliedAlpha: false });
   const target = gl ? hardware(gl, canvas) : silhouette(canvas);
   if (!target) return null;

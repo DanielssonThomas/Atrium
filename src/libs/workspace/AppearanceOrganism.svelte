@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { Appearance } from './appearance.svelte';
   import { ButtonAtom } from '../ui/button';
-  let { look, builtin }: { look: Appearance; builtin: boolean } = $props();
+  import { LibraryMolecule, type Finish } from '../emblem';
+  let { look, builtin, finish = 'satin' }: { look: Appearance; builtin: boolean; finish?: Finish } = $props();
   const modes = [
     ['idle', 'Idle'],
     ['listening', 'Listening'],
@@ -38,7 +39,9 @@
 <p data-effective>Fitted canvas · {look.center}% of {look.frame} px · corner {look.corner} px</p>
 <ButtonAtom onclick={() => look.resetSize()}>Reset size</ButtonAtom>
 {#if look.error}<p role="alert">{look.error}</p>{/if}
-{#if builtin}<div>
+{#if (look.library.draft ?? look.library.active)?.material === 'fixed'}<p>
+    Fixed artwork keeps its original colors and finish.
+  </p>{:else if builtin}<div>
     <label
       >Petal <input
         type="color"
@@ -66,6 +69,8 @@
 {#if look.preview === 'visualizer'}<ButtonAtom onclick={() => look.hit()}>Bass hit</ButtonAtom>{/if}
 <ButtonAtom onclick={() => look.reset()}>Reset appearance</ButtonAtom>
 {#if !look.saved}<p role="alert">Preferences could not be saved to this device.</p>{/if}
+
+<LibraryMolecule library={look.library} {finish} preview={(state) => (look.preview = state)} />
 
 <style>
   label {

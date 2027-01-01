@@ -1,5 +1,5 @@
 import { visible } from '../profiles';
-import type { EmblemState } from '../emblem';
+import { Library, type EmblemState } from '../emblem';
 
 const defaults = {
   center: 75,
@@ -40,6 +40,7 @@ function read(key: string) {
 }
 
 export class Appearance {
+  readonly library: Library;
   values = $state({ ...defaults });
   preview = $state<EmblemState>('idle');
   compact = $state(false);
@@ -75,6 +76,7 @@ export class Appearance {
   }
   private pulse?: ReturnType<typeof setTimeout>;
   constructor(profile = 'atrium') {
+    this.library = new Library(profile);
     const key = profile === 'atrium' ? 'atrium.appearance.v1' : 'atrium.appearance.v1.' + profile;
     this.values = read(key);
     $effect(() => {
@@ -123,6 +125,7 @@ export class Appearance {
     this.values = { ...defaults };
   }
   exit() {
+    this.library.cancel();
     this.preview = 'idle';
     this.compact = false;
     clearTimeout(this.pulse);

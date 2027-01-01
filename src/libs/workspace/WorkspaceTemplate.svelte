@@ -95,6 +95,7 @@
 />
 {#snippet lotus(compact: boolean, sample = false)}
   <EmblemOrganism
+    art={(sample && look.library.draft) || look.library.active}
     state={sample ? look.preview : mode}
     {compact}
     size={look.center}
@@ -108,7 +109,7 @@
 {/snippet}
 
 {#snippet appearance()}
-  <AppearanceOrganism {look} builtin={id === 'atrium'} />
+  <AppearanceOrganism {look} finish={style.finish} builtin={id === 'atrium'} />
   <VisualizerMolecule {visualizer} />
 {/snippet}
 

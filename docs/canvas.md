@@ -67,6 +67,12 @@ Start with proposed limits of 128 pieces, 2048 pixels per raster edge, 32 MiB un
 
 Package an authoring skill and constrained tools separately. Given an authorized image or description, propose semantic seams and protected elements, distinguish extraction from redraw, prepare registered pieces, preview both poses and motion, validate and request approval of the exact digest. Install side by side in Settings. Switch live after preparation, preserve profile and previous version, revert atomically on failure or user request.
 
+**Local v1 implementation.** Open Settings → Appearance → Emblem library. Download the bundled authoring skill there. Choose an authorized static PNG or a data-only JSON export. Review the color-coded cuts and credit, try Assembled and Exploded, preview all five samples, then check the corner and center. Approval binds the exact SHA-256 of the UTF-8 package shown in the preview. Each assistant keeps up to four local versions, subject to device quota. Revert swaps the last pair. Restore lotus switches to the built-in artwork. Neither action modifies the assistant package.
+
+The initial format deliberately uses a narrower contract than the proposed general manifest. The source PNG must have 2–2048 pixels per edge and at most 4 MiB. The approved JSON holds one RGBA plane fitted within 384 × 384, a byte per pixel assigning visible pixels to 2–23 pieces, credit, rights, version and material selection. The renderer supplies anchors, crop pivots, poses, camera and the explicit inheritance of every motion state. Fixed preserves artwork colors. Profile uses the face, rim and finish of the selected assistant or mode. Satin-only requires explicit fallback consent. No external files, shaders, scripts, meshes, embedded instructions or legacy runtime packages are loaded.
+
+Extraction follows disconnected islands. A dominant silhouette uses a protected center and radial seams. Review proposed boundaries on text or complex art and refine the exported ownership map before approval when needed. For private legacy conversion, flatten an authorized still locally, compare the new cuts and motion against the reference, and retain the original. Legacy animation, hidden layers and procedural materials cannot be recovered from a still.
+
 ## Audio visualizer
 *An optional effect on Idle that leaves the assistant available.*
 

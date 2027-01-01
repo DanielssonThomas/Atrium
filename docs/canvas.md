@@ -20,7 +20,7 @@ Start on a spacious, matte canvas with a suspended lotus sized to the available 
 ## Browser placement
 *Keep ordinary cards free to move even if live browsers need reserved space.*
 
-Prefer live overlap where the [Windows check](delivery.md#early-windows-check) supports it. The permitted alternative anchors each live browser to a non-overlapping region. The anchor constrains placement, not browser interaction. Keep scrolling, typing, navigation, resizing and full-canvas viewing available. Ordinary cards may still overlap one another outside those regions.
+Use anchored webviews on Windows. The [layout lab](delivery.md#early-windows-check) showed that overlapping native browsers could cover an ordinary card and intercept its input. Reserve a separate region for each browser. Keep scrolling, typing, navigation, resizing and full-canvas viewing available. Ordinary cards may still overlap one another outside those regions.
 
 When narration focuses a browser, expand it from its anchor and move or resize neighboring cards into the remaining space. Keep the second browser clear. Preserve minimum readable sizes, pinned cards and the control strip. If space runs out, limit expansion and offer full-canvas focus with a clear way back. Never hide an approval or silently close content.
 

@@ -1,10 +1,25 @@
 import type { Rect, View, Mode } from '../../native';
 
-export function place(stage: Rect, mode: Mode, expansion: number, slide: number, full: View | null) {
+const gap = 12;
+const cardSize = (width: number) => Math.min(246, Math.round(width * 0.25));
+const browserSpace = (width: number) => width - cardSize(width) - gap * 2;
+
+export function travel(width: number) {
+  const available = browserSpace(width);
+  return Math.max(0, Math.min(available * 0.2, available / 2 - 200));
+}
+
+export function place(
+  stage: Rect,
+  mode: Mode,
+  expansion: number,
+  slide: number,
+  full: View | null,
+  moving = false,
+) {
   if (full) return { a: full === 'a' ? stage : null, b: full === 'b' ? stage : null, card: null };
   const { x, y, width, height } = stage;
-  const gap = 12;
-  const cardWidth = Math.min(246, Math.round(width * 0.25));
+  const cardWidth = cardSize(width);
   const cardHeight = Math.min(162, height);
   const card = {
     width: cardWidth,
@@ -13,12 +28,14 @@ export function place(stage: Rect, mode: Mode, expansion: number, slide: number,
     y: y + Math.round((height - cardHeight) / 2),
   };
   if (mode === 'anchored') {
-    const available = width - cardWidth - gap * 2;
-    const shift = Math.max(0, Math.min(available * 0.2, available / 2 - 200));
+    const available = browserSpace(width);
+    const shift = travel(width);
     const left = Math.round(available / 2 + shift * expansion);
+    // Clip the native windows during motion. Reflow content only at the endpoints.
+    const clip = moving ? { viewport: Math.ceil(available / 2 + shift) } : {};
     return {
-      a: { x, y, width: left, height },
-      b: { x: x + left + gap, y, width: available - left, height },
+      a: { x, y, width: left, height, ...clip },
+      b: { x: x + left + gap, y, width: available - left, height, ...clip },
       card,
     };
   }

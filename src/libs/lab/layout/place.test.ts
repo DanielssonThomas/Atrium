@@ -36,3 +36,19 @@ test.each([728, 1188, 1889])('anchored panels stay disjoint through expansion at
 test('full canvas temporarily hides siblings and the local card', () => {
   expect(place(stage, 'anchored', 0, 0, 'b')).toEqual({ a: null, b: stage, card: null });
 });
+
+test('moving windows clip stable page widths and settle back to responsive content', () => {
+  const scene = (progress: number, moving = false) => place(stage, 'anchored', progress, 0, null, moving);
+  const widest = scene(1).a?.width;
+  expect(scene(0, true).a).toMatchObject({ viewport: widest });
+  for (const progress of [-0.9, -0.5, 0.1, 0.8]) {
+    const { a, b } = scene(progress, true);
+    expect(a).toMatchObject({ viewport: widest });
+    expect(b).toMatchObject({ viewport: widest });
+    expect(a?.width).not.toEqual(b?.width);
+  }
+  for (const progress of [-1, 0, 1]) {
+    expect(scene(progress).a).not.toHaveProperty('viewport');
+    expect(scene(progress).b).not.toHaveProperty('viewport');
+  }
+});

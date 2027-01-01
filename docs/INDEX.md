@@ -19,7 +19,7 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | Section | Lines | Purpose |
 |---|---:|---|
 | [Stack choice](delivery.md#stack-choice) | 3–18 | Use Rust and Tauri 2 for the desktop host and Svelte 5 for the interface. |
-| [Early Windows check](delivery.md#early-windows-check) | 20–28 | Select a browser layout on the target PC before building the first conversation. |
+| [Early Windows check](delivery.md#early-windows-check) | 20–28 | Qualify anchored browsers on the target PC before building the first conversation. |
 | [Measurement plan](delivery.md#measurement-plan) | 30–46 | Approved initial performance budgets for the owner's Windows PC. |
 | [Gaming benchmarks](delivery.md#gaming-benchmarks) | 48–76 | Measure the whole assistant beside a game as soon as each feature runs. |
 | [Delivery practice](delivery.md#delivery-practice) | 78–87 | Keep changes isolated, checks fast and release evidence tied to the shipped build. |

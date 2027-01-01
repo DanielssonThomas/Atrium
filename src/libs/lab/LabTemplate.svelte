@@ -4,14 +4,14 @@
   import ToolbarOrganism from './ToolbarOrganism.svelte';
   import TrustOrganism from './TrustOrganism.svelte';
   import ProbeMolecule from './ProbeMolecule.svelte';
-  import { place } from './layout/place';
+  import { place, travel } from './layout/place';
   import { motion, summarize } from './layout/motion';
   import { synchronize } from './layout/sync';
 
   let { desktop }: { desktop: Desktop } = $props();
   let stage: HTMLElement;
   let bounds = $state<Rect | null>(null);
-  let mode = $state<Mode>('overlap');
+  let mode = $state<Mode>('anchored');
   let front = $state<View>('a');
   let full = $state<View | null>(null);
   let expanded = $state<View | null>(null);
@@ -22,7 +22,8 @@
   let visible = $state(false);
   let error = $state('');
   let stats = $state(summarize([]));
-  let scene = $derived(bounds && place(bounds, mode, expansion, slide, full));
+  let destination = $derived(expanded === 'a' ? 1 : expanded === 'b' ? -1 : 0);
+  let scene = $derived(bounds && place(bounds, mode, expansion, slide, full, expansion !== destination));
   let ready = $derived(visible && !!scene);
   const animator = motion(
     (value) => (expansion = value),
@@ -63,7 +64,7 @@
 
   function expand(target: View | null) {
     expanded = target;
-    animator.move(target === 'a' ? 1 : target === 'b' ? -1 : 0);
+    animator.move(destination, ready && bounds ? travel(bounds.width) : 0);
   }
   function restore() {
     full = null;
@@ -71,6 +72,7 @@
   }
   function toggle() {
     visible = !visible;
+    if (!visible) animator.move(destination, 0);
     loaded = true;
   }
 </script>
@@ -127,7 +129,7 @@
         >
       {:else}
         <span
-          >Last rAF · {stats.count} intervals · p95 {stats.p95.toFixed(1)} ms · max {stats.max.toFixed(1)} ms</span
+          >Last rAF · first {stats.first.toFixed(1)} ms · {stats.count} intervals · p95 {stats.p95.toFixed(1)} ms · max {stats.max.toFixed(1)} ms</span
         >
       {/if}
     {/if}

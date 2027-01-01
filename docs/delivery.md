@@ -18,14 +18,14 @@ Use a small token set, accessible atoms, composed controls and typed surface ren
 Use [capabilities](https://v2.tauri.app/security/capabilities/) for trusted windows only. No native IPC for remote origins. Restrict navigation, redirects, downloads, popups and device access, isolate cookies by profile and apply a restrictive application CSP. Require scoped grants for local files and separate approval for OS actions. Refuse untrusted content as authority. Keep secrets in native stores and out of renderer state, logs and support exports.
 
 ## Early Windows check
-*Select a browser layout on the target PC before building the first conversation.*
+*Qualify anchored browsers on the target PC before building the first conversation.*
 
 After implementation approval, [issue 2](https://github.com/DanielssonThomas/Atrium/issues/2) is the first Windows task. Use a minimal release build without Hermes, model inference or paid services. Exercise real WebView2 children manually with two controlled, unprivileged pages containing a text field and a scroll target, plus ordinary Svelte cards and trusted controls. Record build, OS, WebView2 version, viewport, DPI and observations.
 
 1. **Try live overlap first.** Partially overlap both browsers and move a local card across their shared edge. Reverse stacking and verify visible pixels, clipping, click target, wheel, Tab, text input and focus agree. Test resize, display scaling, zoom, keyboard navigation, screen reader, hide/restore and full-canvas return. Confirm Stop and approvals stay reachable and web content has no privileged IPC.
-2. **Evaluate [anchored expansion](canvas.md#browser-placement) if overlap is fragile, costly or complex.** Reuse the same pages and interaction sequence. Grow one browser during narration, interrupt halfway, shrink it and restore the workspace. Repeat at a narrow width. Verify zero browser collisions, preserved input and scroll state, correct focus and intact user edits. Record which native workarounds this avoids.
+2. **Qualify [anchored expansion](canvas.md#browser-placement).** Reuse the same pages and interaction sequence. Grow one browser during narration, interrupt halfway, shrink it and restore the workspace. Repeat at a narrow width. Verify zero browser collisions, preserved input and scroll state, correct focus and intact user edits. Record which native workarounds this avoids.
 3. **Measure immediately.** Use the [measurement plan](#measurement-plan) for the applicable subset. Compare an empty shell, two visible browsers, repeated focus and resize, then hidden and minimized views. Record cold and warm frame intervals, stalls, CPU, private memory, GPU and a matched background game run. Report the two-view increment separately from the empty-shell budget. Repeat for each candidate exercised. Defer only scenarios requiring features that do not exist yet.
-4. **Record the decision.** Prefer live overlap when correct, smooth and straightforward. Anchored expansion may ship when simpler or more dependable and it passes the same safety and performance checks. Record limitations and the chosen mode before issue 3. If both fail, report the specific blocker for review. Do not change host or relax isolation. Repeat with product surfaces in issue 16 and the full process tree in issue 35.
+4. **Record the decision.** The owner chose anchored expansion after native overlap obscured the local card. Keep overlap as a lab comparison. Qualification still requires the safety, timing, resource and gaming checks. Record any blockers before issue 3. Do not change host or relax isolation. Repeat with product surfaces in issue 16 and the full process tree in issue 35.
 
 ## Measurement plan
 *Approved initial performance budgets for the owner's Windows PC.*
@@ -34,7 +34,7 @@ Build equivalent release-mode scenes on the same PC. Record OS, CPU/GPU, RAM, di
 
 Capture system-wide process activity, including short-lived helpers and services outside the desktop process tree. Identify each process by PID and start time. Count the shell, WebView2 processes, Hermes gateway, workers, connectors, audio services, detector and local inference servers once each. Show shared services separately with their before and after deltas. Reconcile attributed use to machine totals. Report unrelated background load and unexplained changes separately. Keep raw traces, process names from unrelated apps and machine identifiers private.
 
-Use Windows Performance Recorder, GPU engine counters and present timing where available. Report private working set, dedicated and shared GPU memory, CPU time divided by wall time in core equivalents, busiest GPU engine, frame intervals, wake latency and game 1% lows. Record sampling gaps and run variance. Apply component limits to the stated component and the gaming limit to the combined configuration.
+Use Windows Performance Recorder, GPU engine counters and present timing where available. Report private working set, dedicated and shared GPU memory, CPU time divided by wall time in core equivalents, busiest GPU engine, frame intervals, wake latency and game 1% lows. Record sampling gaps and run variance. Apply component limits to the stated component and the gaming limit to the combined configuration. Disconnect interactive inspection before steady-state sampling and repeat a control with it attached. Record foreground and visibility changes. For transitions, distinguish animation callbacks, native geometry updates and displayed frames. Report swapchain continuity, drops and attribution gaps.
 
 | Scenario | Initial gate |
 |---|---|
@@ -52,7 +52,7 @@ Use a repeatable demanding game scene on the owner's actual PC. Fix the game bui
 
 | First check | Comparison |
 |---|---|
-| Milestone 1 · Issue 2 | Before selecting a browser layout, compare game alone, minimized shell, visible shell, two active webviews and hidden views. Repeat for each layout tested. |
+| Milestone 1 · Issue 2 | Before qualifying the anchored layout, compare game alone, minimized shell, visible shell, two active webviews and hidden views. Repeat for each layout tested. |
 | Milestone 1 · Issues 3 and 5 | Add the independent runtime alone, then the attached desktop, a local turn, cold lotus assembly and idle animation. Measure again after fully exiting the desktop while work continues. |
 | Milestone 2 · Issues 13 and 40 | Compare voice off, wake alone and the [speech matrix](voice.md#speech-benchmark) with the actual microphone. Record isolated model and detector costs, then measure all six combined settings before selecting defaults. |
 | Milestone 5 · Issue 35 | Repeat on the release candidate with the selected engines, real surfaces, workers and other enabled background features. Compare against both a fresh game-only baseline and the earlier results. |

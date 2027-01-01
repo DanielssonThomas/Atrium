@@ -5,7 +5,8 @@ export type Rect = { x: number; y: number; width: number; height: number };
 export type View = 'a' | 'b';
 export type Mode = 'overlap' | 'anchored';
 export type Probe = 'stop' | 'approve';
-export type Placement = { mode: Mode; a: Rect | null; b: Rect | null; front: View; zoom: number };
+type Pane = Rect & { viewport?: number };
+export type Placement = { mode: Mode; a: Pane | null; b: Pane | null; front: View; zoom: number };
 
 export interface Desktop {
   place(request: Placement): Promise<void>;

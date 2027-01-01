@@ -51,7 +51,9 @@ impl BrowserPair {
             if op.zoom {
                 view.set_zoom(request.zoom).map_err(message)?;
             }
-            if op.resize {
+            if let Some(width) = tile.viewport {
+                windows::clip(&view, tile, width, dpi)?;
+            } else if op.resize {
                 view.set_bounds(tauri::Rect {
                     position: LogicalPosition::new(tile.x as f64, tile.y as f64).into(),
                     size: LogicalSize::new(tile.width as f64, tile.height as f64).into(),

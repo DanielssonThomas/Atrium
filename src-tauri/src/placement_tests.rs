@@ -6,6 +6,7 @@ fn tile(x: u32) -> Tile {
         y: 120,
         width: 300,
         height: 310,
+        viewport: None,
     }
 }
 
@@ -68,9 +69,24 @@ fn reserve_the_toolbar_even_in_full_view() {
         y: 64,
         width: 800,
         height: 536,
+        viewport: None,
     });
     assert!(scene.validate(800, 600).is_ok());
     scene.a.as_mut().unwrap().y = 63;
+    assert!(scene.validate(800, 600).is_err());
+}
+
+#[test]
+fn clipping_is_confined_to_anchored_motion_and_settles_even_at_the_same_width() {
+    let mut scene = placement();
+    for viewport in [299, 801] {
+        scene.a.as_mut().unwrap().viewport = Some(viewport);
+        assert!(scene.validate(800, 600).is_err());
+    }
+    scene.a.as_mut().unwrap().viewport = Some(450);
+    assert!(scene.validate(800, 600).is_ok());
+    assert!(placement().changes(Some(&scene), false)[0].resize);
+    scene.mode = Mode::Overlap;
     assert!(scene.validate(800, 600).is_err());
 }
 

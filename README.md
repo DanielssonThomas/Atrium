@@ -12,6 +12,6 @@ Atrium is a voice-first desktop home for a [Hermes](https://hermesagent.com/docs
 
 Use Windows x64, WebView2, Visual Studio C++ build tools and Windows SDK, stable Rust MSVC with Clippy and rustfmt, Node 22.14 or newer with npm, and PowerShell 7. From the repository root run `npm ci`, then `npm run verify`. The latter runs documentation checks, lint, type checks, unit tests and the release build. Open `src-tauri/target/release/atrium-webviews.exe` or the equivalent release folder under `CARGO_TARGET_DIR`.
 
-Start with the empty shell. Choose **Show views**, put different markers in each browser and scroll. Swap the front browser and move the local card with the footer slider. Try **Anchored**, grow either view, interrupt with F6 and check F7, hide, restore and full view. Record [manual results and limitations](docs/delivery.md#early-windows-check) before choosing a layout.
+Start with the empty shell. Choose **Show views**, put different markers in each browser and scroll. **Anchored** is the default. Grow either view, interrupt with F6 and check F7, hide, restore and full view. For the overlap comparison, select **Overlap**, swap the front browser and move the local card with the footer slider. Record [manual results and limitations](docs/delivery.md#early-windows-check) before advancing to issue 3.
 
 [Planning index](docs/INDEX.md) · [Decisions and releases](docs/plan.md) · [Milestones](https://github.com/DanielssonThomas/Atrium/milestones) · [Issues](https://github.com/DanielssonThomas/Atrium/issues)

@@ -7,6 +7,7 @@ pub struct Tile {
     pub y: u32,
     pub width: u32,
     pub height: u32,
+    pub viewport: Option<u32>,
 }
 
 #[derive(Clone, Copy, PartialEq, Deserialize)]
@@ -71,6 +72,16 @@ impl Placement {
             return Err("Zoom outside lab range");
         }
         for tile in [self.a, self.b].into_iter().flatten() {
+            if let Some(viewport) = tile.viewport {
+                if !matches!(self.mode, Mode::Anchored)
+                    || self.a.is_none()
+                    || self.b.is_none()
+                    || viewport < tile.width
+                    || viewport > width
+                {
+                    return Err("Invalid moving browser viewport");
+                }
+            }
             if tile.y < 64
                 || tile.width == 0
                 || tile.height == 0

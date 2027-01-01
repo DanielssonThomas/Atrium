@@ -15,7 +15,7 @@ Prefer the active assistant's standalone name. Check it acoustically on device, 
 
 Offer optional guided calibration with five spoken examples. Let the user skip, preview, redo or delete it. Keep derived settings local to the profile and microphone, discard raw audio and clear active settings on profile or device changes. Keep calibration and tuning examples out of acceptance trials. If a standalone name fails, offer manual activation or a separately tested longer phrase such as “Hey Atrium”. Never switch phrases silently.
 
-Local voice includes microphone selection, manual activation, speech detection, editable captions, synthesis, interruption and text fallback. Speech engine selection awaits the [speech benchmark](#speech-benchmark). Keep text and captions usable during failures. Optional Vox can advertise synthesis, generated voices, independently controlled pitch, prosody and supported expression cues. Do not infer private emotions or intent. Voice selection and narration remain in Atrium.
+Local voice includes microphone selection, manual activation, speech detection, editable captions, synthesis, interruption and text fallback. Speech engine selection awaits the [speech benchmark](#speech-benchmark). Keep text and captions usable during failures. The [adapter review](reuse.md#optional-work-and-voice-adapters) defers Vox. A future adapter could advertise synthesis, generated voices, independently controlled pitch, prosody and supported expression cues. Do not infer private emotions or intent. Voice selection and narration remain in Atrium.
 
 ## Resource preferences
 *Choose how long local recognition and synthesis models stay loaded between turns.*

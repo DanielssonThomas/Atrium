@@ -40,6 +40,7 @@
   }: { profiles: Profiles; drafts: Map<string, string>; services: Services; gate: AudioGate } = $props();
   const desk = untrack(() => workspace(profiles, drafts, services, gate));
   const { id, session, voice, visualizer } = desk;
+  const client = $derived(services.workspace);
   const style = $derived(profiles.mode ?? profiles.current);
   const assistant = $derived(profiles.current.name + (profiles.mode ? ' · ' + profiles.mode.name : ''));
   let panel = $state<Panel>(null);
@@ -205,7 +206,7 @@
       />
     {/snippet}
   </WorkspaceCanvasMolecule>
-  <SurfacesOrganism profile={id} client={services.workspace} hidden={!!panel} context={desk.surfaceScope} />
+  <SurfacesOrganism {voice} profile={id} {client} hidden={!!panel} context={desk.surfaceScope} />
   {#if drawer}
     <DrawerMolecule title={panel ?? 'Settings'} close={() => toggle(null)}>
       {@render preferences(panel)}

@@ -141,6 +141,10 @@
       limit={session.snapshot?.context.limit ?? null}
       source={session.snapshot?.context.source ?? null}
       hasDraft={!!session.draft}
+      handoff={session.snapshot?.context?.handoff}
+      renew={(expected, note) => session.restart(expected, undefined, undefined, note)}
+      compression={(expected, percent, previous) => services.compression(id, expected, percent, previous)}
+      refresh={() => session.connect()}
       restart={(id) => session.restart(id)}
     />
   {:else if section === 'Data'}

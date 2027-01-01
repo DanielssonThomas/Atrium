@@ -92,6 +92,7 @@ fn main() {
             runtime::reopen_session,
             runtime::read_skills,
             runtime::restart_session,
+            runtime::compression_policy,
             runtime::send_turn,
             runtime::resolve_turn,
             runtime::cancel_turn

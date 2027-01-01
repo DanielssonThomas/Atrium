@@ -21,6 +21,7 @@ impl Session {
                 Value::Null
             };
         let mut context = reading(info, &stats);
+        context.handoff = db.handoff(&self.socket.profile, &self.id)?;
         (context.last_input, context.last_output) = db.last_tokens(&self.id)?;
         Ok(context)
     }
@@ -46,6 +47,7 @@ fn reading(info: &Value, stats: &Value) -> Context {
             .ok()
     });
     Context {
+        handoff: None,
         tokens,
         limit,
         observed,

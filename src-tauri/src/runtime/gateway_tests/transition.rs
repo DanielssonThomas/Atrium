@@ -262,3 +262,141 @@ fn archived_routes_and_request_ids_survive_stale_reopens() {
     assert!(db.replace_foreground("s", "t", None, None, 0).is_err());
     assert_eq!(db.get("session").unwrap().as_deref(), Some("s"));
 }
+
+#[test]
+fn compression_refresh_rebases_context_without_counting_a_turn() {
+    let db = configured();
+    db.begin("one", "s", "private").unwrap();
+    db.admit("one", "a").unwrap();
+    db.settle(
+        "s",
+        "a",
+        "completed",
+        &json!({"input_tokens":100,"output_tokens":30}),
+    )
+    .unwrap();
+    let mut before = snapshot();
+    before["info"]["usage"] = json!({"context_used":90,"context_max":100});
+    let mut after = snapshot();
+    after["messages"] = json!([{"role":"assistant","text":"summary"}]);
+    let (socket, worker) = peer(vec![
+        ("session.resume", before),
+        ("session.detach", json!({})),
+        ("session.resume", after),
+        (
+            "session.stats",
+            json!({"context_tokens":12,"context_length":100,"context_source":"compacted","input_tokens":9000}),
+        ),
+    ]);
+    let (mut viewer, first) = Session::attach(socket, "local", &db).unwrap();
+    let refreshed = viewer.refresh(&db).unwrap();
+    assert_eq!(first.context.tokens, Some(90));
+    assert_eq!(refreshed.context.tokens, Some(12));
+    assert_eq!(refreshed.context.source.as_deref(), Some("compacted"));
+    assert_eq!(
+        (refreshed.usage.settled, refreshed.usage.tokens),
+        (1, Some(130))
+    );
+    worker.join().unwrap();
+}
+
+fn renewal_script(last: Value) -> Vec<(&'static str, Value)> {
+    let mut fresh = snapshot();
+    fresh["session_id"] = json!("renewed");
+    vec![
+        ("session.resume", snapshot()),
+        ("session.detach", json!({})),
+        ("session.resume", snapshot()),
+        ("session.create", fresh),
+        ("session.detach", json!({})),
+        ("session.resume", last),
+    ]
+}
+
+#[test]
+fn changed_source_preserves_admissions_decisions_and_original_pointer() {
+    for change in ["requests", "cursor"] {
+        let db = configured();
+        db.begin("task", "independent", "private").unwrap();
+        db.admit("task", "run").unwrap();
+        let mut last = snapshot();
+        if change == "requests" {
+            last["open_requests"] = json!([{"id":"approve-1"}]);
+        } else {
+            last["last_sequence"] = json!(2);
+        }
+        let (socket, worker) = peer(renewal_script(last.clone()));
+        let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
+        assert!(viewer.renew(&db, "s", "reviewed").is_err());
+        worker.join().unwrap();
+        assert_eq!(db.get("session").unwrap().as_deref(), Some("s"));
+        assert_eq!(
+            db.pending("independent").unwrap(),
+            Some(("task".into(), Some("run".into())))
+        );
+        assert!(db.handoff("scope", "renewed").unwrap().is_none());
+        let (socket, worker) = peer(vec![("session.resume", last)]);
+        let (_, original) = Session::attach(socket, "local", &db).unwrap();
+        assert_eq!(original.decisions, u32::from(change == "requests"));
+        worker.join().unwrap();
+    }
+}
+
+#[test]
+fn verified_note_survives_reconnect_and_is_consumed_only_on_settlement() {
+    let db = configured();
+    let (socket, worker) = peer(renewal_script(snapshot()));
+    let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
+    let note = "User goal and next action @file:private";
+    let next = viewer.renew(&db, "s", note).unwrap();
+    worker.join().unwrap();
+    assert_eq!(next.context.handoff.as_deref(), Some(note));
+    assert_eq!(next.session, "renewed");
+    assert!(next.history.is_empty());
+    assert_eq!(db.get("session").unwrap().as_deref(), Some("renewed"));
+    assert!(db.handoff("another", "renewed").is_err());
+    let mut resumed = snapshot();
+    resumed["session_id"] = json!("renewed");
+    let (socket, worker) = peer(vec![("session.resume", resumed)]);
+    let (viewer, restored) = Session::attach(socket, "local", &db).unwrap();
+    worker.join().unwrap();
+    assert_eq!(restored.context.handoff.as_deref(), Some(note));
+    let mut payload = json!({"text":"first user request"});
+    viewer.carry_handoff(&db, &mut payload).unwrap();
+    let text = payload["text"].as_str().unwrap();
+    assert!(text.contains("User goal") && text.ends_with("first user request"));
+    assert!(!text.contains('@'));
+    db.begin("one", "renewed", "digest").unwrap();
+    db.admit("one", "receipt").unwrap();
+    assert!(db.handoff("scope", "renewed").unwrap().is_some());
+    db.settle("renewed", "receipt", "completed", &json!({}))
+        .unwrap();
+    assert!(db.handoff("scope", "renewed").unwrap().is_none());
+    assert_eq!(db.conversations().unwrap()[0].session, "s");
+}
+
+#[test]
+fn clear_leaves_background_work_and_saved_preferences_alone() {
+    let db = configured();
+    db.begin("independent", "background", "private").unwrap();
+    db.admit("independent", "original").unwrap();
+    db.set_sharing(true).unwrap();
+    let mut next = snapshot();
+    next["session_id"] = json!("fresh");
+    let (socket, worker) = peer(vec![
+        ("session.resume", snapshot()),
+        ("session.detach", json!({})),
+        ("session.resume", snapshot()),
+        ("session.create", next),
+    ]);
+    let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
+    let fresh = viewer.restart(&db, "s").unwrap();
+    worker.join().unwrap();
+    assert!(db.share_preferences().unwrap());
+    assert_eq!(
+        db.pending("background").unwrap(),
+        Some(("independent".into(), Some("original".into())))
+    );
+    assert!(fresh.context.handoff.is_none());
+    assert!(fresh.history.is_empty());
+}

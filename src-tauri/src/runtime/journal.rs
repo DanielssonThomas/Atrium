@@ -6,6 +6,7 @@ use std::path::Path;
 
 pub struct Journal(Connection);
 mod foreground;
+pub(super) mod handoff;
 mod observations;
 fn storage(_: rusqlite::Error) -> String {
     "Could not update the local operation journal. Check storage and reopen Atrium.".into()
@@ -21,6 +22,7 @@ impl Journal {
     CREATE UNIQUE INDEX IF NOT EXISTS one_pending ON turns(session) WHERE outcome IS NULL;").map_err(storage)?;
         measurements::init(&db).map_err(storage)?;
         foreground::init(&db).map_err(storage)?;
+        handoff::init(&db).map_err(storage)?;
         Ok(Self(db))
     }
     pub fn last_tokens(&self, session: &str) -> Result<(Option<u32>, Option<u32>)> {
@@ -120,6 +122,8 @@ impl Journal {
         let route = binding
             .as_ref()
             .map(|saved| (saved.model.as_str(), saved.provider));
+        tx.execute("DELETE FROM handoff_v1 WHERE destination=?", [session])
+            .map_err(storage)?;
         measurements::record(&tx, session, admission, usage, route, outcome).map_err(storage)?;
         tx.commit().map_err(storage)
     }

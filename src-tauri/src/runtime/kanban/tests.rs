@@ -24,14 +24,29 @@ fn installed_kanban_check_if_requested() {
     let home = dir.join("check-board");
     let inspect = || run(&exe, &home, Request::Status).unwrap().unwrap();
     let start = |previous| {
-        run(&exe, &home, Request::Start { previous })
-            .unwrap()
-            .unwrap()
+        run(
+            &exe,
+            &home,
+            Request::Start {
+                previous,
+                revision: Some("a".repeat(40)),
+            },
+        )
+        .unwrap()
+        .unwrap()
     };
     let first = start(None);
     assert_eq!(first.phase, Phase::Working);
     assert!(first.worker.is_some());
-    assert!(run(&exe, &home, Request::Start { previous: None }).is_err());
+    assert!(run(
+        &exe,
+        &home,
+        Request::Start {
+            previous: None,
+            revision: None
+        }
+    )
+    .is_err());
     assert!(run(
         &exe,
         &home,
@@ -67,6 +82,11 @@ fn installed_kanban_check_if_requested() {
     std::thread::sleep(std::time::Duration::from_secs(17));
     for _ in 0..2 {
         let settled = inspect();
+        let data = serde_json::to_value(&settled).unwrap();
+        assert!(data["approved_at"].is_number());
+        assert_eq!(settled.revision, next.revision);
+        assert_eq!(settled.approved_at, next.approved_at);
+        assert_eq!(settled.revision, Some("a".repeat(40)));
         assert_eq!(settled.operation, next.operation);
         assert_eq!(settled.task, next.task);
         assert_eq!(settled.attempt, next.attempt);
@@ -130,4 +150,16 @@ fn installed_kanban_check_if_requested() {
         assert_eq!(receipt, "unavailable");
     }
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn approval_reference_is_bounded_and_an_operation_cannot_be_retagged() {
+    let base = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let home = base.join("check-board");
+    let lease = guard(&home).unwrap();
+    assert!(approve(&home, "first", Some("run this".into())).is_err());
+    approve(&home, "first", Some("a".repeat(40))).unwrap();
+    assert!(approve(&home, "first", Some("b".repeat(40))).is_err());
+    drop(lease);
+    fs::remove_dir_all(base).unwrap();
 }

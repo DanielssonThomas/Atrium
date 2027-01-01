@@ -11,8 +11,8 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Browser placement](canvas.md#browser-placement) | 20–31 | Keep ordinary cards free to move even if live browsers need reserved space. |
 | [Lotus and activity](canvas.md#lotus-and-activity) | 33–50 | Motion follows real input, work and output independently. |
 | [Artwork review](canvas.md#artwork-review) | 52–57 | Preserve the approved design and motion while checking the actual rendered result. |
-| [Emblem packages](canvas.md#emblem-packages) | 59–68 | Versioned creative assets, optional authoring and safe activation. |
-| [Audio visualizer](canvas.md#audio-visualizer) | 70–77 | An optional effect on Idle that leaves the assistant available. |
+| [Emblem packages](canvas.md#emblem-packages) | 59–74 | Versioned creative assets, optional authoring and safe activation. |
+| [Audio visualizer](canvas.md#audio-visualizer) | 76–83 | An optional effect on Idle that leaves the assistant available. |
 
 ## Delivery and qualification
 
@@ -43,7 +43,7 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Memory view](memory.md#memory-view) | 16–33 | See what the active assistant remembers, where it came from and what changed over time. |
 | [Retrieval trial](memory.md#retrieval-trial) | 35–51 | Synthetic Windows measurements test evidence selection, not generated answers. |
 | [Recall benchmark](memory.md#recall-benchmark) | 53–61 | Measure answers and relationship accuracy in real assistant conversations before promoting each layer. |
-| [Promotion and maintenance](memory.md#promotion-and-maintenance) | 63–70 | Add complexity only for measured gains on held-out requests. |
+| [Promotion and maintenance](memory.md#promotion-and-maintenance) | 63–78 | Add complexity only for measured gains on held-out requests. |
 
 ## Release plan
 
@@ -52,6 +52,7 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Owner decisions](plan.md#owner-decisions) | 3–24 | Approved choices and the checks still needed in the running app. |
 | [Usable slices](plan.md#usable-slices) | 26–38 | User-visible exits and the critical path to Windows and Mac. |
 | [Review scenarios](plan.md#review-scenarios) | 40–45 | Functional demonstrations that distinguish useful work from simulation. |
+| [Activity review](plan.md#activity-review) | 47–61 | Open Activity to inspect day conflicts, GitHub evidence and independent board checks for the active assistant. |
 
 ## Windows recall comparison
 
@@ -100,7 +101,7 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | Section | Lines | Purpose |
 |---|---:|---|
 | [Measurement rules](statistics.md#measurement-rules) | 3–24 | Collect lightweight local facts from the first real turn without inference. |
-| [Views and access](statistics.md#views-and-access) | 26–37 | People and the assistant query the same scoped aggregates. |
+| [Views and access](statistics.md#views-and-access) | 26–56 | People and the assistant query the same scoped aggregates. |
 
 ## Voice and wake reliability
 

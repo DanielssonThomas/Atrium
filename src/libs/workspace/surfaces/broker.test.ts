@@ -116,3 +116,21 @@ it('clamps cards to changed safe bounds independently of content rendering', () 
   expect(layout(scene, narrow)[0].box).toEqual(narrow);
   expect(layout(scene, safe)[0].box).toEqual(bounds);
 });
+
+it('advertises stats.query and denies aggregate access with layout permission alone', async () => {
+  const { tools } = await import('./contract');
+  expect(tools.map((t) => t.name)).toContain('stats.query');
+  const b = new Broker('atrium', { measure: () => null, present: () => {} });
+  b.authorize();
+  expect(
+    await b.call('stats.query', {
+      ...scope,
+      from: '2026-03-01',
+      through: '2026-03-29',
+      metric: 'tokens',
+      model: '',
+      provider: '',
+      outcome: '',
+    }),
+  ).toEqual({ status: 'denied' });
+});

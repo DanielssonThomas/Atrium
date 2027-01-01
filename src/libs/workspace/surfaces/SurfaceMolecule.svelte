@@ -3,6 +3,7 @@
   import type { Placed } from './layout';
   import ContentAtom from './ContentAtom.svelte';
   import type { Pages } from './pages.svelte';
+  import ChartAtom from '../statistics/ChartAtom.svelte';
   import BrowserAtom from './BrowserAtom.svelte';
   let {
     card,
@@ -76,7 +77,9 @@
       >×</button
     >
   </header>
-  {#if anchored}
+  {#if card.plot}
+    <ChartAtom data={card.plot} />
+  {:else if anchored}
     <BrowserAtom {card} {pages} />
   {:else}
     <ContentAtom content={card.content} />

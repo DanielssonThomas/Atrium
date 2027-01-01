@@ -40,7 +40,7 @@ export function measure(stage: HTMLElement, scene: Scene): View | null {
     }
     view.surfaces.push({
       id: card.id,
-      kind: card.content.kind,
+      kind: card.plot ? 'chart' : card.content.kind,
       contentVersion: card.contentVersion,
       bounds,
       visibility: bounds ? 'visible' : 'minimized',

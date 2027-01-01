@@ -1,7 +1,10 @@
 export type Attribution = { receipts: number, covered: number, worker: number | null, voice: number | null, };
 export type Usage = { attribution?: Attribution | null, settled: number, covered: number, tokens: number | null, input: number | null, output: number | null, };
 export type Day = { date: string, turns: number, tokens: number | null, };
-export type Route = { provider: Provider | null, date: string, model: string | null, outcome: string, turns: number, covered: number, input: number | null, output: number | null, };
+export type Reading = { value: number | null, covered: number, };
+export type Signals = { cpu: Reading, gpu: Reading, inference: Reading, ram: Reading, estimate: Reading, settled: Reading, allowance: Reading, observed: number | null, reset: number | null, };
+export type RouteFilter = { from: string, through: string, model: string, provider: string, outcome: string, };
+export type Route = { signals?: Signals | null, provider: Provider | null, date: string, model: string | null, outcome: string, turns: number, covered: number, input: number | null, output: number | null, };
 export type Activity = { days: Array<Day>, routes: Array<Route>, };
 export type MemoryReport = { share_preferences?: boolean | null, historical: Array<Observation>, observations: Array<Observation>, days: Array<Day>, preferences: Array<string> | null, notes: Array<string> | null, };
 export type Observation = { date: string, preferences: number | null, notes: number | null, };

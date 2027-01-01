@@ -1,12 +1,12 @@
 import { Channel, invoke } from '@tauri-apps/api/core';
-import type { Archived, Reasoning, Activity, Recognizer } from './wire';
+import type { Archived, Reasoning, Activity, Recognizer, RouteFilter } from './wire';
 import type { Provider, Setup, Progress, Snapshot, Usage, MemoryReport } from './wire';
 
 export function createRuntime(profile: string, guidance: () => string) {
   return {
     inspect: () => invoke<Setup>('inspect_runtime', { profile }),
     activity: () => invoke<Activity>('read_activity', { profile }),
-    clearUsage: () => invoke<Usage>('clear_usage', { profile }),
+    clearUsage: (filter?: RouteFilter) => invoke<Usage>('clear_usage', { profile, filter }),
     configure: (launcher: string, model: string, automatic: boolean, provider: Provider) =>
       invoke<void>('configure_runtime', { profile, launcher, model, automatic, provider }),
     reasoning: (expected: string, effort?: string) =>

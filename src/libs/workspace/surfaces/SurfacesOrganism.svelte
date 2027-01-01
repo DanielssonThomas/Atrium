@@ -1,6 +1,8 @@
 <script lang="ts">
   import { flushSync, onMount, untrack } from 'svelte';
   import type { Services } from '../../native';
+  import { chartPin } from '../statistics/pin.svelte';
+  import ShareAtom from './ShareAtom.svelte';
   import { Pages } from './pages.svelte';
   import { Broker } from './broker';
   import { loadView, saveView } from './recovery';
@@ -14,6 +16,7 @@
     hidden,
     context,
   }: { profile: string; client: Services['workspace']; hidden: boolean; context: string } = $props();
+  const pin = chartPin();
   let stage: HTMLElement;
   let attached = $state(false);
   let granted = $state(false);
@@ -23,6 +26,7 @@
   let safe = $state.raw({ x: 0, y: 0, width: 0, height: 0 });
   let scope = '';
   const cards = $derived(layout(scene, safe));
+  const chart = $derived(cards.find((c) => c.plot && !c.minimized));
   const pages = new Pages(() => ({ stage, cards, hidden }));
   const broker = untrack(
     () =>
@@ -63,6 +67,7 @@
     }
   });
   onMount(() => {
+    if (pin) pin.put = (data) => broker.plot(data);
     let unwatch: (() => void) | undefined;
     let disposed = false;
     let disconnect: (() => void) | undefined;
@@ -106,6 +111,7 @@
       })
       .catch(() => {});
     return () => {
+      if (pin) pin.put = undefined;
       disposed = true;
       stop();
       resize.disconnect();
@@ -136,6 +142,9 @@
   <aside aria-label="Local workspace tools">
     {#if granted}
       <span>Layout access active</span>
+      {#if chart}
+        {#key chart.id}<ShareAtom id={chart.id} share={(id) => broker.share(id)} />{/key}
+      {/if}
       <button type="button" onclick={stop}>Revoke</button>
     {:else if attached && !dismissed}
       <span

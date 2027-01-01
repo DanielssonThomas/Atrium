@@ -1,13 +1,14 @@
 <script lang="ts">
   import { playback } from './playback';
-  import type { Scene } from './renderer';
+  import type { Scene } from './scene';
   let props: Scene = $props();
-  let canvas: HTMLCanvasElement;
+  let canvas = $state<HTMLCanvasElement>();
   let ring: HTMLElement;
   let player = $state.raw<ReturnType<typeof playback>>();
 
   $effect(() => {
-    const view = playback(canvas, ring);
+    if (!canvas) return;
+    const view = playback(canvas, ring, props.art);
     player = view;
     return view.dispose;
   });
@@ -22,7 +23,9 @@
   style:--trim={props.silver}
   style:--diameter={props.compact ? '94%' : `${props.size * 0.97}%`}
 >
-  <canvas bind:this={canvas}></canvas>
+  {#key props.art}
+    <canvas data-art={props.art?.id} bind:this={canvas}></canvas>
+  {/key}
   <span bind:this={ring}></span>
 </div>
 

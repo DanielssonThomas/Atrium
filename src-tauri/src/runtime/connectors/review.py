@@ -4,14 +4,15 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 PORTAL = "https://portal.nousresearch.com"
+CALENDAR = "https://www.googleapis.com/calendar/v3/calendars/primary"
 GMAIL = "https://gmail.googleapis.com/gmail/v1/users/me/profile"
 DRIVE = "https://www.googleapis.com/drive/v3"
 SCOPES = {"https://www.googleapis.com/auth/" + suffix: suffix for suffix in
-          ("gmail.readonly", "drive.readonly", "drive.metadata.readonly")}
+          ("calendar.readonly", "gmail.readonly", "drive.readonly", "drive.metadata.readonly")}
 
 
 def now():
@@ -37,7 +38,7 @@ class Transport:
     def request(self, method, url, *, headers, **options):
         import requests
         if method != "GET" or url not in (PORTAL + "/api/v1/connectors/accounts",
-                                         GMAIL, DRIVE + "/about", DRIVE + "/files"):
+                                         CALENDAR, CALENDAR + "/events", GMAIL, DRIVE + "/about", DRIVE + "/files"):
             raise ValueError()
         with requests.Session() as session:
             session.trust_env = False
@@ -91,6 +92,41 @@ def inspect(grant, report):
         report["revision"] = hashlib.sha256(json.dumps(grant, sort_keys=True).encode()).hexdigest()
 
 
+def calendar_day(get):
+    # Each midnight resolves its own offset, including on a clock-change weekend.
+    start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    end = start + timedelta(days=1)
+    data = get(CALENDAR + "/events", "items(summary,start,end,transparency,status),nextPageToken",
+               timeMin=start.astimezone().isoformat(), timeMax=end.astimezone().isoformat(),
+               singleEvents="true", orderBy="startTime", maxResults=32)
+    rows = data["items"]
+    if not isinstance(rows, list) or len(rows) > 32:
+        raise ValueError()
+
+    def instant(point, all_day):
+        if all_day:
+            value = datetime.strptime(point["date"], "%Y-%m-%d")
+        else:
+            value = datetime.fromisoformat(point["dateTime"].replace("Z", "+00:00"))
+            if not value.tzinfo:
+                raise ValueError()
+        return int(value.timestamp() * 1000)
+
+    lower, upper = int(start.timestamp()*1000), int(end.timestamp()*1000)
+    events = []
+    for row in rows:
+        if row.get("status") == "cancelled":
+            continue
+        all_day = "date" in row["start"]
+        left = max(lower, instant(row["start"], all_day))
+        right = min(upper, instant(row["end"], all_day))
+        if left < right:
+            events.append(dict(title=text(row.get("summary") or "Untitled", 160),
+                               busy=row.get("transparency") != "transparent",
+                               start=left, end=right, all_day=all_day))
+    return dict(events=events, start=lower, end=upper, partial=bool(data.get("nextPageToken")))
+
+
 def google(request, grant, report, transport):
     if not report.get("revision") or report["revision"] != request["revision"]:
         raise ValueError()
@@ -99,6 +135,17 @@ def google(request, grant, report, transport):
         headers = {"Authorization": "Bearer " + text(grant["token"], 8192)}
         return transport.request("GET", url, headers=headers, params=dict(fields=fields, **params)).json()
 
+    if report["grant"] == "calendar.readonly":
+        account = text(get(CALENDAR, "id")["id"])
+        report["account"] = account
+        if request["action"] == "connect":
+            return
+        if request["action"] != "today" or request["account"] != account:
+            raise ValueError()
+        report["today"] = calendar_day(get)
+        return
+    if request["action"] == "today":
+        raise ValueError()
     mail = report["grant"] == "gmail.readonly"
     read = request["action"] == "read"
     if mail:
@@ -133,7 +180,7 @@ def review(project, home, request, transport):
     else:
         grant = record(home, "google_token.json")
         inspect(grant, report)
-        if action in ("connect", "read"):
+        if action in ("connect", "read", "today"):
             google(request, grant, report, transport)
             if report["expiry"] <= now() or grant != record(home, "google_token.json"):
                 raise ValueError()

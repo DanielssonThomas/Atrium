@@ -160,6 +160,9 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
     expect(api.submit).toHaveBeenCalledOnce();
     expect(find('nav button[title="History"]').getAttribute('aria-pressed')).toBe('false');
     expect(find('.surface-layer').hidden).toBe(false);
+    publish('text arriving');
+    flushSync();
+    expect(find('[aria-label="Reply text"]')?.textContent).toBe('text arriving');
     find('nav button[title="Settings"]').click();
     flushSync();
     publish('late text');

@@ -11,9 +11,10 @@ import { Visualizer } from '../visualizer';
 export function workspace(
   profiles: Profiles,
   drafts: Map<string, string>,
-  { createRuntime, playbackSource, speech, wake, server }: Services,
+  services: Services,
   gate: AudioGate,
 ) {
+  const { createRuntime, playbackSource, speech, wake, server } = services;
   const id = profiles.current.id;
   const session: Conversation = new Conversation(
     createRuntime(id, () => {
@@ -68,6 +69,10 @@ export function workspace(
     visualizer,
     get memoryPanel() {
       return {
+        read: () => services.readMemory(id),
+        saveSharing: (enabled: boolean) =>
+          services.setPreferenceSharing(id, session.snapshot?.session ?? '', enabled),
+        forget: () => services.forgetCounts(id),
         sessionKey: JSON.stringify([id, session.snapshot?.session]),
         provider: session.setup?.provider,
         profile: profiles.current.name,
@@ -98,6 +103,26 @@ export function workspace(
         session.operation,
         session.snapshot?.pending,
       ]);
+    },
+    submit(text: string, png?: string) {
+      void session.send(text, png).then(voice.reader());
+    },
+    shortcut(e: KeyboardEvent, close: () => void, dictate: boolean) {
+      if (e.defaultPrevented) return;
+      if (e.key === 'Escape') {
+        if (this.audioActive) voice.stop();
+        else close();
+      }
+      if (!e.repeat && e.altKey && e.code === 'KeyV' && dictate) {
+        e.preventDefault();
+        voice.toggle();
+      }
+    },
+    get audioActive() {
+      return voice.recording || voice.pending || voice.speaking || voice.transcribing;
+    },
+    get assistant() {
+      return profiles.current.name + (profiles.mode ? ' · ' + profiles.mode.name : '');
     },
     get latest() {
       return (

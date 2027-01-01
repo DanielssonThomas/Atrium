@@ -28,7 +28,7 @@
   let dismissed = $state(false);
 </script>
 
-<aside aria-label="Local workspace tools">
+<aside data-workspace-tools aria-label="Local workspace tools">
   {#if voice && !voice.preferences.silent && scene.cards.some((c) => !c.minimized)}
     <button
       type="button"
@@ -77,6 +77,9 @@
     z-index: 1;
     max-height: 56px;
     font-size: 13px;
+  }
+  :global(main:has([aria-label='Current reply'])) aside {
+    left: 190px;
   }
   span {
     max-width: 510px;

@@ -30,6 +30,28 @@ export function workspace(
     { engine: wake, profile: id, name: profiles.current.name },
   );
   const visualizer = new Visualizer(playbackSource, id);
+  const activity = $derived(
+    voice.listening
+      ? 'listening'
+      : session.active || voice.transcribing
+        ? 'thinking'
+        : voice.talking
+          ? 'talking'
+          : null,
+  );
+  function updatePlayback(visible: boolean) {
+    visualizer.update(
+      !activity &&
+        !voice.muted &&
+        !voice.speaking &&
+        !voice.recording &&
+        !voice.pending &&
+        !session.operation &&
+        !session.snapshot?.decisions &&
+        !session.snapshot?.uncertain &&
+        visible,
+    );
+  }
   onMount(() => {
     void session.connect();
     return () => {
@@ -39,5 +61,14 @@ export function workspace(
       session.dispose();
     };
   });
-  return { id, session, voice, visualizer };
+  return {
+    id,
+    session,
+    voice,
+    visualizer,
+    get activity() {
+      return activity;
+    },
+    updatePlayback,
+  };
 }

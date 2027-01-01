@@ -77,11 +77,6 @@
 </section>
 
 <style>
-  section {
-    padding: 18px 0;
-    border-bottom: 1px solid #ffffff20;
-    min-width: 0;
-  }
   p {
     color: var(--muted);
     font-size: 12px;
@@ -167,12 +162,18 @@
   }
   .chart {
     list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
     padding: 0;
     margin: 12px 0;
   }
   .chart li {
-    padding: 9px 0;
-    border-bottom: 1px solid #ffffff12;
+    min-width: 0;
+    padding: 12px;
+    background: #ffffff08;
+    border: 1px solid #ffffff12;
+    border-radius: 8px;
   }
   .date {
     color: var(--text);

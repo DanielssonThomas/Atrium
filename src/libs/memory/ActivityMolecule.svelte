@@ -7,10 +7,19 @@
   let start = $state('');
   let end = $state('');
   let metric = $state<'turns' | 'tokens'>('turns');
-  $effect(() => {
+  let range = $state('all');
+  function chooseRange(value: string) {
+    range = value;
+    const latest = days.at(-1)?.date ?? '';
+    end = latest;
     start = days[0]?.date ?? '';
-    end = days.at(-1)?.date ?? '';
-  });
+    if (latest && value !== 'all') {
+      const first = new Date(latest);
+      first.setUTCDate(first.getUTCDate() - Number(value) + 1);
+      start = first.toISOString().slice(0, 10);
+    }
+  }
+  $effect(() => chooseRange('all'));
   let selected = $derived(days.filter((day) => (!start || day.date >= start) && (!end || day.date <= end)));
   let turns = $derived(selected.reduce((sum, day) => sum + day.turns, 0));
   let tokens = $derived(selected.reduce((sum, day) => sum + (day.tokens ?? 0), 0));
@@ -32,31 +41,42 @@
   <div class="section-title">
     <h4>Retained activity</h4>
     <span>UTC</span>
+    <ButtonAtom onclick={download} disabled={!selected.length}>Export selected days as CSV</ButtonAtom>
   </div>
   <p>
     This chart counts settled turns in the retained journal. Missing days and earlier history are unknown.
   </p>
   {#if days.length}
     <div class="dates">
-      <label>From <input type="date" bind:value={start} /></label>
-      <label>To <input type="date" bind:value={end} /></label>
-    </div>
-    {#if start && end && start > end}
-      <p role="status">Choose a start date on or before the end date.</p>
-    {:else}
+      <label>From <input type="date" oninput={() => (range = 'custom')} bind:value={start} /></label>
+      <label>To <input type="date" oninput={() => (range = 'custom')} bind:value={end} /></label>
       <label
         >Compare <select bind:value={metric}>
           <option value="turns">Settled turns</option><option value="tokens">Reported tokens</option>
         </select></label
       >
-      <p class="total">
+      <label
+        >Through latest day
+        <select aria-label="Date range" value={range} onchange={(e) => chooseRange(e.currentTarget.value)}>
+          <option value="all">All retained days</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+          <option disabled value="custom">Custom dates</option>
+        </select>
+      </label>
+    </div>
+    {#if start && end && start > end}
+      <p role="status">Choose a start date on or before the end date.</p>
+    {:else}
+      <p>
         <strong>{turns.toLocaleString()}</strong> turns ·
         <strong>{covered ? tokens.toLocaleString() : 'unknown'}</strong> reported tokens
       </p>
       <p>
-        {covered} of {selected.length} retained days have reported tokens for every turn. Totals include those days only.
+        {covered} of {selected.length} retained days have reported tokens for every turn. Totals include those days
+        only.
       </p>
-      <ul class="chart" aria-label="Retained daily activity">
+      <ul aria-label="Retained daily activity">
         {#each selected as day}
           <li>
             <span>{day.date}</span>
@@ -67,7 +87,7 @@
                 max={maximum}
               ></progress>
             {/if}
-            <span
+            <span class="values"
               >{day.turns.toLocaleString()} turns · {day.tokens === null
                 ? 'tokens unknown'
                 : `${day.tokens.toLocaleString()} tokens`}</span
@@ -75,89 +95,90 @@
           </li>
         {:else}<li>No retained activity in this range.</li>{/each}
       </ul>
-      <ButtonAtom onclick={download} disabled={!selected.length}>Export selected days as CSV</ButtonAtom>
     {/if}
   {:else}<p>No retained daily activity is available.</p>{/if}
 </section>
 
 <style>
-  .dates {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  label {
-    display: block;
-    color: var(--muted);
-    font-size: 11px;
-    margin-top: 8px;
-  }
-  input,
-  select {
-    box-sizing: border-box;
-    display: block;
-    width: 100%;
-    min-width: 0;
-    margin-top: 5px;
-    padding: 8px;
-    color: inherit;
-    background: #ffffff0a;
-    border: 1px solid #ffffff36;
-    border-radius: 6px;
-    font: inherit;
-    color-scheme: dark;
-  }
-  input:focus-visible,
-  select:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
-  .total strong {
-    color: var(--text);
-    font-size: 18px;
-  }
-  .chart li {
-    font-size: 12px;
-    line-height: 1.5;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 4px 8px;
-    padding: 7px 0;
-    border-bottom: 1px solid #ffffff12;
-  }
-  .chart progress {
-    grid-column: 1 / -1;
-    width: 100%;
-    height: 5px;
-    accent-color: #a9c5cc;
-  }
   section {
-    padding: 18px 0;
-    border-bottom: 1px solid #ffffff20;
+    container-type: inline-size;
+    padding-block: 18px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
   }
   .section-title {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-  }
-  .section-title span {
-    color: var(--muted);
-    font-size: 10px;
-    letter-spacing: 0.12em;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
   }
   h4 {
     margin: 0;
-    font-size: 15px;
+    color: var(--text);
+    font-size: 16px;
   }
-  p {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.5;
+  .section-title span {
+    margin-right: auto;
+  }
+  .dates {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    gap: 10px;
+    margin-block: 18px;
+  }
+  input,
+  select {
+    display: block;
+    margin-top: 5px;
+    width: 100%;
+    min-width: 0;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    height: 36px;
+    padding: 0 8px;
+    color: var(--text);
+  }
+  strong {
+    color: var(--text);
+    font-size: 19px;
   }
   ul {
     list-style: none;
     padding: 0;
-    margin: 8px 0;
+    max-height: 25rem;
+    overflow-y: auto;
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 6px 16px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  progress {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    height: 10px;
+    accent-color: var(--pearl);
+  }
+  .values {
+    text-align: right;
+    color: var(--text);
+  }
+  @container (min-width: 540px) {
+    li {
+      grid-template-columns: 90px 1fr minmax(200px, auto);
+    }
+    progress {
+      grid-area: 1 / 2;
+    }
+    .values {
+      grid-column: 3;
+    }
   }
 </style>

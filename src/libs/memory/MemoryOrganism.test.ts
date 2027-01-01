@@ -113,3 +113,14 @@ it('discards a late response after the profile changes', async () => {
   expect(target.textContent).toContain('New profile');
   expect(target.textContent).not.toContain('Likes tea');
 });
+
+it('distinguishes empty source layers from search results', async () => {
+  const target = await render(async () => ({ observations: [], days: [], preferences: [], notes: [] }), []);
+  expect(target.textContent).toContain('No conversation entries yet.');
+  expect(target.textContent).toContain('No durable preferences yet.');
+  expect(target.textContent).toContain('No memory notes yet.');
+  const search = target.querySelector('input[type="search"]') as HTMLInputElement;
+  change(search, 'missing');
+  expect(target.textContent).toContain('No matching conversation entries.');
+  expect(target.textContent).toContain('No matching preferences.');
+});

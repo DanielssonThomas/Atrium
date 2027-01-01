@@ -58,7 +58,7 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
     limits: { read: vi.fn(), save: vi.fn() },
     wake: { start: vi.fn(), stop: vi.fn(), frame: vi.fn(), reveal: vi.fn() },
     createRuntime,
-    readMemory: vi.fn(),
+    readMemory: vi.fn(async () => ({ observations: [], days: [], preferences: [], notes: [] })),
     forgetCounts: vi.fn(),
     playbackSource: { start: vi.fn() },
     speech: { prepare: vi.fn(), release: vi.fn(), transcribe: vi.fn() },
@@ -86,6 +86,21 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
     draft.value = 'private unsent';
     draft.dispatchEvent(new Event('input', { bubbles: true }));
     button('Mute');
+    for (const title of ['Statistics', 'Memory', 'Connection settings']) {
+      const opener = find(`button[title="${title}"]`);
+      opener.focus();
+      opener.click();
+      flushSync();
+      expect(find('aside')).toBeNull();
+      expect(find(`section[data-page="${title.split(' ')[0]}"]`)).toBeTruthy();
+      expect(draft.closest('[hidden]')).toBeTruthy();
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      flushSync();
+      expect(find('[data-page]')).toBeNull();
+      expect(document.activeElement).toBe(opener);
+      expect(find('textarea[aria-label="Message"]')).toBe(draft);
+      expect(draft.value).toBe('private unsent');
+    }
     find('button[title="Profiles"]').click();
     flushSync();
     choose('aside label:nth-of-type(2) select', 'two');

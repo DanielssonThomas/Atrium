@@ -11,6 +11,7 @@
   import { MemoryOrganism } from '../memory';
   import type { Services } from '../native';
   import { workspace } from './workspace.svelte';
+  import FullPageMolecule from './FullPageMolecule.svelte';
   import DrawerMolecule from './DrawerMolecule.svelte';
   import { ButtonAtom } from '../ui/button';
   import AppearanceOrganism from './AppearanceOrganism.svelte';
@@ -28,7 +29,8 @@
     services,
     gate,
   }: { profiles: Profiles; drafts: Map<string, string>; services: Services; gate: AudioGate } = $props();
-  const { id, session, voice, visualizer } = untrack(() => workspace(profiles, drafts, services, gate));
+  const desk = untrack(() => workspace(profiles, drafts, services, gate));
+  const { id, session, voice, visualizer } = desk;
   const style = $derived(profiles.mode ?? profiles.current);
   const assistant = $derived(profiles.current.name + (profiles.mode ? ' · ' + profiles.mode.name : ''));
   const latest = $derived(
@@ -41,36 +43,16 @@
   const look = new Appearance(id);
   const preview = $derived(panel === 'Appearance');
   const compact = $derived(panel === 'History' || (preview && look.compact));
-  const drawer = $derived(!!panel && panel !== 'History');
-  const activity = $derived(
-    voice.listening
-      ? 'listening'
-      : session.active || voice.transcribing
-        ? 'thinking'
-        : voice.talking
-          ? 'talking'
-          : null,
+  const page = $derived(
+    panel === 'Memory' || panel === 'Statistics' || panel === 'Connection' ? panel : null,
   );
+  const drawer = $derived(!page && !!panel && panel !== 'History');
   const mode = $derived(
-    activity ??
+    desk.activity ??
       (preview ? look.preview : visualizer.active || look.values.visualizer ? 'visualizer' : 'idle'),
   );
   const bands = $derived(visualizer.active ? visualizer.bands : undefined);
-  $effect(() =>
-    visualizer.update(
-      !activity &&
-        !preview &&
-        !voice.muted &&
-        !voice.speaking &&
-        !voice.recording &&
-        !voice.pending &&
-        !session.operation &&
-        !session.snapshot?.decisions &&
-        !session.snapshot?.uncertain &&
-        visible &&
-        !reduced.current,
-    ),
-  );
+  $effect(() => desk.updatePlayback(!page && !preview && visible && !reduced.current));
   function toggle(target: Panel) {
     if (preview) look.exit();
     panel = panel === target ? null : target;
@@ -99,7 +81,7 @@
       if (voice.recording || voice.pending || voice.speaking || voice.transcribing) voice.stop();
       else toggle(null);
     }
-    if (!e.repeat && e.altKey && e.code === 'KeyV' && !preview) {
+    if (!e.repeat && e.altKey && e.code === 'KeyV' && !preview && !page) {
       e.preventDefault();
       voice.toggle();
     }
@@ -107,37 +89,39 @@
 />
 <main style:--corner={`${look.values.corner}px`}>
   <ControlsOrganism {assistant} {voice} {session} {panel} {toggle} />
-  <div class={['stage', { drawer }]}>
-    <button
-      type="button"
-      class={['emblem', { compact }]}
-      disabled={preview || voice.muted || voice.transcribing}
-      onclick={() => voice.toggle()}
-      aria-label={voice.recording ? 'Finish dictation' : 'Dictate a message'}
-      title="Dictate · Alt+V"
-    >
-      <EmblemOrganism
-        state={mode}
-        {compact}
-        size={look.values.center}
-        pearl={id === 'atrium' ? look.values.pearl : style.pearl}
-        silver={id === 'atrium' ? look.values.silver : style.silver}
-        finish={style.finish}
-        {bands}
-        level={voice.talking ? 0.65 : preview ? look.level : 0}
-        bass={bands?.[0] ?? (preview ? look.bass : 0)}
-      />
-    </button>
-    {#if panel === 'History'}
-      <HistoryOrganism {session} assistant={profiles.current.name} />
-    {:else if preview}
-      <span class="caption"
-        >Preview · {look.preview === 'visualizer' ? 'Audio visualizer' : look.preview}</span
+  <div class={['stage', { drawer }]} hidden={!!page}>
+    {#if !page}
+      <button
+        type="button"
+        class={['emblem', { compact }]}
+        disabled={preview || voice.muted || voice.transcribing}
+        onclick={() => voice.toggle()}
+        aria-label={voice.recording ? 'Finish dictation' : 'Dictate a message'}
+        title="Dictate · Alt+V"
       >
-    {:else if session.snapshot?.uncertain || session.issue}
-      <div class="caption">
-        <ButtonAtom onclick={() => toggle('Connection')}>Review connection</ButtonAtom>
-      </div>
+        <EmblemOrganism
+          state={mode}
+          {compact}
+          size={look.values.center}
+          pearl={id === 'atrium' ? look.values.pearl : style.pearl}
+          silver={id === 'atrium' ? look.values.silver : style.silver}
+          finish={style.finish}
+          {bands}
+          level={voice.talking ? 0.65 : preview ? look.level : 0}
+          bass={bands?.[0] ?? (preview ? look.bass : 0)}
+        />
+      </button>
+      {#if panel === 'History'}
+        <HistoryOrganism {session} assistant={profiles.current.name} />
+      {:else if preview}
+        <span class="caption"
+          >Preview · {look.preview === 'visualizer' ? 'Audio visualizer' : look.preview}</span
+        >
+      {:else if session.snapshot?.uncertain || session.issue}
+        <div class="caption">
+          <ButtonAtom onclick={() => toggle('Connection')}>Review connection</ButtonAtom>
+        </div>
+      {/if}
     {/if}
     <div class="compose" hidden={preview}>
       <ComposerOrganism
@@ -191,19 +175,25 @@
         />
       {:else if panel === 'Voice'}
         <VoiceOrganism {voice} {latest} limits={services.limits} />
-      {:else if panel === 'Memory'}
-        <MemoryOrganism
-          profile={profiles.current.name}
-          history={session.snapshot?.history}
-          read={() => services.readMemory(id)}
-          forget={() => services.forgetCounts(id)}
-        />
-      {:else if panel === 'Connection'}
-        <SetupOrganism {session} server={services.server} />
-      {:else}
-        <StatisticsOrganism {session} />
       {/if}
     </DrawerMolecule>
+  {:else if page}
+    {#key page}
+      <FullPageMolecule title={page} close={() => toggle(null)}>
+        {#if page === 'Memory'}
+          <MemoryOrganism
+            profile={profiles.current.name}
+            history={session.snapshot?.history}
+            read={() => services.readMemory(id)}
+            forget={() => services.forgetCounts(id)}
+          />
+        {:else if page === 'Connection'}
+          <SetupOrganism {session} server={services.server} />
+        {:else}
+          <StatisticsOrganism {session} profile={profiles.current.name} />
+        {/if}
+      </FullPageMolecule>
+    {/key}
   {/if}
 </main>
 

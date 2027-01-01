@@ -89,8 +89,8 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 
 | Section | Lines | Purpose |
 |---|---:|---|
-| [Measurement rules](statistics.md#measurement-rules) | 3–16 | Collect lightweight local facts from the first real turn without inference. |
-| [Views and access](statistics.md#views-and-access) | 18–29 | People and the assistant query the same scoped aggregates. |
+| [Measurement rules](statistics.md#measurement-rules) | 3–24 | Collect lightweight local facts from the first real turn without inference. |
+| [Views and access](statistics.md#views-and-access) | 26–37 | People and the assistant query the same scoped aggregates. |
 
 ## Voice and wake reliability
 

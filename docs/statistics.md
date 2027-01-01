@@ -15,6 +15,14 @@ The broker stores a profile-scoped, append-only stream of sanitized measurements
 
 Dedupe receipts by issuer, scoped request, attempt, metric and range. Replace overlapping cumulative readings with the latest consistent one. Quarantine counter resets until reconciled. Preserve corrections and coverage. Join child cost to its parent once, never add both parent rollup and children. For example, 100 input including 40 cached plus 30 output including 5 reasoning is 130 tokens. Two copies of that receipt still total 130. Unobservable external use stays unknown.
 
+### Terminal receipt attribution
+
+The native journal accepts an optional `usage.attribution_v1` on a verified terminal admission. This is an Atrium integration contract for worker and voice adapters. Ordinary Hermes receipts still contribute their own counters. No attribution is inferred from message content, microphone duration or an account-wide total.
+
+The adapter sets `parent` to `inclusive` when the turn already includes child tokens or `exclusive` when it reports only its own tokens. Each item in `workers` or `voice` identifies an opaque `request`, numeric `attempt`, positive cumulative `end` and input/output token counters. The start is always zero. The parent admission supplies the scope. Only the request digest is retained. The highest consistent endpoint per attempt contributes once. Conflicts, resets and incomplete readings lower coverage. Unrecognized interval shapes cannot inflate totals.
+
+Statistics and daily activity include disjoint child counters. Context and model rows retain the original turn measurements because a child can run on a different model. Clearing usage removes the measurements for all three categories together and preserves the dispatch journal.
+
 ## Views and access
 *People and the assistant query the same scoped aggregates.*
 

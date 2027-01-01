@@ -6,6 +6,7 @@
 
   let { session, profile = 'Current profile' }: { session: Conversation; profile?: string } = $props();
   const usage = $derived(session.snapshot?.usage ?? session.setup?.usage);
+  const parts = $derived(usage?.attribution);
   const context = $derived(session.snapshot?.context);
   const used = $derived(context?.tokens);
   const limit = $derived(context?.limit && context.limit > 0 ? context.limit : null);
@@ -35,6 +36,16 @@
           <progress aria-label="Token reporting coverage" value={usage.covered} max={usage.settled}
           ></progress>
           <small>Totals exclude incomplete reports.</small>
+          {#if parts}
+            <p>
+              Project workers · {parts.worker?.toLocaleString() ?? 'Unknown'} tokens<br />
+              Voice · {parts.voice?.toLocaleString() ?? 'Unknown'} tokens
+            </p>
+            <small>
+              {parts.covered} of {parts.receipts} additional receipts reported both counters.
+              The total counts each receipt once. Model rows show the original turn receipts.
+            </small>
+          {/if}
         </article>
       {:else}
         <article>

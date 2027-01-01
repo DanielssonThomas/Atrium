@@ -1,5 +1,6 @@
 //! The current local conversation route reports one interval per terminal admission.
 //! Session snapshots and streaming updates never enter this ledger.
+mod attribution;
 use super::wire::{Provider, Usage};
 use rusqlite::{params, Connection, Result};
 use serde_json::Value;
@@ -22,6 +23,7 @@ pub fn init(db: &Connection) -> Result<()> {
     if db.query_row("SELECT NOT EXISTS(SELECT 1 FROM pragma_table_info('conversation_usage_v1') WHERE name='provider')",[], |row|row.get::<_,bool>(0))? {
         db.execute_batch("ALTER TABLE conversation_usage_v1 ADD COLUMN provider TEXT;")?;
     }
+    attribution::init(db)?;
     tx.commit()
 }
 
@@ -37,29 +39,20 @@ pub fn record(
         "completed" | "failed" | "interrupted" | "cancelled" => outcome,
         _ => "unknown",
     };
-    let count = |key: &str| usage[key].as_u64().and_then(|n| u32::try_from(n).ok());
-    // Inclusive prompt / completion readings subsume cache and reasoning subsets.
-    let input = count("prompt_tokens").or_else(|| count("input_tokens"));
-    let output = count("completion_tokens").or_else(|| count("output_tokens"));
-    let consistent = match (input, output, count("total_tokens")) {
-        (Some(i), Some(o), Some(total)) => i.checked_add(o) == Some(total),
-        _ => true,
-    };
-    let (input, output) = if consistent {
-        (input, output)
-    } else {
-        (None, None)
-    };
+    let (input, output) = counts(usage);
     let (model, provider) = route.unzip();
     let encoded = provider
         .map(|p| serde_json::to_string(&p))
         .transpose()
         .map_err(|_| rusqlite::Error::InvalidQuery)?;
-    db.execute(
+    let inserted = db.execute(
         "INSERT INTO conversation_usage_v1(session,admission,input,output,model,outcome,provider)
                 VALUES (?,?,?,?,?,?,?) ON CONFLICT(session,admission) DO NOTHING",
         params![session, admission, input, output, model, outcome, encoded],
     )?;
+    if inserted == 1 {
+        attribution::record(db, session, admission, &usage["attribution_v1"])?;
+    }
     Ok(())
 }
 
@@ -74,10 +67,11 @@ pub fn report(db: &Connection) -> Result<Usage> {
         "SELECT count(*), count(input+output), sum(input+output),
                  sum(input) FILTER (WHERE output IS NOT NULL),
                  sum(output) FILTER (WHERE input IS NOT NULL)
-                 FROM conversation_usage_v1",
+                 FROM usage_totals",
         [],
         |row| {
             Ok(Usage {
+                attribution: attribution::report(db)?,
                 settled: row.get(0)?,
                 covered: row.get(1)?,
                 tokens: sum(row, 2)?,
@@ -89,8 +83,10 @@ pub fn report(db: &Connection) -> Result<Usage> {
 }
 
 pub fn clear(db: &Connection) -> Result<()> {
-    db.execute("DELETE FROM conversation_usage_v1", [])?;
-    Ok(())
+    let tx = db.unchecked_transaction()?;
+    tx.execute("DELETE FROM attributed_usage_v1", [])?;
+    tx.execute("DELETE FROM conversation_usage_v1", [])?;
+    tx.commit()
 }
 
 #[test]
@@ -132,7 +128,7 @@ pub fn activity(db: &Connection) -> Result<Vec<super::wire::Day>> {
     let mut statement = db.prepare(
         "SELECT date(measured,'unixepoch') AS day,count(*),
     CASE WHEN count(input+output)=count(*) THEN sum(input+output) END
-    FROM conversation_usage_v1 GROUP BY day ORDER BY day",
+    FROM usage_totals GROUP BY day ORDER BY day",
     )?;
     let rows = statement.query_map([], |r| {
         Ok(super::wire::Day {
@@ -236,4 +232,19 @@ fn identical_model_names_keep_distinct_routes() {
     assert_eq!(report(&db).unwrap().tokens, Some(6));
     clear(&db).unwrap();
     assert!(routes(&db).unwrap().is_empty());
+}
+fn counts(usage: &Value) -> (Option<u32>, Option<u32>) {
+    let count = |key: &str| usage[key].as_u64().and_then(|n| u32::try_from(n).ok());
+    // Inclusive prompt / completion readings subsume cache and reasoning subsets.
+    let input = count("prompt_tokens").or_else(|| count("input_tokens"));
+    let output = count("completion_tokens").or_else(|| count("output_tokens"));
+    let consistent = match (input, output, count("total_tokens")) {
+        (Some(i), Some(o), Some(total)) => i.checked_add(o) == Some(total),
+        _ => true,
+    };
+    if consistent {
+        (input, output)
+    } else {
+        (None, None)
+    }
 }

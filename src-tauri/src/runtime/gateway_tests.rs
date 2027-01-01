@@ -144,6 +144,7 @@ fn turn(chunks: Arc<Mutex<Vec<String>>>) -> Turn {
         session: "s".into(),
         text: "question".into(),
         guidance: String::new(),
+        preferences: None,
         updates: Channel::new(move |body| {
             let InvokeResponseBody::Json(data) = body else {
                 panic!()

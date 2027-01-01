@@ -63,6 +63,7 @@ fn main() {
             runtime::subscription::sign_in_chatgpt,
             runtime::server::owns_server,
             runtime::server::import::register_model,
+            runtime::set_preference_sharing,
             runtime::memory_report,
             runtime::read_activity,
             runtime::forget_counts,

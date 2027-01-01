@@ -77,6 +77,7 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
     limits: { read: vi.fn(), save: vi.fn() },
     wake: { start: vi.fn(), stop: vi.fn(), frame: vi.fn(), reveal: vi.fn() },
     createRuntime,
+    setPreferenceSharing: vi.fn(),
     readMemory: vi.fn(async () => ({
       historical: [],
       observations: [],

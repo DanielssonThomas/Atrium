@@ -4,16 +4,37 @@
   import type { MemoryReport } from './report';
 
   let {
+    saveSharing,
     provider,
     history,
     report,
     inspect,
   }: {
+    saveSharing?: (enabled: boolean) => Promise<void>;
     provider?: Provider;
     history: Line[] | undefined;
     report: MemoryReport;
     inspect: (id: string) => void;
   } = $props();
+
+  let saving = $state(false);
+  let failed = $state(false);
+  let enabled = $derived(report.share_preferences === true);
+  async function change(event: Event & { currentTarget: HTMLInputElement }) {
+    const next = event.currentTarget.checked;
+    event.currentTarget.checked = enabled;
+    if (!saveSharing || saving) return;
+    saving = true;
+    failed = false;
+    try {
+      await saveSharing(next);
+      enabled = next;
+    } catch {
+      failed = true;
+    } finally {
+      saving = false;
+    }
+  }
 
   const layers = $derived([
     { id: 'conversation', name: 'Conversation', owner: 'Current session', count: history?.length },
@@ -33,6 +54,18 @@
       Destination unknown for preferences and notes.
     {/if}
   </p>
+  {#if (provider === 'hermes' || provider === 'ollama') && saveSharing && report.share_preferences != null}
+    <label>
+      <input type="checkbox" data-share-preferences checked={enabled} disabled={saving} onchange={change} />
+      Share this profile’s preferences with local models
+    </label>
+    <p>
+      Safe mode skips automatic recall. When enabled, new local messages include the current USER.md entries
+      as data. Notes and cloud requests are excluded. Turning this off won’t remove previous messages.
+    </p>
+    {#if saving}<p role="status">Saving preference sharing…</p>{/if}
+    {#if failed}<p role="alert">Couldn’t confirm the change. Reopen Memory to check before sending.</p>{/if}
+  {/if}
   <ul>
     {#each layers as layer (layer.id)}
       <li>

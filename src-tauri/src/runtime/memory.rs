@@ -58,12 +58,65 @@ pub(super) fn read(scope: &Access) -> Result<MemoryReport> {
     let count =
         |v: &Option<Vec<String>>| v.as_ref().and_then(|list| u32::try_from(list.len()).ok());
     Ok(MemoryReport {
+        share_preferences: if local(binding.provider) {
+            Some(scope.db.share_preferences()?)
+        } else {
+            None
+        },
         observations: scope.db.observe(count(&preferences), count(&notes))?,
         historical: scope.db.historical_counts()?,
         days: scope.db.activity()?,
         preferences,
         notes,
     })
+}
+
+use super::{journal::Journal, protocol::MISMATCH, wire::Provider};
+
+fn local(provider: Provider) -> bool {
+    matches!(provider, Provider::Hermes | Provider::Ollama)
+}
+
+pub(super) fn set_sharing(scope: &Access, expected: &str, enabled: bool) -> Result<()> {
+    let binding = setup::binding(&scope.db)?.ok_or(MISMATCH)?;
+    if expected.trim().is_empty()
+        || scope.db.get("session")?.as_deref() != Some(expected)
+        || !local(binding.provider)
+    {
+        return Err(MISMATCH.into());
+    }
+    scope.db.set_sharing(enabled)
+}
+
+// Only the local, validated turn can request this profile's current USER.md.
+pub(super) fn for_turn(
+    root: &Path,
+    db: &Journal,
+    session: &str,
+    provider: Provider,
+) -> Result<Option<String>> {
+    if !local(provider) || !db.share_preferences()? {
+        return Ok(None);
+    }
+    let binding = setup::binding(db)?.ok_or(MISMATCH)?;
+    if binding.provider != provider
+        || session.trim().is_empty()
+        || db.get("session")?.as_deref() != Some(session)
+    {
+        return Err(MISMATCH.into());
+    }
+    let home = super::launch::home(&binding, root)?;
+    let Some(entries) = records(&home, "USER.md").filter(|list| !list.is_empty()) else {
+        return Ok(None);
+    };
+    let data = serde_json::to_string(&entries).map_err(|_| MISMATCH)?;
+    if data.len() > 16384 {
+        return Err(
+            "Preferences exceed 16 KiB. Shorten USER.md or disable preference sharing in Memory."
+                .into(),
+        );
+    }
+    Ok(Some(data))
 }
 
 #[cfg(test)]

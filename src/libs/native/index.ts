@@ -31,6 +31,8 @@ export const services = {
   },
   createRuntime,
   readMemory,
+  setPreferenceSharing: (profile: string, expected: string, enabled: boolean) =>
+    invoke<void>('set_preference_sharing', { profile, expected, enabled }),
   readSkills: (profile: string, expected: string) => invoke<string[]>('read_skills', { profile, expected }),
   speech,
   playbackSource,

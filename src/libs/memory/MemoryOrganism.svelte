@@ -12,12 +12,16 @@
     provider,
     history,
     read,
+    waiting = false,
+    saveSharing,
     forget,
   }: {
     profile: string;
     provider?: Provider;
     history: Line[] | undefined;
     read: () => Promise<MemoryReport>;
+    waiting?: boolean;
+    saveSharing?: (enabled: boolean) => Promise<void>;
     forget?: () => Promise<void>;
   } = $props();
   let report = $state<MemoryReport | null>(null);
@@ -31,6 +35,7 @@
     report = null;
     status = 'loading';
 
+    if (waiting) return;
     read()
       .then((value) => {
         if (!active) return;
@@ -56,7 +61,13 @@
   {:else if status === 'unavailable'}
     <p role="status">Memory sources are unavailable. Check the connection and try again.</p>
   {:else if report}
-    <MemoryLayersMolecule {provider} {history} {report} inspect={(id) => sources?.inspect(id)} />
+    <MemoryLayersMolecule
+      {saveSharing}
+      {provider}
+      {history}
+      {report}
+      inspect={(id) => sources?.inspect(id)}
+    />
     <div class="overview">
       <div class="panel growth">
         <GrowthMolecule observations={report.observations} messages={history?.length ?? null} />

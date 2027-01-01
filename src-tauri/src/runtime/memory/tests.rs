@@ -145,3 +145,52 @@ fn redirected_memories_cannot_read_the_other_profile() {
         ["private marker"]
     );
 }
+
+#[test]
+fn preference_consent_defaults_off_and_survives_only_for_its_profile() {
+    let profiles = Profiles::new();
+    let first = profiles.open("atrium");
+    let other = profiles.open(&Uuid::new_v4().to_string());
+    seed(&first, "s", "cedar-841");
+    seed(&other, "t", "orchid-522");
+    let setting = |scope: &Access| {
+        serde_json::to_value(read(scope).unwrap()).unwrap()["share_preferences"].clone()
+    };
+    assert_eq!(setting(&first), false);
+    assert!(super::set_sharing(&first, "wrong", true).is_err());
+    super::set_sharing(&first, "s", true).unwrap();
+    drop(first);
+    assert_eq!(setting(&profiles.open("atrium")), true);
+    assert_eq!(setting(&other), false);
+}
+
+#[test]
+fn preference_payload_is_local_current_bounded_and_revocable() {
+    use super::{for_turn, set_sharing, Provider};
+    let profiles = Profiles::new();
+    let scope = profiles.open("atrium");
+    let dir = seed(&scope, "s", "cedar-841");
+    let prefs = |provider| for_turn(&scope.root, &scope.db, "s", provider);
+    assert_eq!(prefs(Provider::Hermes).unwrap(), None);
+    set_sharing(&scope, "s", true).unwrap();
+    assert_eq!(
+        prefs(Provider::Hermes).unwrap().as_deref(),
+        Some(r#"["cedar-841"]"#)
+    );
+    assert_eq!(prefs(Provider::Chatgpt).unwrap(), None);
+    assert!(prefs(Provider::Ollama).is_err());
+    assert!(for_turn(&scope.root, &scope.db, "other", Provider::Hermes).is_err());
+    let file = dir.join("USER.md");
+    fs::write(&file, "linden-147").unwrap();
+    assert_eq!(
+        prefs(Provider::Hermes).unwrap().as_deref(),
+        Some(r#"["linden-147"]"#)
+    );
+    fs::write(&file, "x".repeat(16385)).unwrap();
+    assert!(prefs(Provider::Hermes).is_err());
+    fs::remove_file(&file).unwrap();
+    assert_eq!(prefs(Provider::Hermes).unwrap(), None);
+    fs::write(&file, "new").unwrap();
+    set_sharing(&scope, "s", false).unwrap();
+    assert_eq!(prefs(Provider::Hermes).unwrap(), None);
+}

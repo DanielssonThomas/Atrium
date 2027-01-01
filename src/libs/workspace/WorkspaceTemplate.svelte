@@ -216,7 +216,10 @@
             provider={session.setup?.provider}
             profile={profiles.current.name}
             history={session.snapshot?.history}
+            waiting={session.phase === 'checking' || session.phase === 'connecting' || !!session.operation}
             read={() => services.readMemory(id)}
+            saveSharing={(enabled) =>
+              services.setPreferenceSharing(id, session.snapshot?.session ?? '', enabled)}
             forget={() => services.forgetCounts(id)}
           />
         {:else if page === 'Settings'}

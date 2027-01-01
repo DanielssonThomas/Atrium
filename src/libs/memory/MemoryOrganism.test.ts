@@ -146,6 +146,7 @@ it('distinguishes empty source layers from search results', async () => {
 
 it('ignores a delayed count deletion after switching profiles in either direction', async () => {
   const state = new SvelteMap([['profile', 'First']]);
+  const currentProfile = () => state.get('profile') ?? '';
   const target = document.createElement('div');
   document.body.append(target);
   let finish!: () => void;
@@ -160,12 +161,12 @@ it('ignores a delayed count deletion after switching profiles in either directio
     target,
     props: {
       get profile() {
-        return state.get('profile')!;
+        return currentProfile();
       },
       history: [],
       read: async () => ({
         ...report,
-        preferences: [state.get('profile')! + ' private marker'],
+        preferences: [`${currentProfile()} private marker`],
         observations: [
           { date: state.get('profile') === 'First' ? '2026-02-11' : '2026-03-22', preferences: 1, notes: 1 },
         ],
@@ -174,21 +175,19 @@ it('ignores a delayed count deletion after switching profiles in either directio
     },
   });
   flushSync();
-  await Promise.resolve();
-  flushSync();
+  await settle();
   for (const [next, date] of [
     ['Second', '2026-03-22'],
     ['First', '2026-02-11'],
   ] as const) {
-    const previous = state.get('profile')!;
+    const previous = currentProfile();
     click('Clear observed counts…');
     click('Clear counts');
     state.set('profile', next);
     flushSync();
-    await Promise.resolve();
-    flushSync();
-    expect(target.textContent).not.toContain(previous + ' private marker');
-    expect(target.textContent).toContain(next + ' private marker');
+    await settle();
+    expect(target.textContent).not.toContain(`${previous} private marker`);
+    expect(target.textContent).toContain(`${next} private marker`);
     expect(target.textContent).toContain(date);
     finish();
     await settle();

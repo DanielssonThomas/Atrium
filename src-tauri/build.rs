@@ -13,6 +13,7 @@ fn main() {
         "sign_in_chatgpt",
         "owns_server",
         "register_model",
+        "set_preference_sharing",
         "memory_report",
         "read_activity",
         "forget_counts",

@@ -1,13 +1,20 @@
 <script lang="ts">
+  import { ButtonAtom } from '../ui/button';
+  let expanded = $state(false);
   import type { Snippet } from 'svelte';
   import type { Appearance } from './appearance.svelte';
   let { look, sample, children }: { look: Appearance; sample: Snippet; children: Snippet } = $props();
 </script>
 
 <div class="layout">
-  <figure>
+  <figure class={{ expanded }}>
     <div class="frame"><div class={{ compact: look.compact }}>{@render sample()}</div></div>
-    <figcaption>Preview · {look.preview === 'visualizer' ? 'Audio visualizer' : look.preview}</figcaption>
+    <figcaption>
+      Preview · {look.preview === 'visualizer' ? 'Audio visualizer' : look.preview}<ButtonAtom
+        aria-pressed={expanded}
+        onclick={() => (expanded = !expanded)}>{expanded ? 'Return to sizes' : 'Full canvas'}</ButtonAtom
+      >
+    </figcaption>
   </figure>
   <div class="preferences">{@render children()}</div>
 </div>
@@ -37,6 +44,20 @@
     color: var(--muted);
     gap: 12px;
   }
+  figure.expanded {
+    position: fixed;
+    inset: max(76px, calc(16px + var(--corner))) 12px 12px;
+    z-index: 1;
+    background: var(--canvas);
+    height: auto;
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
   .frame {
     height: 100%;
     width: 100%;
@@ -45,7 +66,7 @@
     place-items: center;
   }
   .frame > div {
-    width: min(100cqw, 100cqh);
+    width: min(100cqw, 100cqh, var(--frame));
     aspect-ratio: 1;
   }
   .frame .compact {

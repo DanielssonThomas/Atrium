@@ -62,6 +62,7 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
   createRuntime.mockReturnValue(api);
   const services: Services = {
     compression: vi.fn(),
+    migrate: vi.fn(),
     kanban: vi.fn(),
     server: {
       install: vi.fn(),

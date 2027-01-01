@@ -71,6 +71,7 @@
             "allow-read-skills",
             "allow-restart-session",
             "allow-compression-policy",
+            "allow-stage-profile",
             "allow-send-turn",
             "allow-resolve-turn",
             "allow-cancel-turn",

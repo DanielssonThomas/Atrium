@@ -95,7 +95,7 @@
   <EmblemOrganism
     state={sample ? look.preview : mode}
     {compact}
-    size={look.values.center}
+    size={look.center}
     pearl={id === 'atrium' ? look.values.pearl : style.pearl}
     silver={id === 'atrium' ? look.values.silver : style.silver}
     finish={style.finish}
@@ -125,7 +125,12 @@
       {@render appearance()}
     {/if}
   {:else if section === 'Profiles'}
-    <ProfilesOrganism {profiles} />
+    <ProfilesOrganism
+      {profiles}
+      migrate={services.migrate}
+      model={session.snapshot?.model}
+      appearance={() => (page ? selectTab('Appearance') : toggle('Appearance'))}
+    />
   {:else if section === 'Context'}
     <ContextOrganism
       observed={session.snapshot?.context?.observed ?? null}
@@ -151,7 +156,7 @@
   {/if}
 {/snippet}
 
-<main style:--corner={`${look.values.corner}px`}>
+<main style:--corner={`${look.corner}px`} style:--frame={`${look.frame}px`}>
   {#snippet dictate(inHeader: boolean)}
     <button
       type="button"
@@ -254,7 +259,7 @@
     position: absolute;
     top: 46%;
     left: 50%;
-    width: min(90cqw, 76cqh, 700px);
+    width: min(90cqw, var(--frame));
     aspect-ratio: 1;
     transform: translate(-50%, -50%);
     transition:

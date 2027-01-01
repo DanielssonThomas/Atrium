@@ -1,6 +1,14 @@
+import { visible } from '../profiles';
 import type { EmblemState } from '../emblem';
 
-const defaults = { center: 75, corner: 64, pearl: '#f5f5f7', silver: '#acb4c3', visualizer: false };
+const defaults = {
+  center: 75,
+  corner: 64,
+  pearl: '#f5f5f7',
+  silver: '#acb4c3',
+  visualizer: false,
+  automatic: false,
+};
 function read(key: string) {
   try {
     const v = JSON.parse(localStorage.getItem(key) ?? 'null');
@@ -13,6 +21,7 @@ function read(key: string) {
       v.corner >= 48 &&
       v.corner <= 96 &&
       [v.pearl, v.silver].every((s) => /^#[0-9a-f]{6}$/i.test(s)) &&
+      visible(v.pearl, v.silver) &&
       typeof v.visualizer === 'boolean'
     ) {
       return {
@@ -21,6 +30,7 @@ function read(key: string) {
         pearl: String(v.pearl),
         silver: String(v.silver),
         visualizer: Boolean(v.visualizer),
+        automatic: v.automatic === true,
       };
     }
   } catch {
@@ -36,10 +46,48 @@ export class Appearance {
   level = $state(0);
   bass = $state(0);
   saved = $state(true);
+  private width = $state(window.innerWidth);
+  private height = $state(window.innerHeight);
+  // Reserve the header and composer first. ViewSpan fits every pose inside this frame.
+  frame = $derived(
+    Math.floor(Math.max(0, Math.min(this.width * 0.9, this.height - 228, this.height * 0.76, 700))),
+  );
+  center = $derived(this.values.automatic ? defaults.center : this.values.center);
+  corner = $derived(
+    Math.min(
+      this.values.automatic ? defaults.corner : this.values.corner,
+      Math.max(48, Math.floor(Math.min(this.width / 10, this.height / 8))),
+    ),
+  );
+  error = $state('');
+  color(key: 'pearl' | 'silver', input: HTMLInputElement) {
+    const next = { ...this.values, [key]: input.value };
+    if (!visible(next.pearl, next.silver)) {
+      this.error = 'Increase petal or rim contrast with the canvas.';
+      input.value = this.values[key];
+      return;
+    }
+    this.error = '';
+    this.values = next;
+  }
+  resetSize() {
+    this.values = { ...this.values, center: defaults.center, corner: defaults.corner, automatic: false };
+  }
   private pulse?: ReturnType<typeof setTimeout>;
   constructor(profile = 'atrium') {
     const key = profile === 'atrium' ? 'atrium.appearance.v1' : 'atrium.appearance.v1.' + profile;
     this.values = read(key);
+    $effect(() => {
+      const resize = () => {
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+      };
+      window.addEventListener('resize', resize);
+      return () => {
+        window.removeEventListener('resize', resize);
+        clearTimeout(this.pulse);
+      };
+    });
     $effect(() => {
       const data = JSON.stringify(this.values);
       try {
@@ -71,6 +119,7 @@ export class Appearance {
     }, 100);
   }
   reset() {
+    this.error = '';
     this.values = { ...defaults };
   }
   exit() {

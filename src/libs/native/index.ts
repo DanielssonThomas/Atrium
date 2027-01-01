@@ -9,7 +9,14 @@ import { kanban } from './kanban';
 export type { BoardCheck } from './kanban';
 import { workspace } from './workspace';
 export type { BrowserLayout, BrowserReceipt, BrowserSlot } from './workspace';
+export interface MigrationRecord {
+  index: number;
+  kind: string;
+  text: string;
+}
 export const services = {
+  migrate: (profile: string, digest: string, records: MigrationRecord[], verify: boolean) =>
+    invoke<void>('stage_profile', { profile, digest, records, verify }),
   kanban,
   workspace,
   compression: (profile: string, expected: string, percent?: number, previous?: number) =>

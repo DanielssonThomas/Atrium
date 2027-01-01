@@ -109,8 +109,10 @@ impl Journal {
             return Err("Receipt does not match the pending admission.".into());
         }
         let binding = super::setup::binding(self)?;
-        let model = binding.as_ref().map(|saved| saved.model.as_str());
-        measurements::record(&tx, session, admission, usage, model, outcome).map_err(storage)?;
+        let route = binding
+            .as_ref()
+            .map(|saved| (saved.model.as_str(), saved.provider));
+        measurements::record(&tx, session, admission, usage, route, outcome).map_err(storage)?;
         tx.commit().map_err(storage)
     }
     pub fn usage(&self) -> Result<Usage> {

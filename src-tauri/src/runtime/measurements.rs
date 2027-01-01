@@ -1,6 +1,6 @@
 //! The current local conversation route reports one interval per terminal admission.
 //! Session snapshots and streaming updates never enter this ledger.
-use super::wire::Usage;
+use super::wire::{Provider, Usage};
 use rusqlite::{params, Connection, Result};
 use serde_json::Value;
 
@@ -19,6 +19,9 @@ pub fn init(db: &Connection) -> Result<()> {
          ALTER TABLE conversation_usage_v1 ADD COLUMN outcome TEXT;",
         )?;
     }
+    if db.query_row("SELECT NOT EXISTS(SELECT 1 FROM pragma_table_info('conversation_usage_v1') WHERE name='provider')",[], |row|row.get::<_,bool>(0))? {
+        db.execute_batch("ALTER TABLE conversation_usage_v1 ADD COLUMN provider TEXT;")?;
+    }
     tx.commit()
 }
 
@@ -27,7 +30,7 @@ pub fn record(
     session: &str,
     admission: &str,
     usage: &Value,
-    model: Option<&str>,
+    route: Option<(&str, Provider)>,
     outcome: &str,
 ) -> Result<()> {
     let outcome = match outcome {
@@ -47,10 +50,15 @@ pub fn record(
     } else {
         (None, None)
     };
+    let (model, provider) = route.unzip();
+    let encoded = provider
+        .map(|p| serde_json::to_string(&p))
+        .transpose()
+        .map_err(|_| rusqlite::Error::InvalidQuery)?;
     db.execute(
-        "INSERT INTO conversation_usage_v1(session,admission,input,output,model,outcome)
-                VALUES (?,?,?,?,?,?) ON CONFLICT(session,admission) DO NOTHING",
-        params![session, admission, input, output, model, outcome],
+        "INSERT INTO conversation_usage_v1(session,admission,input,output,model,outcome,provider)
+                VALUES (?,?,?,?,?,?,?) ON CONFLICT(session,admission) DO NOTHING",
+        params![session, admission, input, output, model, outcome, encoded],
     )?;
     Ok(())
 }
@@ -150,12 +158,21 @@ fn historical_receipts_keep_unknown_routes_after_upgrade() {
     .unwrap();
     init(&db).unwrap();
     init(&db).unwrap();
-    record(&db, "s", "a", &Value::Null, Some("local"), "completed").unwrap();
+    record(
+        &db,
+        "s",
+        "a",
+        &Value::Null,
+        Some(("local", Provider::Ollama)),
+        "completed",
+    )
+    .unwrap();
     let rows = routes(&db).unwrap();
     assert_eq!(rows.len(), 1);
     let row = &rows[0];
     assert_eq!(row.date, "1970-01-01");
     assert_eq!(row.model, None);
+    assert!(row.provider.is_none());
     assert_eq!(row.outcome, "unknown");
     assert_eq!(
         (row.turns, row.covered, row.input, row.output),
@@ -169,13 +186,16 @@ pub fn routes(db: &Connection) -> Result<Vec<super::wire::Route>> {
          coalesce(outcome,'unknown') AS bucket,
          count(*), count(input+output),
          sum(input) FILTER (WHERE output IS NOT NULL),
-         sum(output) FILTER (WHERE input IS NOT NULL)
-         FROM conversation_usage_v1 GROUP BY day, model, bucket ORDER BY day, model, bucket",
+         sum(output) FILTER (WHERE input IS NOT NULL), provider
+         FROM conversation_usage_v1 GROUP BY day, provider, model, bucket ORDER BY day, provider, model, bucket",
     )?;
     let rows = statement.query_map([], |row| {
         Ok(super::wire::Route {
             date: row.get(0)?,
             model: row.get(1)?,
+            provider: row
+                .get::<_, Option<String>>(7)?
+                .and_then(|v| serde_json::from_str(&v).ok()),
             outcome: row.get(2)?,
             turns: row.get(3)?,
             covered: row.get(4)?,
@@ -184,4 +204,36 @@ pub fn routes(db: &Connection) -> Result<Vec<super::wire::Route>> {
         })
     })?;
     rows.collect()
+}
+
+#[test]
+fn identical_model_names_keep_distinct_routes() {
+    let db = Connection::open_in_memory().unwrap();
+    init(&db).unwrap();
+    for (admission, provider) in [
+        ("a", Provider::Hermes),
+        ("b", Provider::Ollama),
+        ("c", Provider::Chatgpt),
+    ] {
+        record(
+            &db,
+            "s",
+            admission,
+            &serde_json::json!({"input_tokens":2,"output_tokens":0}),
+            Some(("model", provider)),
+            "completed",
+        )
+        .unwrap();
+    }
+    let rows = routes(&db).unwrap();
+    assert_eq!(rows.len(), 3);
+    for provider in [Provider::Hermes, Provider::Ollama, Provider::Chatgpt] {
+        assert!(rows.iter().any(|r| r.provider == Some(provider)
+            && r.turns == 1
+            && r.input == Some(2)
+            && r.output == Some(0)));
+    }
+    assert_eq!(report(&db).unwrap().tokens, Some(6));
+    clear(&db).unwrap();
+    assert!(routes(&db).unwrap().is_empty());
 }

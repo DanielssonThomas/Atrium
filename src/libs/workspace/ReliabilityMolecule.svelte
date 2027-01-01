@@ -5,12 +5,15 @@
   import { selectRoutes, routeCsv } from './routes';
   let { rows }: { rows: Route[] } = $props();
   let model = $state('');
+  let provider = $state('');
+  const providerLabels = { hermes: 'Hermes Local', ollama: 'Ollama', chatgpt: 'ChatGPT' };
   let outcome = $state('');
   let start = $state('');
   let end = $state('');
   const models = $derived([...new Set(rows.map((r) => r.model ?? '?'))].sort());
+  const providers = $derived([...new Set(rows.map((r) => r.provider ?? '?'))].sort());
   const outcomes = $derived([...new Set(rows.map((r) => r.outcome))].sort());
-  const report = $derived(selectRoutes(rows, model, outcome, start, end));
+  const report = $derived(selectRoutes(rows, model, outcome, start, end, provider));
   const number = (n: number | null) => n?.toLocaleString() ?? 'Unknown';
 </script>
 
@@ -32,6 +35,13 @@
         ></label
       >
       <label
+        >Configured provider <select bind:value={provider}
+          ><option value="">All providers</option>{#each providers as value}<option {value}
+              >{value === '?' ? 'Unknown' : providerLabels[value]}</option
+            >{/each}</select
+        ></label
+      >
+      <label
         >Outcome <select bind:value={outcome}
           ><option value="">All outcomes</option>{#each outcomes as value}<option>{value}</option
             >{/each}</select
@@ -48,29 +58,35 @@
           report.turns,
         )} turns reported both counts.
       </p>
+      <p role="status">
+        {number(report.completed)} completed · {number(report.unsuccessful)} unsuccessful (failed, cancelled or
+        interrupted) · {number(report.unknown)} unknown.
+      </p>
       <div class="scroll">
-        <table aria-label="Usage by UTC day, model and outcome">
+        <table aria-label="Usage by UTC day, configured provider, model and outcome">
           <thead
             ><tr
-              ><th>UTC day</th><th>Model</th><th>Outcome</th><th>Turns</th><th>Reported</th><th>Input</th><th
-                >Output</th
-              ></tr
+              ><th>UTC day</th><th>Configured provider</th><th>Model</th><th>Outcome</th><th>Turns</th><th
+                >Reported</th
+              ><th>Input</th><th>Output</th></tr
             ></thead
           >
           <tbody>
             {#each report.rows as row}
               <tr
-                ><td>{row.date}</td><td>{row.model ?? 'Unknown'}</td><td>{row.outcome}</td><td
-                  >{number(row.turns)}</td
-                ><td>{number(row.covered)}</td><td>{number(row.input)}</td><td>{number(row.output)}</td></tr
+                ><td>{row.date}</td><td>{row.provider ? providerLabels[row.provider] : 'Unknown'}</td><td
+                  >{row.model ?? 'Unknown'}</td
+                ><td>{row.outcome}</td><td>{number(row.turns)}</td><td>{number(row.covered)}</td><td
+                  >{number(row.input)}</td
+                ><td>{number(row.output)}</td></tr
               >
             {/each}
           </tbody>
         </table>
       </div>
       <p>
-        Counts include settled requests with complete token reports. Earlier records may lack model or outcome
-        details.
+        Token counts include settled requests with complete token reports. Earlier records may lack provider,
+        model or outcome details.
       </p>
     {:else}<p role="status">No settled turns match these filters.</p>{/if}
   </section>
@@ -140,8 +156,8 @@
     background: var(--panel);
     font-weight: 550;
   }
-  td:nth-child(-n + 3),
-  th:nth-child(-n + 3) {
+  td:nth-child(-n + 4),
+  th:nth-child(-n + 4) {
     text-align: left;
   }
   td:first-child {

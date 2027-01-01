@@ -11,6 +11,7 @@ pub struct Day {
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 pub struct Route {
+    pub provider: Option<Provider>,
     pub date: String,
     pub model: Option<String>,
     pub outcome: String,

@@ -4,7 +4,6 @@ import type { Services } from '../native';
 export class Stream {
   readonly id = crypto.randomUUID();
   private queue: number[][] = [];
-  private recent: number[] = [];
   private closed = false;
   constructor(
     private engine: Services['wake'],
@@ -29,13 +28,13 @@ export class Stream {
     try {
       while (!this.closed && this.queue.length) {
         const frame = this.queue[0];
-        const rms = Math.sqrt(frame.reduce((n, s) => n + s * s, 0) / frame.length);
-        this.recent.push(rms);
-        if (this.recent.length > 25) this.recent.shift();
-        const hit = await this.engine.frame(this.id, frame);
+        const level = await this.engine.frame(this.id, frame);
         frame.fill(0);
         this.queue.shift();
-        if (hit && !this.closed) this.match(Math.max(...this.recent));
+        if (level !== null && !this.closed) {
+          if (!Number.isInteger(level) || level < 0 || level > 32768) return this.lost();
+          this.match(level);
+        }
       }
     } catch {
       if (!this.closed) this.lost();
@@ -45,7 +44,6 @@ export class Stream {
     this.closed = true;
     for (const frame of this.queue) frame.fill(0);
     this.queue = [];
-    this.recent = [];
     this.release();
   }
   private release() {

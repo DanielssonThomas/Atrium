@@ -74,7 +74,7 @@ beforeEach(() => {
     engine: {
       start: vi.fn(),
       stop: vi.fn(async () => {}),
-      frame: vi.fn(async () => true),
+      frame: vi.fn(async () => 2000),
       reveal: vi.fn(async () => {}),
     },
   });

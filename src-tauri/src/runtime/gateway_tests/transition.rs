@@ -110,7 +110,9 @@ fn failed_binding_comparison_rolls_back_the_foreground_swap() {
     db.bind("request", "initial").unwrap();
     db.bind("restart:other", "retry").unwrap();
     let stale = Some(("stale".to_owned(), "updated".to_owned()));
-    assert!(db.replace_foreground("s", "new", "retry", stale).is_err());
+    assert!(db
+        .replace_foreground("s", "new", Some("retry"), stale, 0)
+        .is_err());
     assert_eq!(db.get("session").unwrap().as_deref(), Some("s"));
     assert_eq!(db.get("binding").unwrap(), original);
     assert_eq!(db.get("request").unwrap().as_deref(), Some("initial"));
@@ -219,4 +221,44 @@ fn native_switch_and_resume_verify_provider_without_custom_url() {
         assert!(Session::attach(socket, "other", &db).is_err());
         worker.join().unwrap();
     }
+}
+
+#[test]
+fn archived_routes_and_request_ids_survive_stale_reopens() {
+    let db = configured();
+    db.bind("request", "first").unwrap();
+    let local = db.get("binding").unwrap().unwrap();
+    let mut b = crate::runtime::setup::binding(&db).unwrap().unwrap();
+    b.model = "second-model".into();
+    b.provider = Provider::Chatgpt;
+    let cloud = serde_json::to_string(&b).unwrap();
+    db.replace_foreground(
+        "s",
+        "t",
+        Some("second"),
+        Some((local.clone(), cloud.clone())),
+        4,
+    )
+    .unwrap();
+    for (target, route) in [("s", &local), ("missing", &cloud)] {
+        assert!(db
+            .replace_foreground("t", target, None, Some((route.clone(), local.clone())), 2)
+            .is_err());
+        assert_eq!(db.get("session").unwrap().as_deref(), Some("t"));
+        assert_eq!(db.get("request").unwrap().as_deref(), Some("second"));
+        let rows = db.conversations().unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].messages, 4);
+        assert_eq!(rows[0].session, "s");
+    }
+    db.replace_foreground("t", "s", None, Some((cloud, local)), 2)
+        .unwrap();
+    assert_eq!(db.get("request").unwrap().as_deref(), Some("first"));
+    let rows = db.conversations().unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].session, "t");
+    assert!(rows[0].provider == Provider::Chatgpt);
+    db.begin("one", "s", "question").unwrap();
+    assert!(db.replace_foreground("s", "t", None, None, 0).is_err());
+    assert_eq!(db.get("session").unwrap().as_deref(), Some("s"));
 }

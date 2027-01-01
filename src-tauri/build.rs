@@ -31,6 +31,8 @@ fn main() {
         "configure_runtime",
         "resume_session",
         "reasoning",
+        "conversations",
+        "reopen_session",
         "restart_session",
         "send_turn",
         "resolve_turn",

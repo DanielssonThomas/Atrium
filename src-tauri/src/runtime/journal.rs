@@ -20,7 +20,21 @@ impl Journal {
       admission TEXT UNIQUE, outcome TEXT, started INTEGER DEFAULT(unixepoch()), settled INTEGER);
     CREATE UNIQUE INDEX IF NOT EXISTS one_pending ON turns(session) WHERE outcome IS NULL;").map_err(storage)?;
         measurements::init(&db).map_err(storage)?;
+        foreground::init(&db).map_err(storage)?;
         Ok(Self(db))
+    }
+    pub fn last_tokens(&self, session: &str) -> Result<(Option<u32>, Option<u32>)> {
+        self.0
+            .query_row(
+                "SELECT u.input,u.output FROM turns t LEFT JOIN conversation_usage_v1 u
+             ON u.session=t.session AND u.admission=t.admission
+             WHERE t.session=? AND t.outcome IS NOT NULL ORDER BY t.rowid DESC LIMIT 1",
+                [session],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()
+            .map(|r| r.unwrap_or_default())
+            .map_err(storage)
     }
     pub fn get(&self, key: &str) -> Result<Option<String>> {
         self.0

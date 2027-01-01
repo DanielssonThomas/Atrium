@@ -54,6 +54,13 @@ function render() {
   return { target, input, search, state, history };
 }
 
+it('keeps conversations discoverable while the current session has decisions', () => {
+  const { target } = render();
+  expect(target.textContent).toContain('Conversations');
+  expect(target.textContent).toContain('2 pending decisions');
+  expect(target.textContent).toContain('Current request');
+});
+
 it('filters saved message text literally and clears back to the full conversation', () => {
   const { target, input, search, history } = render();
   search('NEEDLE');

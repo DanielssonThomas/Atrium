@@ -17,7 +17,14 @@ async function open(settled?: number) {
       settled === undefined
         ? undefined
         : {
-            context: { tokens: 80, limit: 150, source: 'Hermes' },
+            context: {
+              observed: null,
+              last_input: null,
+              last_output: null,
+              tokens: 80,
+              limit: 150,
+              source: 'Hermes',
+            },
             usage: { settled, covered: 1, tokens: 126, input: 90, output: 36 },
           },
     activity: vi

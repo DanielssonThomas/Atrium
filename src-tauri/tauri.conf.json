@@ -59,6 +59,8 @@
             "allow-configure-runtime",
             "allow-resume-session",
             "allow-reasoning",
+            "allow-conversations",
+            "allow-reopen-session",
             "allow-restart-session",
             "allow-send-turn",
             "allow-resolve-turn",

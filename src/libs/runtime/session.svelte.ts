@@ -38,7 +38,12 @@ export class Conversation {
     try {
       const usage = await this.api.clearUsage();
       if (this.setup) this.setup = { ...this.setup, usage };
-      if (this.snapshot) this.snapshot = { ...this.snapshot, usage };
+      if (this.snapshot)
+        this.snapshot = {
+          ...this.snapshot,
+          usage,
+          context: { ...this.snapshot.context, last_input: null, last_output: null },
+        };
     } finally {
       this.busy = false;
       if (this.refreshDue) {
@@ -214,6 +219,29 @@ export class Conversation {
         this.setup = { ...this.setup, selected: model, provider };
       }
       if (!this.disposed) this.accept(state);
+    } catch (error) {
+      this.failed(error);
+      throw error;
+    } finally {
+      this.busy = false;
+    }
+  }
+  conversations() {
+    return this.api.conversations();
+  }
+  async reopen(expected: string, target: string) {
+    if (!this.settled || this.snapshot?.session !== expected || !target || target === expected)
+      throw new Error('Review the current conversation first.');
+    this.busy = true;
+    try {
+      const state = await this.api.reopen(expected, target);
+      const setup = await this.api.inspect();
+      if (state.session !== target || state.model !== setup.selected)
+        throw new Error('Reconnect to verify the active conversation.');
+      if (!this.disposed) {
+        this.setup = setup;
+        this.accept(state);
+      }
     } catch (error) {
       this.failed(error);
       throw error;

@@ -1,46 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import type { Runtime, Snapshot, Progress } from '../native';
+import type { Progress } from '../native';
 import { Conversation } from './session.svelte';
 
-const usage = { covered: 0, settled: 0, tokens: null, input: null, output: null };
-const snapshot: Snapshot = {
-  context: { tokens: null, limit: null, source: null },
-  session: 's',
-  model: 'local',
-  pending: null,
-  history: [],
-  uncertain: false,
-  recovery: null,
-  running: false,
-  decisions: 0,
-  outcome: null,
-  usage,
-};
-function adapter() {
-  return {
-    inspect: vi.fn(async () => ({
-      launcher: 'approved',
-      models: ['local'],
-      catalog: [],
-      min_context: 64000,
-      provider: 'ollama' as const,
-      local: { installed: true, port: null, models: [] },
-      selected: 'local',
-      online: true,
-      automatic: true,
-      usage,
-    })),
-    reasoning: vi.fn(),
-    configure: vi.fn(),
-    activity: vi.fn(async () => ({ days: [], routes: [] })),
-    clearUsage: vi.fn(async () => usage),
-    resume: vi.fn(async () => snapshot),
-    restart: vi.fn(async (_id: string) => ({ ...snapshot, session: 'new' })),
-    resolve: vi.fn(async (_key: string) => snapshot),
-    cancel: vi.fn(),
-    submit: vi.fn<Runtime['submit']>(),
-  };
-}
+import { adapter, usage, snapshot } from './session.fixture';
 afterEach(() => vi.useRealTimers());
 it('offers only a new completed assistant message for reading', async () => {
   const api = adapter();

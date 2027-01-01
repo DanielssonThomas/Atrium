@@ -113,6 +113,16 @@ pub struct Setup {
 
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Archived {
+    pub session: String,
+    pub provider: Provider,
+    pub model: String,
+    pub changed: u32,
+    pub messages: u32,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
 pub struct Snapshot {
     pub context: Context,
     pub session: String,
@@ -130,6 +140,9 @@ pub struct Snapshot {
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 pub struct Context {
+    pub observed: Option<u32>,
+    pub last_input: Option<u32>,
+    pub last_output: Option<u32>,
     pub tokens: Option<u32>,
     pub limit: Option<u32>,
     pub source: Option<String>,
@@ -160,6 +173,7 @@ fn runtime_types_match_renderer() {
         Reasoning::decl(),
         LocalService::decl(),
         Setup::decl(),
+        Archived::decl(),
         Snapshot::decl(),
         Context::decl(),
         Progress::decl(),

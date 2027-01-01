@@ -1,9 +1,11 @@
 <script lang="ts">
   import type { Conversation } from '../runtime';
 
+  import ConversationLibraryMolecule from './ConversationLibraryMolecule.svelte';
   import HistorySearchMolecule from './HistorySearchMolecule.svelte';
 
   let { session, assistant }: { session: Conversation; assistant: string } = $props();
+  const id = $derived(session.snapshot?.session ?? '');
   const history = $derived(session.snapshot?.history ?? []);
   // Reset the editable query only when the conversation identity changes.
   let query = $state('');
@@ -25,6 +27,16 @@
 </script>
 
 <div class="history">
+  {#if id}
+    {#key id}
+      <ConversationLibraryMolecule
+        disabled={!session.settled}
+        list={() => session.conversations()}
+        reopen={(target) => session.reopen(id, target)}
+        fresh={() => session.restart(id)}
+      />
+    {/key}
+  {/if}
   <HistorySearchMolecule bind:query count={matches.length} />
   <section bind:this={log} aria-label="Conversation history" role="log">
     {#each matches as line}

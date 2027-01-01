@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { ButtonAtom } from '../ui/button';
+  import { ContextMeterAtom } from '../context';
   import type { Conversation } from '../runtime';
   import type { Panel } from './panels';
   import type { Appearance } from './appearance.svelte';
@@ -58,7 +59,14 @@
     {:else if session.draft && !session.canSend && !session.operation}
       <ButtonAtom class="hint" onclick={() => toggle('Connection')}>Review setup to send</ButtonAtom>
     {:else if session.snapshot}
-      <small>{session.snapshot.model}</small>
+      <small class="route"
+        ><span>{session.snapshot.model}</span>
+        <ContextMeterAtom
+          tokens={session.snapshot.context?.tokens ?? null}
+          limit={session.snapshot.context?.limit ?? null}
+          open={() => toggle('Context')}
+        />
+      </small>
     {/if}
   </div>
 </div>
@@ -90,6 +98,16 @@
     bottom: 112px;
     color: var(--muted);
     font-size: 13px;
+  }
+  .route {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+  }
+  .route span {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   small,
   .compose :global(.hint) {

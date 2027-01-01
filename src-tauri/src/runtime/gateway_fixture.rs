@@ -138,6 +138,35 @@ fn round_trip(
             return Err(FAILED.into());
         }
         eprintln!("Verified Hermes Local to ChatGPT, resume, then back to Hermes Local");
+        if db.conversations()?.len() != 2
+            || viewer
+                .reopen(root, db, &back.session, "unregistered")
+                .is_ok()
+        {
+            return Err(FAILED.into());
+        }
+        let restored = viewer.reopen(root, db, &back.session, &cloud.session)?;
+        if restored.session != cloud.session
+            || restored.model != model
+            || !restored.history.is_empty()
+        {
+            return Err(FAILED.into());
+        }
+        drop(viewer);
+        let reopened = setup::binding(db)?.ok_or(FAILED)?;
+        let (mut viewer, restored) = Session::connect(root, &reopened, db)?;
+        if restored.session != cloud.session || reopened.provider != Provider::Chatgpt {
+            return Err(FAILED.into());
+        }
+        let initial = viewer.reopen(root, db, &restored.session, &first.session)?;
+        let fresh = viewer.restart(db, &initial.session)?;
+        if initial.session != first.session
+            || fresh.session == initial.session
+            || db.conversations()?.len() != 3
+        {
+            return Err(FAILED.into());
+        }
+        eprintln!("Verified archive list, exact cross-provider reopen, reconnect and restart");
         Ok(())
     })();
     drain(&b.exe, &named)?;

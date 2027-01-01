@@ -5,7 +5,7 @@ import { Conversation } from './session.svelte';
 it('requires a current review, resolves once and never submits a replacement', async () => {
   const usage = { settled: 0, covered: 0, tokens: null, input: null, output: null };
   const state: Snapshot = {
-    context: { tokens: null, limit: null, source: null },
+    context: { observed: null, last_input: null, last_output: null, tokens: null, limit: null, source: null },
     session: 's',
     model: 'local',
     pending: null,
@@ -18,6 +18,8 @@ it('requires a current review, resolves once and never submits a replacement', a
     usage,
   };
   const api: Runtime = {
+    reopen: vi.fn(),
+    conversations: vi.fn(),
     reasoning: vi.fn(),
     restart: vi.fn(),
     inspect: vi.fn(async () => ({

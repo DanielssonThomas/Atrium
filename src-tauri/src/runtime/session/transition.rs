@@ -1,20 +1,5 @@
 use super::*;
 use crate::runtime::setup;
-use crate::runtime::wire::Context;
-
-pub(super) fn occupancy(info: &Value) -> Context {
-    let u = &info["usage"];
-    let number = |v: &Value| v.as_u64().and_then(|n| u32::try_from(n).ok());
-    let limit = number(&u["context_max"])
-        .or_else(|| number(&info["context_length"]))
-        .filter(|n| *n > 0);
-    let tokens = number(&u["context_used"]);
-    Context {
-        tokens,
-        limit,
-        source: u["context_source"].as_str().map(str::to_owned),
-    }
-}
 
 pub(super) fn create(
     socket: &mut Socket,
@@ -72,15 +57,26 @@ impl Session {
         self.start_fresh(db, expected, Some((root, model, provider)))
     }
 
+    pub(super) fn settled(&mut self, db: &Journal, expected: &str) -> Result<Snapshot> {
+        if self.id != expected {
+            return Err(MISMATCH.into());
+        }
+        let current = self.refresh(db)?;
+        if !clear(&current) {
+            return Err(
+                "Finish outstanding work and decisions before changing conversations.".into(),
+            );
+        }
+        Ok(current)
+    }
+
     fn start_fresh(
         &mut self,
         db: &Journal,
         expected: &str,
         model: Option<(&Path, &str, Provider)>,
     ) -> Result<Snapshot> {
-        if expected != self.id || !clear(&self.refresh(db)?) {
-            return Err("Finish outstanding work and decisions before starting fresh.".into());
-        }
+        let before = self.settled(db, expected)?;
         // A dropped reply must replay the same launch parameters. The legacy
         // restart key always targets the model of the current conversation.
         let mut replacement = None;
@@ -126,7 +122,13 @@ impl Session {
         if !clear(&next) || next.outcome.is_some() {
             return Err(MISMATCH.into());
         }
-        db.replace_foreground(expected, &self.id, &request, replacement)?;
+        db.replace_foreground(
+            expected,
+            &self.id,
+            Some(&request),
+            replacement,
+            before.history.len(),
+        )?;
         Ok(next)
     }
 }

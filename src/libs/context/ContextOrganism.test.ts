@@ -106,3 +106,30 @@ it('resets confirmation on session change or busy and prevents duplicate pending
   expect(restart).toHaveBeenCalledExactlyOnceWith('two');
   expect(confirm.disabled).toBe(true);
 });
+
+it('shows remaining, optional last turn and observation time with session in details', () => {
+  const target = document.createElement('div');
+  instance = mount(ContextOrganism, {
+    target,
+    props: {
+      profile: 'Sample',
+      session: 'session-one',
+      tokens: 125,
+      limit: 100,
+      source: 'Hermes',
+      observed: 1700000000,
+      lastInput: 7,
+      lastOutput: 0,
+      busy: false,
+      restart: async () => {},
+      hasDraft: false,
+    },
+  });
+  flushSync();
+  expect(target.textContent).toMatch(/remaining:\s*0/i);
+  expect(target.textContent).toMatch(/last.*input:\s*7/i);
+  expect(target.textContent).toMatch(/last.*output:\s*0/i);
+  expect(target.textContent).toContain(new Date(1700000000 * 1000).toLocaleString());
+  expect(target.querySelector('details')?.textContent).toContain('session-one');
+  expect(target.querySelector('details')?.open).toBe(false);
+});

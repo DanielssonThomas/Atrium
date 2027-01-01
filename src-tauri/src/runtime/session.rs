@@ -11,7 +11,9 @@ use serde_json::{json, Value};
 use std::path::Path;
 use uuid::Uuid;
 
+mod context;
 pub(super) mod effort;
+mod library;
 mod transition;
 const LOCAL: &str = "http://127.0.0.1:11434/v1";
 pub struct Session {
@@ -107,7 +109,7 @@ impl Session {
         self.epoch = field(&v, "replay_epoch")?.into();
         self.seq = v["last_sequence"].as_u64().ok_or(MISMATCH)?;
         self.subscription = field(&v, "subscription_id")?.into();
-        let history = v["messages"]
+        let history: Vec<_> = v["messages"]
             .as_array()
             .ok_or(MISMATCH)?
             .iter()
@@ -156,7 +158,7 @@ impl Session {
             .map(Vec::len)
             .sum::<usize>() as u32;
         Ok(Snapshot {
-            context: transition::occupancy(&v["info"]),
+            context: self.occupancy(db, &v, !history.is_empty())?,
             session: self.id.clone(),
             model: self.model.clone(),
             history,

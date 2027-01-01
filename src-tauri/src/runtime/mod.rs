@@ -90,6 +90,31 @@ pub async fn configure_runtime(
 }
 
 #[tauri::command]
+pub async fn conversations(webview: Webview, profile: String) -> Result<Vec<wire::Archived>> {
+    tauri::async_runtime::spawn_blocking(move || access(&webview, &profile)?.db.conversations())
+        .await
+        .map_err(|_| "Conversation history unavailable.")?
+}
+#[tauri::command]
+pub async fn reopen_session(
+    webview: Webview,
+    profile: String,
+    expected: String,
+    target: String,
+) -> Result<Snapshot> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let a = access(&webview, &profile)?;
+        let state = webview.state::<Broker>().viewer(&profile)?;
+        let mut slot = state.session.try_lock().map_err(|_| "Session is busy.")?;
+        let view = slot
+            .as_mut()
+            .ok_or("Reconnect before reopening a conversation.")?;
+        view.reopen(&a.root, &a.db, &expected, &target)
+    })
+    .await
+    .map_err(|_| "Reconnect to check the active conversation.")?
+}
+#[tauri::command]
 pub async fn restart_session(
     webview: Webview,
     profile: String,

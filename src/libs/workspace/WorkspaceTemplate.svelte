@@ -136,6 +136,9 @@
     <ProfilesOrganism {profiles} />
   {:else if section === 'Context'}
     <ContextOrganism
+      observed={session.snapshot?.context?.observed ?? null}
+      lastInput={session.snapshot?.context?.last_input ?? null}
+      lastOutput={session.snapshot?.context?.last_output ?? null}
       profile={profiles.current.name}
       session={session.snapshot?.session ?? ''}
       busy={!session.canSend}
@@ -206,6 +209,7 @@
       <FullPageMolecule title={page} close={() => toggle(null)}>
         {#if page === 'Memory'}
           <MemoryOrganism
+            provider={session.setup?.provider}
             profile={profiles.current.name}
             history={session.snapshot?.history}
             read={() => services.readMemory(id)}

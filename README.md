@@ -36,7 +36,11 @@ After connecting, select the active row and review **Reasoning effort** on the r
 
 Services started from this build stay available when you close Atrium. Return to **Models & services** to stop one and release its port. Finish active or unresolved turns in every profile first. Ollama also needs to have unloaded its models. If Atrium cannot verify ownership, use the service’s own controls. An existing Ollama connection keeps its saved route.
 
-To change a connected model, select a new row, click **Connect** and confirm **Switch and start fresh** after the current turn and any decisions settle. The new model and foreground conversation are saved together only after Hermes verifies an empty session. Old records, profile memory and unsent drafts remain. Reopening historical sessions and changing a pinned launcher still require separate support.
+To change a connected model, select a new row, click **Connect** and confirm **Switch and start fresh** after the current turn and any decisions settle. The new model and foreground conversation are saved together only after Hermes verifies an empty session. Old records, profile memory and unsent drafts remain. Changing a pinned launcher still requires separate support.
+
+Open **History → Conversations** to reopen an earlier chat from this assistant. Choose by date, model, route and message count, then confirm **Reopen**. Atrium checks that both chats are idle and verifies the saved session with Hermes before switching. Your draft stays unsent. Only conversations you leave from this version onward have a saved route. Older chats remain in Hermes.
+
+**New chat** starts with an empty history. The context ring beside the composer opens the latest Hermes window reading and the last turn’s input and output counts. A cold agent can report no reading. The Memory page shows which store supplies each layer. Select a layer to inspect its entries.
 
 **Connection**, **Memory** and **Statistics** use the main workspace. Escape returns to the composer when no voice operation needs stopping. Search the model library by name or architecture and filter by source. Atrium reads the local Ollama inventory, on-disk manifests and GGUF metadata from the shared Hermes models folder and older profile locations. It skips companion assets and incomplete shard sets. On-disk entries can appear while a server is offline.
 

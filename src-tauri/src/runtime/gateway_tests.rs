@@ -206,6 +206,10 @@ fn replay_stream_and_settle_from_authoritative_history() {
         ("session.detach", json!({})),
         ("session.resume", final_state),
         ("prompt.receipt", receipt),
+        (
+            "session.stats",
+            json!({"context_tokens":135,"context_length":4096,"context_source":"provider_usage"}),
+        ),
     ]);
     let (mut viewer, _) = Session::attach(socket, "local", &db).unwrap();
     let chunks = Arc::new(Mutex::new(Vec::new()));
@@ -214,6 +218,11 @@ fn replay_stream_and_settle_from_authoritative_history() {
         .unwrap();
     worker.join().unwrap();
     assert_eq!(*chunks.lock().unwrap(), vec!["", "an", "answer"]);
+    assert_eq!(final_view.context.tokens, Some(135));
+    assert_eq!(final_view.context.limit, Some(4096));
+    assert!(final_view.context.observed.is_some());
+    assert_eq!(final_view.context.last_input, Some(100));
+    assert_eq!(final_view.context.last_output, Some(30));
     assert_eq!(final_view.history.len(), 2);
     assert_eq!(final_view.history[1].text, "answer");
     assert_eq!(final_view.usage.tokens, Some(130));

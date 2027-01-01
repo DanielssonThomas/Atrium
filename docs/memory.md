@@ -28,6 +28,8 @@ Select an entry or connection to see its source excerpt, date, last correction a
 
 Build the timeline from authorized revisions or content-free change counts from first observation. Label imports and first observation separately from when a fact became true. Show unknown when native history lacks evidence. A correction replaces a fact without inflating growth. A forgotten item leaves no accessible label, edge or excerpt, even at an earlier date. Retain only permitted anonymous totals. Growth measures volume, never recall quality.
 
+**Native inspection.** Use Refresh after editing the active Hermes home. Each source shows 50 entries at a time and search covers every page. Back closes the view. A session, store or profile change discards the previous request and search. Export interval as CSV includes only observed UTC dates and anonymous counts. Gaps remain unobserved, missing layers stay unknown and a same-day refresh replaces the day's counts. With no native revision log, equal totals cannot distinguish a correction from no change. Inspect current text at its source. The [recall evaluation](recall.md) leaves relationship traversal and linked-note export disabled.
+
 **Manual check.** Add a preference, correct it, then forget it. Compare each date and verify counts against the owner. Switch profiles while loading a detail and use Back. Check that the old selection, totals and late results stay absent. Repeat with enhanced memory off. When enabled, inspect a sourced link, ambiguous names and a disputed link. Bound visible nodes, pause hidden rendering and measure the large view on the target PC.
 
 ## Retrieval trial

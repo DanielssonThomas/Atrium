@@ -40,10 +40,10 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | Section | Lines | Purpose |
 |---|---:|---|
 | [Truth and lifetime](memory.md#truth-and-lifetime) | 3–14 | Separate conversational context, durable facts and source material. |
-| [Memory view](memory.md#memory-view) | 16–31 | See what the active assistant remembers, where it came from and what changed over time. |
-| [Retrieval trial](memory.md#retrieval-trial) | 33–49 | Synthetic Windows measurements test evidence selection, not generated answers. |
-| [Recall benchmark](memory.md#recall-benchmark) | 51–59 | Measure answers and relationship accuracy in real assistant conversations before promoting each layer. |
-| [Promotion and maintenance](memory.md#promotion-and-maintenance) | 61–68 | Add complexity only for measured gains on held-out requests. |
+| [Memory view](memory.md#memory-view) | 16–33 | See what the active assistant remembers, where it came from and what changed over time. |
+| [Retrieval trial](memory.md#retrieval-trial) | 35–51 | Synthetic Windows measurements test evidence selection, not generated answers. |
+| [Recall benchmark](memory.md#recall-benchmark) | 53–61 | Measure answers and relationship accuracy in real assistant conversations before promoting each layer. |
+| [Promotion and maintenance](memory.md#promotion-and-maintenance) | 63–70 | Add complexity only for measured gains on held-out requests. |
 
 ## Release plan
 

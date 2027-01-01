@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { flushSync, mount, unmount } from 'svelte';
+import { SvelteMap } from 'svelte/reactivity';
 import { afterEach, expect, it, vi } from 'vitest';
 import MemoryOrganism from './MemoryOrganism.svelte';
 import type { MemoryReport } from './report';
@@ -15,30 +16,11 @@ async function settle() {
   await Promise.resolve();
   flushSync();
 }
-async function render(
-  read: () => Promise<MemoryReport>,
-  history: { role: string; text: string }[] | undefined = [],
-) {
-  const target = document.createElement('div');
-  document.body.append(target);
-  instance = mount(MemoryOrganism, { target, props: { profile: 'Sample', history, read } });
-  flushSync();
-  await settle();
-  return target;
-}
-function change(input: HTMLInputElement, value: string) {
-  input.value = value;
-  input.dispatchEvent(new Event('input', { bubbles: true }));
-  flushSync();
-}
-const report = {
+const report: MemoryReport = {
   historical: [],
   observations: [],
-  days: [
-    { date: '2026-01-01', turns: 2, tokens: 10 },
-    { date: '2026-01-03', turns: 3, tokens: null },
-  ],
-  preferences: ['Likes tea'],
+  days: [],
+  preferences: [],
   notes: ['Project Birch'],
 };
 
@@ -48,12 +30,18 @@ it('bounds large source lists, searches every page and replaces forgotten entrie
     .fn()
     .mockResolvedValueOnce({ ...report, notes })
     .mockResolvedValue(report);
-  const target = await render(read);
+  const target = document.body;
+  instance = mount(MemoryOrganism, { target, props: { profile: 'Sample', history: [], read } });
+  flushSync();
+  await settle();
   expect(target.querySelectorAll('#notes li').length).toBeLessThanOrEqual(50);
   target.querySelector<HTMLButtonElement>('#notes button[aria-label="Next notes"]')?.click();
   flushSync();
   expect(target.textContent).toContain('record 50');
-  change(target.querySelector<HTMLInputElement>('input[type=search]') as HTMLInputElement, '9999');
+  const search = target.querySelector('input[type=search]') as HTMLInputElement;
+  search.value = '9999';
+  search.dispatchEvent(new Event('input', { bubbles: true }));
+  flushSync();
   expect(target.textContent).toContain('record 9999');
   target.querySelector<HTMLButtonElement>('button[aria-label="Refresh memory"]')?.click();
   flushSync();
@@ -61,4 +49,42 @@ it('bounds large source lists, searches every page and replaces forgotten entrie
   await settle();
   expect(target.textContent).toContain('Project Birch');
   expect(read).toHaveBeenCalledTimes(2);
+});
+
+it('clears loaded sources and filters for distinct sessions with identical profile labels', async () => {
+  const keys = new SvelteMap([['current', 'a']]);
+  let finish!: (data: MemoryReport) => void;
+  const read = vi
+    .fn()
+    .mockResolvedValueOnce(report)
+    .mockReturnValueOnce(
+      new Promise<MemoryReport>((resolve) => {
+        finish = resolve;
+      }),
+    );
+  const target = document.body;
+  instance = mount(MemoryOrganism, {
+    target,
+    props: {
+      profile: 'Sample',
+      history: [],
+      read,
+      get sessionKey() {
+        return keys.get('current');
+      },
+    },
+  });
+  flushSync();
+  await settle();
+  const search = target.querySelector('input[type=search]') as HTMLInputElement;
+  search.value = 'Birch';
+  search.dispatchEvent(new Event('input', { bubbles: true }));
+  keys.set('current', 'b');
+  flushSync();
+  expect(target.textContent).not.toContain('Birch');
+  expect(search.isConnected).toBe(false);
+  finish({ ...report, notes: ['Other'] });
+  await settle();
+  expect(target.textContent).toContain('Other');
+  expect(target.querySelector<HTMLInputElement>('input[type=search]')?.value).toBe('');
 });

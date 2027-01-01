@@ -43,3 +43,19 @@ Start with the smallest vertical path through gateway, journal and renderer. Inv
 1. **Project review.** From an authorized repository, show an issue and test result with revision and time. Bring forward a linked in-game screenshot, a new animal asset and a playable sample. Present the unresolved decision. Missing artifacts get a source-specific unavailable state. A planning card alone launches nothing. After explicit approval, track the actual run to settlement.
 2. **Today.** Use the selected calendar account and local date zone. Show time blocks and the conflicting item. Speak the conflict and a short suggested action. Ask before changing a meeting. With no connection, show the connection route and no invented day.
 3. **Close and return.** During narration, move a card and fully exit Atrium with one worker running and another operation awaiting approval. Observe the worker advance independently. Reopen without manual connection steps. Verify the moved card, original worker ID, any missed outcome and the pending decision. Account for expired decisions explicitly. Confirm no second dispatch and count each result once in Statistics.
+
+## Activity review
+*Open Activity to inspect day conflicts, GitHub evidence and independent board checks for the active assistant.*
+
+**Today.** Use a profile with an existing Google Workspace grant limited to `calendar.readonly`. Choose **Check calendar account** to verify the primary calendar ID with Google, then **Read today** to request titles and times. The request covers local midnight to the next local midnight. The local view compares occupied blocks, skips cancelled events and marks truncated results. A separate button reads the first overlap and a suggestion through a selected local voice. No meeting changes are available. The snapshot clears after a minute, at midnight or on leaving Activity. Check the [calendar metadata](https://developers.google.com/workspace/calendar/api/v3/reference/calendars/get) and [event list](https://developers.google.com/workspace/calendar/api/v3/reference/events/list) contracts when changing this adapter.
+
+**Project export.** From an authorized GitHub CLI session in PowerShell, substitute the owner, repository and PR below. Review the destination before saving a private export. Use a fresh file.
+
+```powershell
+$query = 'query($owner:String!,$repo:String!,$pr:Int!){  repository(owner:$owner,name:$repo) {   nameWithOwner   pullRequest(number:$pr){    number title updatedAt state headRefOid    closingIssuesReferences(first:12){totalCount nodes{number title state updatedAt repository{nameWithOwner}}}    commits(last:1){nodes{commit{oid statusCheckRollup{contexts(first:24){     totalCount nodes{__typename ... on CheckRun{name status conclusion completedAt startedAt}}    }}}}}   }  } }'
+gh api graphql -f query=$query -f owner=OWNER -f repo=REPOSITORY -F pr=123 | Out-File -Encoding utf8 -NoClobber review.json
+```
+
+Open that JSON in Activity. The local snapshot must fit 128 KiB. Only the matching head commit supplies check runs, including their recorded times. Up to 12 linked issues and 24 check contexts are requested. Other context types or extra rows mean partial coverage. Treat the file as unverified, possibly stale evidence. No markup, commands, credentials or links are executed. Clearing or leaving the view drops the import.
+
+**Decision and run.** Preview the fixed local Kanban continuity check. Dismissal launches nothing. Approval records an operation, time and optional head SHA in the profile’s check-board approval ledger. Only the board integrity check runs. The SHA is a reference and grants no project access. Reopen Activity for the latest run and its matching decision. Clean view keeps failures, approvals and cancellation visible. Inspect native pending conversation decisions in Hermes.

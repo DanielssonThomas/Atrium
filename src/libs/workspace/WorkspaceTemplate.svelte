@@ -223,7 +223,7 @@
             forget={() => services.forgetCounts(id)}
           />
         {:else if page === 'Activity'}
-          <ActivityOrganism profile={id} name={profiles.current.name} {services} />
+          <ActivityOrganism profile={id} name={assistant} {services} {session} {voice} />
         {:else if page === 'Settings'}
           <SettingsTabsMolecule bind:active={() => tab, selectTab}>
             {#snippet children(section)}{@render preferences(section)}{/snippet}

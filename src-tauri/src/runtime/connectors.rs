@@ -16,6 +16,7 @@ pub enum Request {
     Inspect {},
     Hosted {},
     Connect { revision: String },
+    Today { revision: String, account: String },
     Read { revision: String, account: String },
 }
 
@@ -29,7 +30,27 @@ struct Account {
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+struct Event {
+    title: String,
+    busy: bool,
+    start: u64,
+    end: u64,
+    all_day: bool,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Day {
+    events: Vec<Event>,
+    start: u64,
+    end: u64,
+    partial: bool,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct Report {
+    today: Option<Day>,
     checked: u64,
     skill: bool,
     grant: Option<String>,

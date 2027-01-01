@@ -80,7 +80,9 @@
       Local scope · {report.grant ?? 'No grant'} · Expires {report.expiry ? local(report.expiry) : 'unknown'}
     </p>
     {#if report.revision}
-      {#if report.account}
+      {#if report.grant === 'calendar.readonly'}
+        <p>Open Activity → Check calendar account to review today’s events.</p>
+      {:else if report.account}
         <p>Verified with Google · <bdi>{report.account}</bdi></p>
         <p>
           Request {mail ? 'message and thread totals' : 'the most recently modified file name and time'} from this
@@ -101,7 +103,11 @@
       {:else}
         <p>Connect once to check the account address with Google for this profile.</p>
       {/if}
-      <ButtonAtom onclick={() => authorize('connect')}>{report.account ? 'Reconnect' : 'Connect'}</ButtonAtom>
+      {#if report.grant !== 'calendar.readonly'}
+        <ButtonAtom onclick={() => authorize('connect')}
+          >{report.account ? 'Reconnect' : 'Connect'}</ButtonAtom
+        >
+      {/if}
     {:else}
       <p>Read unavailable. A missing, expired, broader or unrecognized grant cannot be used.</p>
     {/if}
@@ -116,7 +122,7 @@
   <summary>Connect or revoke in Hermes</summary>
   <p>
     Open this assistant’s isolated Hermes profile. In Connectors, manage hosted accounts. For the Google
-    Workspace skill, use its setup flow in your browser and grant only read-only Gmail or Drive access. If
+    Workspace skill, use its setup flow in your browser and grant only read-only Gmail, Drive or Calendar access. If
     only broader permissions are offered, cancel. Return here and inspect again.
   </p>
   <p>

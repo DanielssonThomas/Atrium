@@ -9,14 +9,21 @@ export type BoardCheck = {
   heartbeat: number | null;
   ended: number | null;
   samples: number;
+  approved_at?: number | null;
+  revision?: string | null;
 };
 
-export function kanban(profile: string, action: 'status' | 'start' | 'cancel', current: BoardCheck | null) {
+export function kanban(
+  profile: string,
+  action: 'status' | 'start' | 'cancel',
+  current: BoardCheck | null,
+  revision?: string,
+) {
   const request =
     action === 'cancel'
       ? { action, operation: current?.operation, attempt: current?.attempt }
       : action === 'start'
-        ? { action, previous: current?.operation ?? null }
+        ? { action, revision, previous: current?.operation ?? null }
         : { action };
   return invoke<BoardCheck | null>('board_check', { profile, request });
 }

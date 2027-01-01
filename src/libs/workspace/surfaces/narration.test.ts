@@ -147,6 +147,17 @@ it.each([6, 7])(
       button('Narrate cards')?.click();
       expect(speak.mock.calls.at(-1)?.[0].text).toContain('unavailable');
       expect(speak.mock.calls.at(-1)?.[0].text).not.toContain('do not speak');
+      const queued = speak.mock.calls.at(-1)?.[0];
+      queued.onstart();
+      voice.setSilent(true);
+      await settle();
+      expect(target.querySelector('[data-narrated]')).toBeNull();
+      expect(button('Narrate cards')).toBeFalsy();
+      const count = speak.mock.calls.length;
+      voice.setSilent(false);
+      queued.onend();
+      await settle();
+      expect(speak).toHaveBeenCalledTimes(count);
     } finally {
       await unmount(app);
       voice.dispose();

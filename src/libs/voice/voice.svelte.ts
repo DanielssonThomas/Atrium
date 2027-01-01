@@ -34,8 +34,9 @@ export class Voice {
     private gate = new AudioGate(),
     wake?: WakeConfig,
   ) {
-    this.resources = new Resources(engine);
     this.preferences = audioPreferences(wake?.profile ?? 'atrium', this.mic, this.speech);
+    if (!this.preferences.silent) this.speech.enable();
+    this.resources = new Resources(engine);
     if (wake)
       this.wake = new Wake(
         wake,
@@ -74,6 +75,18 @@ export class Voice {
   }
   get speaking() {
     return this.speech.queued;
+  }
+
+  get canSpeak() {
+    return !this.disposed && !this.muted && !this.preferences.silent;
+  }
+  setSilent(value: boolean) {
+    this.preferences.setSilent(value);
+    this.autoRead = false;
+    if (!value) return this.speech.enable();
+    const queued = this.speaking;
+    this.speech.dispose();
+    if (queued) this.complete('');
   }
 
   setMuted(muted: boolean) {
@@ -121,22 +134,16 @@ export class Voice {
 
   reader() {
     const generation = this.generation;
-    const optedIn = this.autoRead && !this.muted && !this.busy;
+    const { outputEpoch } = this.preferences;
+    const optedIn = this.autoRead && this.canSpeak && !this.busy && !document.hidden;
     return (reply?: string) => {
-      if (
-        reply &&
-        optedIn &&
-        this.autoRead &&
-        generation === this.generation &&
-        !this.busy &&
-        !document.hidden
-      )
-        this.read(reply);
+      if (!reply || !optedIn || !this.autoRead || this.busy || document.hidden) return;
+      if (outputEpoch === this.preferences.outputEpoch && generation === this.generation) this.read(reply);
     };
   }
 
   read(text: string, observe?: Observer) {
-    if (this.disposed || this.muted) return observe?.('interrupted');
+    if (!this.canSpeak) return observe?.('interrupted');
     this.start();
     if (observe) this.speech.read(text, observe);
     else this.speech.read(text);

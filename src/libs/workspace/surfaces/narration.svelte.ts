@@ -49,7 +49,7 @@ export class Narration {
     if (
       !voice ||
       hidden ||
-      voice.muted ||
+      !voice.canSpeak ||
       voice.recording ||
       voice.transcribing ||
       voice.pending ||
@@ -65,7 +65,14 @@ export class Narration {
     const next = (segment: number) => {
       if (utterance !== this.generation) return;
       const view = this.read();
-      if (view.scene !== scene || view.hidden || document.hidden || !cards[segment] || voice.speaking) {
+      if (
+        !voice.canSpeak ||
+        view.scene !== scene ||
+        view.hidden ||
+        document.hidden ||
+        !cards[segment] ||
+        voice.speaking
+      ) {
         this.active = false;
         return;
       }

@@ -10,6 +10,8 @@ export function audioPreferences(
 ) {
   const key = `atrium.voice.preferences.${encodeURIComponent(profile)}`;
   speech.playback = normalizePlayback();
+  let outputEpoch = 0;
+  let silent = $state(false);
   let saved = $state(true);
   let input: string | undefined;
   let voice: string | undefined;
@@ -19,6 +21,7 @@ export function audioPreferences(
       const prefs: unknown = JSON.parse(raw);
       if (!prefs || typeof prefs !== 'object') throw new Error('Invalid preferences');
       const record = prefs as Record<string, unknown>;
+      silent = record.silent === true;
       if (record.input !== undefined && typeof record.input !== 'string') throw new Error('Invalid input');
       if (record.voice !== undefined && typeof record.voice !== 'string') throw new Error('Invalid voice');
       speech.playback = normalizePlayback(record.playback);
@@ -29,11 +32,15 @@ export function audioPreferences(
     }
   } catch {
     saved = false;
+    silent = true;
   }
 
   function save() {
     try {
-      localStorage.setItem(key, JSON.stringify({ input, voice, playback: speech.playback }));
+      localStorage.setItem(
+        key,
+        JSON.stringify({ version: 1, silent, input, voice, playback: speech.playback }),
+      );
       saved = true;
     } catch {
       saved = false;
@@ -41,6 +48,17 @@ export function audioPreferences(
   }
 
   return {
+    get outputEpoch() {
+      return outputEpoch;
+    },
+    get silent() {
+      return silent;
+    },
+    setSilent(value: boolean) {
+      outputEpoch++;
+      silent = value;
+      save();
+    },
     get playback() {
       return speech.playback ?? normalizePlayback();
     },

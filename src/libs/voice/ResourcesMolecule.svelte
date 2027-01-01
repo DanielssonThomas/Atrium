@@ -71,7 +71,13 @@
   {:else if resources.state === 'Ready'}
     <br />Load measurement unavailable.
   {/if}
-  <br />Playback · {speech.queued ? status : speech.selectedVoice ? 'Ready (system)' : 'Unavailable'}
+  <br />Playback · {voice.preferences.silent
+    ? 'Off'
+    : speech.queued
+      ? status
+      : speech.selectedVoice
+        ? 'Ready (system)'
+        : 'Unavailable'}
   {#if speech.lastPlayback}
     · Last playback {speech.lastPlayback.toLowerCase()}{/if}
   <br />Windows manages playback resources. Memory release is unknown.

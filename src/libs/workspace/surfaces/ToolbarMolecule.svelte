@@ -29,7 +29,7 @@
 </script>
 
 <aside aria-label="Local workspace tools">
-  {#if voice && scene.cards.some((c) => !c.minimized)}
+  {#if voice && !voice.preferences.silent && scene.cards.some((c) => !c.minimized)}
     <button
       type="button"
       disabled={!narration.active &&

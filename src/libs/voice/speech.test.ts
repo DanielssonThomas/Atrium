@@ -36,6 +36,7 @@ it('stops active playback on output loss and ignores its late end', () => {
   );
   vi.stubGlobal('SpeechSynthesisUtterance', class {});
   const voice = new Speech(vi.fn());
+  voice.enable();
   try {
     voices.push({ default: true, localService: true, name: 'Local', voiceURI: 'local', lang: 'en-US' });
     speechSynthesis.dispatchEvent(new Event('voiceschanged'));

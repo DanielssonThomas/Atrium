@@ -42,7 +42,7 @@
     if (
       !voice ||
       !conflicts.length ||
-      voice.muted ||
+      !voice.canSpeak ||
       voice.pending ||
       voice.recording ||
       voice.transcribing ||
@@ -142,8 +142,8 @@
       {/each}
       {#if conflicts.length}
         <p>Consider moving one block in Calendar. No meetings have changed.</p>
-        {#if voice}<ButtonAtom
-            disabled={voice.muted ||
+        {#if voice && !voice.preferences.silent}<ButtonAtom
+            disabled={!voice.canSpeak ||
               voice.recording ||
               voice.pending ||
               voice.transcribing ||

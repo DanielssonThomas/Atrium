@@ -60,3 +60,23 @@ it('fits motion temporarily, preserves independent device sizes and resets witho
     localStorage.clear();
   }
 });
+it('offers a local emblem library and requires a prepared approved package before switching', async () => {
+  const target = document.createElement('div');
+  const app = $effect.root(() => {
+    const look = new Appearance('library');
+    const view = mount(AppearanceOrganism, { target, props: { look, builtin: true } });
+    return () => {
+      void unmount(view);
+    };
+  });
+  try {
+    flushSync();
+    const library = target.querySelector('[aria-label="Emblem library"]');
+    expect(library).toBeTruthy();
+    expect(library?.textContent).toContain('Built-in lotus');
+    expect(library?.querySelector('input[type=file]')?.getAttribute('accept')).toContain('.png');
+    expect(library?.textContent).not.toContain('Approve and activate');
+  } finally {
+    app();
+  }
+});

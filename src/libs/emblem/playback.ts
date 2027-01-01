@@ -1,9 +1,10 @@
 import { approach } from './framing';
 import { advance, wave } from './motion';
-import { renderer, type Scene } from './renderer';
+import { renderer } from './renderer';
+import type {Scene} from './scene';
 
-export function playback(canvas: HTMLCanvasElement, ring: HTMLElement) {
-  let display = renderer(canvas);
+export function playback(canvas: HTMLCanvasElement, ring: HTMLElement, art?: Scene['art']) {
+  let display = renderer(canvas, art);
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   let scene: Scene;
   let frame = 0;
@@ -66,7 +67,7 @@ export function playback(canvas: HTMLCanvasElement, ring: HTMLElement) {
     request();
   }
   function restore() {
-    display = renderer(canvas);
+    display = renderer(canvas, art);
     request();
   }
   const resize = new ResizeObserver(() => {

@@ -26,7 +26,7 @@
   import SettingsTabsMolecule from './SettingsTabsMolecule.svelte';
   import SettingsPreviewMolecule from './SettingsPreviewMolecule.svelte';
   import type { Section } from './settings';
-  import { commands, navigate, type Panel } from './panels';
+  import { commands, fullPage, navigate, type Panel } from './panels';
   import { ContextOrganism } from '../context';
 
   let {
@@ -48,11 +48,7 @@
   const look = new Appearance(id);
   const preview = $derived(panel === 'Appearance');
   const compact = $derived(panel === 'History' || (preview && look.compact));
-  const page = $derived(
-    panel === 'Activity' || panel === 'Memory' || panel === 'Statistics' || panel === 'Connection' || panel === 'Settings'
-      ? panel
-      : null,
-  );
+  const page = $derived(fullPage(panel));
   const drawer = $derived(!page && !!panel && panel !== 'History');
   const mode = $derived(
     desk.activity ??

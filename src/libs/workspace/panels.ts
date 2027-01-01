@@ -33,3 +33,9 @@ export function navigate(name: string, args: string, open: (target: Panel) => vo
   open(routes[name]);
   return true;
 }
+
+export function fullPage(panel: Panel) {
+  return panel === 'Activity' || panel === 'Memory' || panel === 'Statistics' || panel === 'Connection' || panel === 'Settings'
+    ? panel
+    : null;
+}

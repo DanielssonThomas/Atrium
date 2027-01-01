@@ -6,7 +6,12 @@ export function rect(element: HTMLElement): Bounds {
   const { x, y, width, height } = element.getBoundingClientRect();
   return { x, y, width, height };
 }
-export function measure(stage: HTMLElement, scene: Scene): View | null {
+export function measure(
+  stage: HTMLElement,
+  scene: Scene,
+  attention?: string,
+  pins?: Set<string>,
+): View | null {
   if (
     document.hidden ||
     !stage.isConnected ||
@@ -16,7 +21,7 @@ export function measure(stage: HTMLElement, scene: Scene): View | null {
   const safe = rect(stage);
   if (safe.width < 470 || safe.height < 230) return null;
   const elements = [...stage.querySelectorAll<HTMLElement>('[data-surface]')];
-  const cards = layout(scene, safe);
+  const cards = layout(scene, safe, attention, pins);
   if (elements.length !== cards.length) return null;
   const view: View = { safe, focus: null, surfaces: [] };
   for (const [index, element] of elements.entries()) {
@@ -35,8 +40,6 @@ export function measure(stage: HTMLElement, scene: Scene): View | null {
       )
         return null;
       if (element.contains(document.activeElement)) view.focus = card.id;
-      for (const earlier of view.surfaces)
-        if (earlier.bounds && overlaps(bounds, earlier.bounds)) earlier.visibility = 'obscured';
     }
     view.surfaces.push({
       id: card.id,
@@ -44,8 +47,15 @@ export function measure(stage: HTMLElement, scene: Scene): View | null {
       contentVersion: card.contentVersion,
       bounds,
       visibility: bounds ? 'visible' : 'minimized',
-      ready: !!bounds && card.content.kind === 'note',
+      ready: !!bounds && (card.content.kind === 'note' || !!element.querySelector('[data-media="ready"]')),
     });
+  }
+  const rank = (id: string) => (pins?.has(id) ? 2 : Number(id === attention));
+  const sorted = [...view.surfaces].sort((a, b) => rank(a.id) - rank(b.id));
+  for (const [i, item] of sorted.entries()) {
+    if (!item.bounds) continue;
+    for (const earlier of sorted.slice(0, i))
+      if (earlier.bounds && overlaps(item.bounds, earlier.bounds)) earlier.visibility = 'obscured';
   }
   return view;
 }

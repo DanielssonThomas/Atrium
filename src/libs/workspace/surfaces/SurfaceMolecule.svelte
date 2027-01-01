@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Mutation } from './contract';
   import type { Placed } from './layout';
+  import type { Narration } from './narration.svelte';
+  import MediaAtom from './MediaAtom.svelte';
   import ContentAtom from './ContentAtom.svelte';
   import type { Pages } from './pages.svelte';
   import ChartAtom from '../statistics/ChartAtom.svelte';
@@ -9,13 +11,23 @@
     card,
     manual,
     expanded,
+    narration,
+    hidden,
     pages,
     full,
-  }: { card: Placed; manual: (m: Mutation) => void; expanded: boolean; pages: Pages; full: boolean } =
-    $props();
+  }: {
+    narration: Narration;
+    hidden: boolean;
+    card: Placed;
+    manual: (m: Mutation) => void;
+    expanded: boolean;
+    pages: Pages;
+    full: boolean;
+  } = $props();
+  const pinned = $derived(narration.pins.has(card.id));
   const anchored = $derived(card.content.kind === 'browser');
   function move(dx: number, dy: number, resize: boolean) {
-    const { x, y, width, height } = card.box;
+    const { x, y, width, height } = card.base ?? card.box;
     const offset = (v: number) => Math.max(0, Math.round(v));
     manual({
       action: 'place',
@@ -45,6 +57,8 @@
 
 <article
   data-surface={card.id}
+  data-narrated={narration.cue?.id === card.id ? true : undefined}
+  data-pinned={pinned ? true : undefined}
   data-version={card.contentVersion}
   hidden={card.minimized}
   aria-label={card.content.title}
@@ -70,6 +84,12 @@
         >{full ? 'Back' : 'Full'}</button
       >
     {/if}
+    <button
+      type="button"
+      aria-label={pinned ? 'Unpin card' : 'Pin card'}
+      aria-pressed={pinned}
+      onclick={() => narration.toggle(card.id)}>{pinned ? 'Unpin' : 'Pin'}</button
+    >
     <button type="button" aria-label="Minimize" onclick={() => manual({ action: 'minimize', id: card.id })}
       >−</button
     >
@@ -81,6 +101,12 @@
     <ChartAtom data={card.plot} />
   {:else if anchored}
     <BrowserAtom {card} {pages} />
+  {:else if card.content.kind !== 'note'}
+    {#key card.content}<MediaAtom
+        content={card.content}
+        visible={!card.minimized && !hidden}
+        interrupt={() => narration.stop()}
+      />{/key}
   {:else}
     <ContentAtom content={card.content} />
   {/if}
@@ -113,6 +139,14 @@
   article:not([hidden]) {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
+  }
+  article[data-narrated] {
+    z-index: 2;
+    border-color: var(--focus);
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+  article[data-pinned] {
+    z-index: 3;
   }
   article:focus-within {
     border-color: var(--focus);

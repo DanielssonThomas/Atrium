@@ -7,12 +7,12 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | Section | Lines | Purpose |
 |---|---:|---|
 | [Everyday use](canvas.md#everyday-use) | 3–10 | Open Memory, Settings or Statistics from the workspace in one navigation action. |
-| [Surfaces and narration](canvas.md#surfaces-and-narration) | 12–18 | Independent content, durable layout and reversible attention. |
-| [Browser placement](canvas.md#browser-placement) | 20–31 | Keep ordinary cards free to move even if live browsers need reserved space. |
-| [Lotus and activity](canvas.md#lotus-and-activity) | 33–50 | Motion follows real input, work and output independently. |
-| [Artwork review](canvas.md#artwork-review) | 52–57 | Preserve the approved design and motion while checking the actual rendered result. |
-| [Emblem packages](canvas.md#emblem-packages) | 59–74 | Versioned creative assets, optional authoring and safe activation. |
-| [Audio visualizer](canvas.md#audio-visualizer) | 76–83 | An optional effect on Idle that leaves the assistant available. |
+| [Surfaces and narration](canvas.md#surfaces-and-narration) | 12–22 | Independent content, durable layout and reversible attention. |
+| [Browser placement](canvas.md#browser-placement) | 24–35 | Keep ordinary cards free to move even if live browsers need reserved space. |
+| [Lotus and activity](canvas.md#lotus-and-activity) | 37–54 | Motion follows real input, work and output independently. |
+| [Artwork review](canvas.md#artwork-review) | 56–61 | Preserve the approved design and motion while checking the actual rendered result. |
+| [Emblem packages](canvas.md#emblem-packages) | 63–78 | Versioned creative assets, optional authoring and safe activation. |
+| [Audio visualizer](canvas.md#audio-visualizer) | 80–87 | An optional effect on Idle that leaves the assistant available. |
 
 ## Delivery and qualification
 

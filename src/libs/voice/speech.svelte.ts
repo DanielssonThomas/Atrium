@@ -1,5 +1,7 @@
 import { normalizePlayback } from './playback';
 
+export type Observer = (event: 'start' | 'finished' | 'failed' | 'interrupted') => void;
+
 export class Speech {
   playback = $state.raw(normalizePlayback());
   voices = $state.raw<SpeechSynthesisVoice[]>([]);
@@ -7,6 +9,7 @@ export class Speech {
   talking = $state(false);
   queued = $state(false);
   lastPlayback = $state('');
+  private observe?: Observer;
   private current?: SpeechSynthesisUtterance;
   private synth = window.speechSynthesis;
 
@@ -36,30 +39,36 @@ export class Speech {
     this.done('Audio device changed. Select Read latest to retry.');
   };
 
-  read(text: string) {
+  read(text: string, observe?: Observer) {
     this.refresh();
     const voice = this.selectedVoice;
     if (!voice || !text.trim()) {
+      observe?.('failed');
       this.done(voice ? 'No answer to read.' : 'Install a local system voice or use text.');
       return;
     }
     try {
       const current = new SpeechSynthesisUtterance(text);
       this.current = current;
+      this.observe = observe;
       current.voice = voice;
       current.lang = voice.lang;
       current.rate = this.playback.rate;
       current.pitch = this.playback.pitch;
       current.volume = this.playback.volume;
       current.onstart = () => {
-        if (this.current === current) this.talking = true;
+        if (this.current !== current) return;
+        this.talking = true;
+        this.observe?.('start');
       };
       current.onend = () => this.finish(current, '');
       current.onerror = () => this.finish(current, 'Playback failed. Read the answer in chat.');
       this.queued = true;
       this.synth.speak(current);
     } catch {
+      this.observe = undefined;
       this.stop();
+      observe?.('failed');
       this.lastPlayback = 'Failed';
       this.done('Playback unavailable. Read the answer in chat.');
     }
@@ -70,7 +79,10 @@ export class Speech {
     this.current = undefined;
     this.queued = this.talking = false;
     this.lastPlayback = message ? 'Failed' : 'Finished';
+    const observe = this.observe;
+    this.observe = undefined;
     this.done(message);
+    observe?.(message ? 'failed' : 'finished');
   }
 
   stop() {
@@ -78,7 +90,10 @@ export class Speech {
     this.current = undefined;
     this.queued = this.talking = false;
     this.lastPlayback = 'Interrupted';
+    const observe = this.observe;
+    this.observe = undefined;
     this.synth.cancel();
+    observe?.('interrupted');
   }
 
   dispose() {

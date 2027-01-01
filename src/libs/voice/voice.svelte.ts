@@ -1,7 +1,7 @@
 import { Microphone } from './microphone.svelte';
 import { audioPreferences } from './preferences.svelte';
 import { Wake, type WakeConfig } from '../wake';
-import { Speech } from './speech.svelte';
+import { Speech, type Observer } from './speech.svelte';
 import { Resources, type VoiceEngine } from './resources.svelte';
 
 // A window keeps this switch while replacing profile-specific capture and playback.
@@ -135,10 +135,11 @@ export class Voice {
     };
   }
 
-  read(text: string) {
-    if (this.disposed || this.muted) return;
+  read(text: string, observe?: Observer) {
+    if (this.disposed || this.muted) return observe?.('interrupted');
     this.start();
-    this.speech.read(text);
+    if (observe) this.speech.read(text, observe);
+    else this.speech.read(text);
   }
 
   private start() {

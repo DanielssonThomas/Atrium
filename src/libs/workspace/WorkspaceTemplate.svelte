@@ -40,6 +40,7 @@
   }: { profiles: Profiles; drafts: Map<string, string>; services: Services; gate: AudioGate } = $props();
   const desk = untrack(() => workspace(profiles, drafts, services, gate));
   const { id, session, voice, visualizer } = desk;
+  const client = $derived(services.workspace);
   const style = $derived(profiles.mode ?? profiles.current);
   const assistant = $derived(profiles.current.name + (profiles.mode ? ' · ' + profiles.mode.name : ''));
   let panel = $state<Panel>(null);
@@ -53,12 +54,13 @@
   const compact = $derived(panel === 'History' || (preview && look.compact));
   const page = $derived(fullPage(panel));
   const drawer = $derived(!page && !!panel && panel !== 'History');
+  const trial = $derived(visible && (drawer || tab === 'Voice') ? id : undefined);
   const mode = $derived(
     desk.activity ??
       (preview ? look.preview : visualizer.active || look.values.visualizer ? 'visualizer' : 'idle'),
   );
   const bands = $derived(visualizer.active ? visualizer.bands : undefined);
-  $effect(() => desk.updatePlayback(!page && !preview && visible && !reduced.current));
+  $effect(() => desk.updatePlayback(!panel && visible && !reduced.current));
   function toggle(target: Panel) {
     if (preview || panel === 'Settings') look.exit();
     if (target === 'Settings') tab = 'Connection';
@@ -106,7 +108,7 @@
     finish={style.finish}
     bands={sample ? undefined : bands}
     level={sample ? look.level : voice.talking ? 0.65 : 0}
-    bass={sample ? look.bass : (bands?.[0] ?? 0)}
+    bass={sample ? look.bass : visualizer.motion ? (bands?.[0] ?? 0) : 0}
   />
 {/snippet}
 
@@ -152,7 +154,7 @@
   {:else if section === 'Data'}
     <SettingsDataMolecule {toggle} />
   {:else if section === 'Voice'}
-    <VoiceOrganism {voice} latest={desk.latest} limits={services.limits} />
+    <VoiceOrganism profile={trial} {voice} latest={desk.latest} limits={services.limits} />
   {/if}
 {/snippet}
 
@@ -205,7 +207,7 @@
       />
     {/snippet}
   </WorkspaceCanvasMolecule>
-  <SurfacesOrganism profile={id} client={services.workspace} hidden={!!panel} context={desk.surfaceScope} />
+  <SurfacesOrganism {voice} profile={id} {client} hidden={!!panel} context={desk.surfaceScope} />
   {#if drawer}
     <DrawerMolecule title={panel ?? 'Settings'} close={() => toggle(null)}>
       {@render preferences(panel)}
@@ -231,7 +233,7 @@
         {:else if page === 'Connection'}
           {@render preferences(page)}
         {:else}
-          <StatisticsOrganism {session} profile={profiles.current.name} />
+          <StatisticsOrganism broker={services.limits.rehearse} {session} profile={profiles.current.name} />
         {/if}
       </FullPageMolecule>
     {/key}

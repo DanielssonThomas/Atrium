@@ -20,7 +20,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'",
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; object-src 'none'; frame-src 'none'; base-uri 'none'",
       "capabilities": [
         {
           "identifier": "control-strip",
@@ -52,7 +52,6 @@
             "allow-worker-governance",
             "allow-read-activity",
             "allow-forget-counts",
-            "allow-start-output",
             "allow-stop-output",
             "allow-renew-output",
             "allow-prepare-voice",
@@ -62,6 +61,7 @@
             "allow-stop-wake",
             "allow-wake-frame",
             "allow-reveal-workspace",
+            "allow-live-rehearsal",
             "allow-read-limits",
             "allow-save-limits",
             "allow-clear-usage",

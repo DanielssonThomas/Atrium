@@ -2,7 +2,9 @@
   import { flushSync, onMount, untrack } from 'svelte';
   import type { Services } from '../../native';
   import { chartPin } from '../statistics/pin.svelte';
-  import ShareAtom from './ShareAtom.svelte';
+  import type { Voice } from '../../voice';
+  import { Narration } from './narration.svelte';
+  import ToolbarMolecule from './ToolbarMolecule.svelte';
   import { Pages } from './pages.svelte';
   import { Broker } from './broker';
   import { loadView, saveView } from './recovery';
@@ -15,24 +17,28 @@
     client,
     hidden,
     context,
-  }: { profile: string; client: Services['workspace']; hidden: boolean; context: string } = $props();
+    voice,
+  }: { voice?: Voice; profile: string; client: Services['workspace']; hidden: boolean; context: string } =
+    $props();
   const pin = chartPin();
   let stage: HTMLElement;
   let attached = $state(false);
   let granted = $state(false);
-  let dismissed = $state(false);
   let timer: ReturnType<typeof setTimeout>;
   let scene = $state.raw<Scene>({ cards: [] });
   let safe = $state.raw({ x: 0, y: 0, width: 0, height: 0 });
   let scope = '';
-  const cards = $derived(layout(scene, safe));
+  const narration = new Narration(() => ({ voice, scene, stage, hidden }));
+  const active = $derived(narration.cue?.base === scene ? narration.cue.id : undefined);
+  const cards = $derived(layout(scene, safe, active, narration.pins));
   const chart = $derived(cards.find((c) => c.plot && !c.minimized));
   const pages = new Pages(() => ({ stage, cards, hidden }));
   const broker = untrack(
     () =>
       new Broker(profile, {
-        measure: () => (hidden ? null : pages.measure(measure(stage, scene))),
+        measure: () => (hidden ? null : pages.measure(measure(stage, scene, active, narration.pins))),
         present: (next, focus) => {
+          if (next !== scene) narration.changed(next);
           flushSync(() => {
             scene = next;
             if (!hidden) safe = rect(stage);
@@ -57,12 +63,16 @@
     timer = setTimeout(stop, 120000);
   }
   $effect(() => {
+    void context;
+    void hidden;
+    untrack(() => narration.stop());
     if (granted && context !== scope) stop();
   });
   $effect(() => {
     if (attached) {
       void hidden;
       void safe;
+      void active;
       untrack(() => void pages.sync());
     }
   });
@@ -113,6 +123,7 @@
     return () => {
       if (pin) pin.put = undefined;
       disposed = true;
+      narration.stop();
       stop();
       resize.disconnect();
       unwatch?.();
@@ -124,6 +135,7 @@
 
 <svelte:document
   onvisibilitychange={() => {
+    if (document.hidden) narration.stop();
     if (attached && !document.hidden && !hidden) broker.restore();
   }}
 />
@@ -132,34 +144,26 @@
     <SurfaceMolecule
       {card}
       {pages}
+      {narration}
+      {hidden}
       full={scene.full === card.id}
       expanded={card.id === scene.expanded}
       manual={(m) => broker.manual(m)}
     />
   {/each}
 </div>
-{#if !hidden && (attached || cards.some((c) => c.minimized))}
-  <aside aria-label="Local workspace tools">
-    {#if granted}
-      <span>Layout access active</span>
-      {#if chart}
-        {#key chart.id}<ShareAtom id={chart.id} share={(id) => broker.share(id)} />{/key}
-      {/if}
-      <button type="button" onclick={stop}>Revoke</button>
-    {:else if attached && !dismissed}
-      <span
-        >Only allow a local client you started. It can read positions and display untrusted cards for two
-        minutes.</span
-      >
-      <button type="button" onclick={allow}>Allow layout tools</button>
-      <button type="button" onclick={() => (dismissed = true)}>Dismiss</button>
-    {/if}
-    {#each scene.cards.filter((c) => c.minimized) as item (item.id)}
-      <button type="button" onclick={() => broker.manual({ action: 'restore', id: item.id })}
-        >Restore {item.content.title}</button
-      >
-    {/each}
-  </aside>
+{#if !hidden && (attached || cards.length)}
+  <ToolbarMolecule
+    {scene}
+    {broker}
+    {voice}
+    {attached}
+    {granted}
+    chartId={chart?.id}
+    {narration}
+    {allow}
+    {stop}
+  />
 {/if}
 
 <style>
@@ -168,27 +172,5 @@
     inset: 126px 24px 190px;
     pointer-events: none;
     z-index: 1;
-  }
-  aside {
-    position: absolute;
-    inset: 68px 24px auto;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    overflow: auto;
-    z-index: 1;
-    max-height: 56px;
-    font-size: 13px;
-  }
-  span {
-    max-width: 510px;
-    color: var(--pearl);
-  }
-  button {
-    white-space: nowrap;
-    max-width: 240px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    flex: none;
   }
 </style>

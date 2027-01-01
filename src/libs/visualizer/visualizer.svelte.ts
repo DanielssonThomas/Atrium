@@ -1,9 +1,8 @@
-type Source = {
-  start: (onBands: (values: number[]) => void, onFailure: () => void) => Promise<() => Promise<void>>;
-};
+import type { Services } from '../native';
+type Source = Services['playbackSource'];
 
-// WASAPI yields linear RMS. Map -50..-12 dBFS onto the petal range, with
-// a fast attack and a slower release at the native 50 ms update interval.
+// Map -50..-12 dBFS onto the petal range, with
+// a fast attack and a slower release at the 50 ms update interval.
 function envelope(rms: number, previous: number, intensity: number) {
   if (intensity === 0) return 0;
   const db = 20 * Math.log10(Math.max(0.00001, rms));
@@ -15,7 +14,25 @@ function envelope(rms: number, previous: number, intensity: number) {
 export class Visualizer {
   private optedIn = $state(false);
   private strength = $state(0.5);
-  active = $state(false);
+  private kind = $state<'audio' | 'video'>('audio');
+  motion = $state(true);
+  private runningTrack = $state(false);
+  private connected = $state(false);
+  get active() {
+    return this.connected && this.runningTrack;
+  }
+  get available() {
+    return this.source.supported?.() ?? true;
+  }
+  get media() {
+    return this.kind;
+  }
+  set media(value: 'audio' | 'video') {
+    if (this.disposed || value === this.kind) return;
+    this.kind = value;
+    this.optedIn = false;
+    this.invalidate();
+  }
   bands = $state<number[]>([0, 0, 0, 0]);
   failed = $state(false);
   private allowed = false;
@@ -43,7 +60,7 @@ export class Visualizer {
   }
   set enabled(value: boolean) {
     if (this.disposed || value === this.optedIn) return;
-    this.optedIn = value;
+    this.optedIn = value && this.available;
     if (value) this.failed = false;
     this.invalidate();
   }
@@ -52,7 +69,9 @@ export class Visualizer {
   }
   set intensity(value: number) {
     if (!Number.isFinite(value)) return;
+    const wasSilent = this.strength === 0;
     this.strength = Math.max(0, Math.min(1, value));
+    if (wasSilent !== (this.strength === 0)) this.invalidate();
     try {
       localStorage.setItem(this.key, String(this.strength));
     } catch {
@@ -71,7 +90,7 @@ export class Visualizer {
   }
   private invalidate() {
     this.generation++;
-    this.active = false;
+    this.connected = false;
     this.bands = [0, 0, 0, 0];
     void this.reconcile();
   }
@@ -86,12 +105,15 @@ export class Visualizer {
           try {
             await stop();
           } catch {
-            /* A stopped source remains inactive. */
+            this.failed = true;
+            this.optedIn = false;
+            return;
           }
         }
-        if (this.disposed || !this.allowed || !this.optedIn || this.failed) return;
+        if (this.disposed || !this.allowed || !this.optedIn || this.strength === 0 || this.failed) return;
         const generation = this.generation;
         try {
+          this.runningTrack = true;
           const stop = await this.source.start(
             (values) => {
               if (
@@ -109,24 +131,30 @@ export class Visualizer {
               this.optedIn = false;
               this.invalidate();
             },
+            (running) => {
+              if (generation !== this.generation) return;
+              this.runningTrack = running;
+              if (!running) this.bands = [0, 0, 0, 0];
+            },
+            this.kind,
           );
           this.stop = stop;
           if (generation === this.generation) {
-            this.active = true;
+            this.connected = true;
             return;
           }
         } catch {
           if (generation === this.generation) {
             this.failed = true;
             this.optedIn = false;
-            this.active = false;
+            this.connected = false;
             return;
           }
         }
       }
     } finally {
       this.running = false;
-      if (this.stop && (!this.active || this.disposed)) void this.reconcile();
+      if (this.stop && (!this.connected || this.disposed)) void this.reconcile();
     }
   }
 }

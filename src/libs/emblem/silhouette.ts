@@ -14,13 +14,12 @@ export function silhouette(canvas: HTMLCanvasElement) {
       dim: number,
       glass: number,
       pieces: ReturnType<typeof pose>[],
+      glints: number[],
     ) {
       const half = canvas.width / 2;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(half / span, 0, 0, half / span, half, half);
-      const order = pieces
-        .map((_, i) => i)
-        .sort((a, b) => pieces[a].position[2] - pieces[b].position[2]);
+      const order = pieces.map((_, i) => i).sort((a, b) => pieces[a].position[2] - pieces[b].position[2]);
       for (const i of order) {
         const { vertices, contour } = shells[i];
         const {
@@ -36,10 +35,7 @@ export function silhouette(canvas: HTMLCanvasElement) {
             v = scale * vertices[j + 1],
             w = scale * vertices[j + 2];
           const distance = 1 - (z + c * u + f * v + k * w) / lens;
-          ctx.lineTo(
-            (x + a * u + d * v + g * w) / distance,
-            (y + b * u + e * v + h * w) / distance,
-          );
+          ctx.lineTo((x + a * u + d * v + g * w) / distance, (y + b * u + e * v + h * w) / distance);
         }
         ctx.closePath();
         const left = x / (1 - z / lens);
@@ -51,7 +47,9 @@ export function silhouette(canvas: HTMLCanvasElement) {
         brush.addColorStop(1, silver);
         ctx.globalAlpha = Math.min(
           1,
-          dim * (1 - 0.5 * glass + 0.4 * push) * (0.6 + 0.4 * Math.min(1, (z + 950) / 810)),
+          dim *
+            (1 - 0.5 * glass + 0.4 * Math.max(push, glints[i])) *
+            (0.6 + 0.4 * Math.min(1, (z + 950) / 810)),
         );
         ctx.fillStyle = brush;
         ctx.fill();

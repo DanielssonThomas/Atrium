@@ -59,6 +59,7 @@
   <summary>Cloud limits</summary>
   <p>Live is off. Paid voice requires authorization and verified pricing. Local voice remains available.</p>
   <p>All profiles share these limits. A zero budget blocks paid starts. Reset keeps existing charges.</p>
+  <p>Local rehearsal is available below. No microphone or network is used.</p>
   {#if draft}
     {#each fields as [key, label, money]}
       <label>

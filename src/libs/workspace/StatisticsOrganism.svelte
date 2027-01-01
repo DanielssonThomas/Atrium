@@ -1,10 +1,16 @@
 <script lang="ts">
+  import type { Services } from '../native';
+  import { BudgetAtom } from '../live';
   import type { Conversation } from '../runtime';
   import UsageRetentionMolecule from './UsageRetentionMolecule.svelte';
   import ReliabilityMolecule from './ReliabilityMolecule.svelte';
   import { ActivityMolecule } from '../memory';
 
-  let { session, profile = 'Current profile' }: { session: Conversation; profile?: string } = $props();
+  let {
+    broker,
+    session,
+    profile = 'Current profile',
+  }: { broker?: Services['limits']['rehearse']; session: Conversation; profile?: string } = $props();
   const usage = $derived(session.snapshot?.usage ?? session.setup?.usage);
   const parts = $derived(usage?.attribution);
   const context = $derived(session.snapshot?.context);
@@ -16,6 +22,7 @@
 
 <section aria-label="Conversation usage across providers">
   <h3>{profile} <span>· All saved conversations</span></h3>
+  <BudgetAtom {broker} />
   {#if usage}
     <dl>
       {#each [['Settled turns', usage.settled], ['Reported tokens', usage.tokens], ['Input tokens', usage.input], ['Output tokens', usage.output]] as [label, value]}

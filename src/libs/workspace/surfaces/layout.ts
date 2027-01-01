@@ -4,7 +4,7 @@ import type { Chart } from '../statistics/chart';
 export type Card = SavedCard & { plot?: Chart };
 export type Edit = Mutation & { plot?: Chart };
 export type Scene = { cards: Card[]; expanded?: string; full?: string };
-export type Placed = Card & { box: Bounds };
+export type Placed = Card & { box: Bounds; base?: Bounds };
 export const alternatives = ['focus', 'restore', 'minimize'];
 
 export function change(scene: Scene, mutations: Edit[]) {
@@ -75,8 +75,12 @@ function clamp(box: Bounds, safe: Bounds): Bounds {
   };
 }
 
-export function layout(scene: Scene, safe: Bounds): Placed[] {
-  const { cards, expanded } = scene;
+export function layout(scene: Scene, safe: Bounds, subject?: string, pins?: Set<string>): Placed[] {
+  const { cards } = scene;
+  const expanded =
+    subject && !pins?.size && cards.some((c) => c.id === subject && c.content.kind === 'browser')
+      ? subject
+      : scene.expanded;
   if (scene.full) return cards.map((c) => ({ ...c, minimized: c.id !== scene.full, box: safe }));
   const anchors = cards.filter((c) => c.content.kind === 'browser' && !c.minimized);
   const gap = 10;
@@ -89,11 +93,24 @@ export function layout(scene: Scene, safe: Bounds): Placed[] {
     0,
     Math.floor((safe.height - gap * (anchors.length - 1)) / Math.max(1, anchors.length)),
   );
-  return cards.map((c) => {
+  const placed: Placed[] = cards.map((c) => {
     const i = anchors.indexOf(c);
     const box = i < 0 ? clamp(c.bounds, area) : { x: safe.x, y: safe.y + i * (height + gap), width, height };
     return { ...c, box };
   });
+  const active = placed.find((c) => c.id === subject);
+  if (active && active.content.kind !== 'browser' && !pins?.has(active.id)) {
+    const { x, y, width, height } = active.box;
+    const zoom = clamp(
+      { x: x - width * 0.12, y: y - height * 0.12, width: width * 1.24, height: height * 1.24 },
+      area,
+    );
+    if (!placed.some((c) => !c.minimized && pins?.has(c.id) && overlaps(c.box, zoom))) {
+      active.base = active.box;
+      active.box = zoom;
+    }
+  }
+  return placed;
 }
 export function overlaps(a: Bounds, b: Bounds) {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;

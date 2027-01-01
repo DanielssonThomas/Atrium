@@ -27,7 +27,7 @@ it('blocks invalid limits and saves exact cents including a zero budget', async 
     inputs[index].dispatchEvent(new Event('input'));
     flushSync();
   }
-  expect(inputs.map(input => input.value)).toEqual(['12', '240', '0.29', '20.05', '75']);
+  expect(inputs.map((input) => input.value)).toEqual(['12', '240', '0.29', '20.05', '75']);
   for (const [index, invalid] of ['0', '1.2', '-1', '1.001', '100'].entries()) {
     const original = inputs[index].value;
     edit(index, invalid);
@@ -45,5 +45,19 @@ it('blocks invalid limits and saves exact cents including a zero budget', async 
   await vi.waitFor(() => expect(inputs[3].value).toBe('20.05'));
   buttons[1].click();
   expect(save).toHaveBeenLastCalledWith(null);
+  await unmount(component);
+});
+
+it('offers explicit rehearsal without enabling cloud capture or starting on load', async () => {
+  const target = document.createElement('div');
+  const component = mount(LiveLimitsMolecule, {
+    target,
+    props: { read: async () => settings, save: vi.fn() },
+  });
+  flushSync();
+  await vi.waitFor(() => expect(target.querySelectorAll('input')).toHaveLength(5));
+  expect(target.textContent).toContain('Local rehearsal');
+  expect(target.textContent).toContain('No microphone or network');
+  expect(target.textContent).toContain('Live is off');
   await unmount(component);
 });

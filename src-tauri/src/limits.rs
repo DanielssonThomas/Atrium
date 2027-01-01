@@ -3,10 +3,14 @@ use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use tauri::{Manager, Webview};
 
+pub mod broker;
+#[cfg(test)]
+mod tests;
+
 const UNAVAILABLE: &str = "Cloud limits unavailable. Voice remains local.";
 
 #[cfg(test)]
-mod tests {
+mod preference_tests {
     use super::*;
     #[test]
     fn exact_cents_and_reset_leave_receipts_untouched() {
@@ -132,25 +136,34 @@ fn save(db: &Connection, limits: Limits) -> Result<Limits> {
     db.execute("INSERT INTO preferences VALUES(1,?1) ON CONFLICT(singleton) DO UPDATE SET body=excluded.body",[body]).map_err(|_|UNAVAILABLE)?;
     Ok(value)
 }
-async fn access(
+async fn access<T: Send + 'static>(
     view: Webview,
-    action: impl FnOnce(&Connection) -> Result<Limits> + Send + 'static,
-) -> Result<Limits> {
+    action: impl FnOnce(&mut Connection) -> Result<T> + Send + 'static,
+) -> Result<T> {
     trusted(&view)?;
     let dir = view.path().app_local_data_dir().map_err(|_| UNAVAILABLE)?;
     tauri::async_runtime::spawn_blocking(move || {
         std::fs::create_dir_all(&dir).map_err(|_| UNAVAILABLE)?;
-        let db = Connection::open(dir.join("live.sqlite3")).map_err(|_| UNAVAILABLE)?;
-        action(&db)
+        let mut db = Connection::open(dir.join("live.sqlite3")).map_err(|_| UNAVAILABLE)?;
+        action(&mut db)
     })
     .await
     .map_err(|_| UNAVAILABLE)?
 }
 #[tauri::command]
 pub async fn read_limits(webview: Webview) -> Result<Limits> {
-    access(webview, read).await
+    access(webview, |db| read(db)).await
 }
 #[tauri::command]
 pub async fn save_limits(webview: Webview, settings: Option<Limits>) -> Result<Limits> {
-    access(webview, move |db| save(db, settings.unwrap_or_default())).await
+    access(webview, move |db| {
+        let tx = db
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .map_err(|_| UNAVAILABLE)?;
+        let result = save(&tx, settings.unwrap_or_default())?;
+        broker::changed(&tx, result).map_err(|_| UNAVAILABLE)?;
+        tx.commit().map_err(|_| UNAVAILABLE)?;
+        Ok(result)
+    })
+    .await
 }

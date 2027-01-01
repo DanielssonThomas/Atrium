@@ -43,7 +43,7 @@ const integer = rule<number>(
 );
 const bounds = record({ x: integer, y: integer, width: integer, height: integer });
 const content = record({
-  kind: options('note', 'browser'),
+  kind: options('note', 'browser', 'gallery', 'gif', 'video', 'audio'),
   title: text(96),
   body: text(4096),
   source: text(128),
@@ -95,7 +95,7 @@ export const tools = [
   {
     name: 'workspace.apply',
     description:
-      'Edit cards in one batch using the latest revision. Use viewport CSS pixels. For browsers, source is an HTTPS URL. Opening a page needs user confirmation. Focus expands an anchor, full uses the canvas, restore returns to the layout.',
+      'Edit cards in one batch using the latest revision. Use viewport CSS pixels. For browsers, source is an HTTPS URL. Opening a page needs user confirmation. Media files are chosen locally, body describes the requested sample. Never include a file path. Focus expands an anchor, full uses the canvas, restore returns to the layout.',
     inputSchema: apply.schema,
   },
   {
@@ -104,3 +104,12 @@ export const tools = [
     inputSchema: events.schema,
   },
 ];
+
+export const mediaTypes: Record<Content['kind'], string> = {
+  note: '',
+  browser: '',
+  gallery: 'image/jpeg,image/png,image/webp',
+  gif: 'image/gif',
+  video: 'video/mp4,video/webm',
+  audio: 'audio/mpeg,audio/wav,audio/x-wav,audio/ogg,audio/webm,audio/mp4',
+};

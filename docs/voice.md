@@ -15,7 +15,7 @@ Prefer the active assistant's standalone name. Check it acoustically on device, 
 
 Offer optional guided calibration with five spoken examples. Let the user skip, preview, redo or delete it. Keep derived settings local to the profile and microphone, discard raw audio and clear active settings on profile or device changes. Keep calibration and tuning examples out of acceptance trials. If a standalone name fails, offer manual activation or a separately tested longer phrase such as “Hey Atrium”. Never switch phrases silently.
 
-Local voice includes microphone selection, manual activation, speech detection, editable captions, synthesis, interruption and text fallback. Speech engine selection awaits the [speech benchmark](#speech-benchmark). Keep text and captions usable during failures. Optional Vox can advertise synthesis, generated voices, independently controlled pitch, prosody and supported expression cues. Do not infer private emotions or intent. Voice selection and narration remain in Atrium.
+Local voice includes microphone selection, manual activation, speech detection, editable captions, synthesis, interruption and text fallback. Speech engine selection awaits the [speech benchmark](#speech-benchmark). Keep text and captions usable during failures. The [adapter review](reuse.md#optional-work-and-voice-adapters) defers Vox. A future adapter could advertise synthesis, generated voices, independently controlled pitch, prosody and supported expression cues. Do not infer private emotions or intent. Voice selection and narration remain in Atrium.
 
 ## Resource preferences
 *Choose how long local recognition and synthesis models stay loaded between turns.*
@@ -59,6 +59,10 @@ In milestone 2, test Atrium, the owner's short profile name and a custom name se
 
 ## Cloud dialogue
 *Natural interruption with one conversation and one work owner.*
+
+**Available today.** Open Settings → Voice & wake → Local rehearsal, choose a model preference for the current profile and start explicitly. Try simulated dialogue, interrupt it or delegate the fixed sample and return to local while it completes. Statistics shows the shared example budget. The native broker reserves a fictional $0.02 per connection or task and settles one quarter on connection closure or half on task receipt. These records survive reloads and usage clearing. No microphone, account, network or real Hermes request participates in this rehearsal.
+
+**Release gate.** The following describes the intended live route. Paid transport remains disabled pending explicit trial approval, verified pricing and enforceable precharge bounds. Test the actual audio, caption alignment, provider receipts and Hermes continuity separately before enabling it.
 
 [GPT-Live](https://developers.openai.com/api/docs/guides/live) can listen while speaking. Use [client delegation](https://developers.openai.com/api/docs/guides/live-delegation) to the same Hermes profile. Managed Responses delegation would introduce another path for reasoning and tools. Keep [voice and reasoning controls](setup.md#routes-and-connections) independent. GPT-Live receives audio even when Hermes reasons locally. Keep cloud voice off by default and unavailable in local-only mode.
 

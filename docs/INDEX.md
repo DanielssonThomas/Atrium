@@ -7,12 +7,12 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | Section | Lines | Purpose |
 |---|---:|---|
 | [Everyday use](canvas.md#everyday-use) | 3–10 | Open Memory, Settings or Statistics from the workspace in one navigation action. |
-| [Surfaces and narration](canvas.md#surfaces-and-narration) | 12–18 | Independent content, durable layout and reversible attention. |
-| [Browser placement](canvas.md#browser-placement) | 20–31 | Keep ordinary cards free to move even if live browsers need reserved space. |
-| [Lotus and activity](canvas.md#lotus-and-activity) | 33–50 | Motion follows real input, work and output independently. |
-| [Artwork review](canvas.md#artwork-review) | 52–57 | Preserve the approved design and motion while checking the actual rendered result. |
-| [Emblem packages](canvas.md#emblem-packages) | 59–74 | Versioned creative assets, optional authoring and safe activation. |
-| [Audio visualizer](canvas.md#audio-visualizer) | 76–83 | An optional effect on Idle that leaves the assistant available. |
+| [Surfaces and narration](canvas.md#surfaces-and-narration) | 12–22 | Independent content, durable layout and reversible attention. |
+| [Browser placement](canvas.md#browser-placement) | 24–35 | Keep ordinary cards free to move even if live browsers need reserved space. |
+| [Lotus and activity](canvas.md#lotus-and-activity) | 37–54 | Motion follows real input, work and output independently. |
+| [Artwork review](canvas.md#artwork-review) | 56–61 | Preserve the approved design and motion while checking the actual rendered result. |
+| [Emblem packages](canvas.md#emblem-packages) | 63–78 | Versioned creative assets, optional authoring and safe activation. |
+| [Audio visualizer](canvas.md#audio-visualizer) | 80–93 | An optional effect on Idle that leaves the assistant available. |
 
 ## Delivery and qualification
 
@@ -72,6 +72,7 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Worker verification](reuse.md#worker-verification) | 30–36 | Require fresh evidence from the actual worker before releasing any coding task. |
 | [Axiom updates](reuse.md#axiom-updates) | 38–43 | Upgrade the upstream plugin independently of the desktop application. |
 | [Coding route evidence](reuse.md#coding-route-evidence) | 45–61 | No coding route qualified for release in the Windows and WSL trials. |
+| [Optional work and voice adapters](reuse.md#optional-work-and-voice-adapters) | 63–79 | Keep the native dispatch owner and local playback available independently. |
 
 ## Runtime contracts
 
@@ -111,7 +112,7 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Resource preferences](voice.md#resource-preferences) | 20–35 | Choose how long local recognition and synthesis models stay loaded between turns. |
 | [Speech benchmark](voice.md#speech-benchmark) | 37–48 | Choose recognition and synthesis engines on the target Windows PC before accepting local voice. |
 | [Wake qualification](voice.md#wake-qualification) | 50–58 | Reproducible manual trials with proposed go or no-go thresholds. |
-| [Cloud dialogue](voice.md#cloud-dialogue) | 60–70 | Natural interruption with one conversation and one work owner. |
-| [Switching voice](voice.md#switching-voice) | 72–86 | Keep one conversation and all accepted work when the audio path changes. |
-| [Spend boundary](voice.md#spend-boundary) | 88–107 | Prevent idle billing and keep paid routes opt-in. |
-| [Automatic local return](voice.md#automatic-local-return) | 109–115 | Keep the current turn and ongoing work intact when the first limit takes effect. |
+| [Cloud dialogue](voice.md#cloud-dialogue) | 60–74 | Natural interruption with one conversation and one work owner. |
+| [Switching voice](voice.md#switching-voice) | 76–90 | Keep one conversation and all accepted work when the audio path changes. |
+| [Spend boundary](voice.md#spend-boundary) | 92–111 | Prevent idle billing and keep paid routes opt-in. |
+| [Automatic local return](voice.md#automatic-local-return) | 113–119 | Keep the current turn and ongoing work intact when the first limit takes effect. |

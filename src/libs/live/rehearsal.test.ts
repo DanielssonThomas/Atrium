@@ -5,6 +5,7 @@ import type { RehearsalReport } from '../native';
 const period = { settled: 0, reserved: 20000, remaining: 10000, reset: '2027-01-02', warned: true };
 const opened: RehearsalReport = {
   day: period,
+  fresh: false,
   month: period,
   elapsed: 0,
   session: 'generation',

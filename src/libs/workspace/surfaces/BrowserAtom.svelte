@@ -1,31 +1,15 @@
 <script lang="ts">
+  import { destination } from './browser';
   import type { Pages } from './pages.svelte';
   import type { Placed } from './layout';
 
   let { card, pages }: { card: Placed; pages: Pages } = $props();
   const page = $derived(pages.get(card.id));
   const source = $derived(card.content.source);
-  const target = $derived.by(() => {
-    if (source === 'atrium:sample') return 'Atrium local sample';
-    try {
-      const url = new URL(source);
-      if (
-        url.protocol === 'https:' &&
-        !url.username &&
-        !url.password &&
-        url.hostname.includes('.') &&
-        !/^\d+\.\d+\.\d+\.\d+$/.test(url.hostname) &&
-        !/\.(localhost|local|internal|invalid|test)$|\.$/.test(url.hostname)
-      )
-        return url.href;
-    } catch {
-      /* No trusted web address. */
-    }
-    return '';
-  });
+  const target = $derived(destination(source));
 </script>
 
-<div class="body">
+<div class="body" data-status={page?.receipt?.denied ? 'blocked' : page?.receipt?.status}>
   {#if page}
     <div class="status">
       {#if page.receipt?.denied}

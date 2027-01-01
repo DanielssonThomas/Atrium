@@ -62,10 +62,16 @@ it('grants the exact visible pin only and revokes across replacement, layout lea
   expect(query()).toEqual({ status: 'ok', chart: data });
   expect(query({ profile: 'second' })).toEqual({ status: 'denied' });
   expect(query({ include: 'details' })).toEqual({ status: 'denied' });
+  b.manual({ action: 'place', id, bounds });
   b.manual({ action: 'minimize', id });
   expect(query()).toEqual({ status: 'denied' });
+  const before = structuredClone(scene);
   b.plot(data);
+  expect(scene).toEqual(before);
   expect(query()).toEqual({ status: 'denied' });
+  b.plot({ ...data, read: data.read + 1 });
+  expect(scene.cards).toHaveLength(1);
+  expect(scene.cards[0]).toMatchObject({ id, contentVersion: 2, minimized: true, bounds });
   b.revoke();
   expect(query()).toEqual({ status: 'denied' });
 });

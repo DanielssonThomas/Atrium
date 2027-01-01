@@ -3,6 +3,7 @@
   import type { Broker } from './broker';
   import type { Scene } from './layout';
   import type { Voice } from '../../voice';
+  import CardReviewAtom from './CardReviewAtom.svelte';
   import ShareAtom from './ShareAtom.svelte';
   let {
     scene,
@@ -10,6 +11,7 @@
     voice,
     attached,
     granted,
+    notice,
     chartId,
     narration,
     allow,
@@ -20,6 +22,7 @@
     voice?: Voice;
     attached: boolean;
     granted: boolean;
+    notice?: string;
     chartId?: string;
     narration: Narration;
     allow: () => void;
@@ -59,6 +62,8 @@
     <button type="button" onclick={allow}>Allow layout tools</button>
     <button type="button" onclick={() => (dismissed = true)}>Dismiss</button>
   {/if}
+  {#if notice}<span role="status">{notice}</span>{/if}
+  {#if scene.cards.length}<CardReviewAtom {narration} total={scene.cards.length} />{/if}
   {#each scene.cards.filter((c) => c.minimized) as item (item.id)}
     <button type="button" onclick={() => broker.manual({ action: 'restore', id: item.id })}
       >Restore {item.content.title}</button

@@ -5,6 +5,12 @@ import type { Scene, Edit } from './layout';
 export function plotEdits(scene: Scene, data: Chart | null) {
   const previous = scene.cards.find((c) => c.plot);
   if (data && (!shareable(data) || (!previous && scene.cards.length >= 12))) return null;
+  if (previous && data) {
+    // A repeat uses the same immutable statistics snapshot. A new read updates
+    // the existing card without reapplying placement, focus or sharing.
+    if (previous.plot === data) return [];
+    return [{ action: 'replace', id: previous.id, content: previous.content, plot: data }] satisfies Edit[];
+  }
   const edits: Edit[] = previous ? [{ action: 'close', id: previous.id }] : [];
   const id = crypto.randomUUID();
   if (data)

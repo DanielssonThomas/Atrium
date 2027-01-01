@@ -3,6 +3,7 @@
   import type { Services } from '../../native';
   import { chartPin } from '../statistics/pin.svelte';
   import type { Voice } from '../../voice';
+  import { Receipt } from './receipt.svelte';
   import { Narration } from './narration.svelte';
   import ToolbarMolecule from './ToolbarMolecule.svelte';
   import { Pages } from './pages.svelte';
@@ -27,8 +28,10 @@
   let timer: ReturnType<typeof setTimeout>;
   let scene = $state.raw<Scene>({ cards: [] });
   let safe = $state.raw({ x: 0, y: 0, width: 0, height: 0 });
+  const receipt = new Receipt();
   let scope = '';
-  const narration = new Narration(() => ({ voice, scene, stage, hidden }));
+  const observe = () => (hidden ? null : pages.measure(measure(stage, scene, active, narration.pins)));
+  const narration: Narration = new Narration(() => ({ voice, scene, stage, hidden, measure: observe }));
   const active = $derived(narration.cue?.base === scene ? narration.cue.id : undefined);
   const cards = $derived(layout(scene, safe, active, narration.pins));
   const chart = $derived(cards.find((c) => c.plot && !c.minimized));
@@ -36,7 +39,7 @@
   const broker = untrack(
     () =>
       new Broker(profile, {
-        measure: () => (hidden ? null : pages.measure(measure(stage, scene, active, narration.pins))),
+        measure: observe,
         present: (next, focus) => {
           if (next !== scene) narration.changed(next);
           flushSync(() => {
@@ -53,6 +56,7 @@
   function stop() {
     clearTimeout(timer);
     broker.revoke();
+    receipt.clear();
     granted = false;
   }
   function allow() {
@@ -77,12 +81,15 @@
     }
   });
   onMount(() => {
+    const updates = new MutationObserver(() => narration.refresh());
+    updates.observe(stage, { subtree: true, attributeFilter: ['data-media', 'data-status'] });
     if (pin) pin.put = (data) => broker.plot(data);
     let unwatch: (() => void) | undefined;
     let disposed = false;
     let disconnect: (() => void) | undefined;
     const resize = new ResizeObserver(() => {
       if (!hidden) safe = rect(stage);
+      narration.refresh();
     });
     resize.observe(stage);
     void client
@@ -92,14 +99,19 @@
         (name, args) => {
           if (disposed || scope !== context) return { status: 'denied' };
           const pending = pages.sync();
-          if (!pending) return broker.call(name, args);
-          return pending.then((ok) =>
-            ok && !disposed && scope === context ? broker.call(name, args) : { status: 'unknown' },
-          );
+          const dispatch = () => broker.call(name, args);
+          const result = pending
+            ? pending.then((ok) =>
+                ok && !disposed && scope === context ? dispatch() : { status: 'unknown' },
+              )
+            : dispatch();
+          if (name === 'workspace.apply' && granted) receipt.observe(result);
+          return result;
         },
         () => {
           stop();
           pages.clear();
+          narration.stop();
           attached = false;
         },
       )
@@ -125,6 +137,7 @@
       disposed = true;
       narration.stop();
       stop();
+      updates.disconnect();
       resize.disconnect();
       unwatch?.();
       pages.clear();
@@ -159,6 +172,7 @@
     {voice}
     {attached}
     {granted}
+    notice={receipt.notice}
     chartId={chart?.id}
     {narration}
     {allow}

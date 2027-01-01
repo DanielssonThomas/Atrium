@@ -96,7 +96,7 @@ export class Broker {
       sequence: this.sequence,
       time: Date.now(),
       browserMode: 'anchored',
-      browserContent: view.surfaces.some((s) => s.page?.status === 'ready') ? 'live' : 'unavailable',
+      browserContent: view.surfaces.some((s) => s.page?.status === 'ready' && !s.page.denied) ? 'live' : 'unavailable',
       allowed: ['open', 'place', 'replace', 'focus', 'close', 'minimize', 'restore', 'full'],
     };
   }

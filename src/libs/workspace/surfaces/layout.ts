@@ -28,6 +28,10 @@ export function change(scene: Scene, mutations: Edit[]) {
       });
       continue;
     }
+    if (card?.plot && m.action === 'replace' && m.plot) {
+      cards[index] = { ...card, plot: m.plot, contentVersion: card.contentVersion + 1 };
+      continue;
+    }
     if (!card || (card.plot && m.action === 'replace')) throw Error('Unknown card');
     const anchored = card.content.kind === 'browser';
     if (anchored && (m.action === 'place' || m.action === 'overlap')) return null;

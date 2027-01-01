@@ -138,9 +138,28 @@ fn prepare(model: &mut Loaded, choice: Recognizer) -> Result<&WhisperContext> {
         .map(|(_, ctx)| ctx)
         .ok_or_else(|| FAILED.into())
 }
+// Private commit can include concurrent desktop allocations. Only report the
+// observed process delta across a fresh prepare, never an estimated model size.
+fn private_bytes() -> Option<i64> {
+    use windows::Win32::System::{
+        ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS_EX},
+        Threading::GetCurrentProcess,
+    };
+    let mut usage = PROCESS_MEMORY_COUNTERS_EX::default();
+    let size = size_of::<PROCESS_MEMORY_COUNTERS_EX>() as u32;
+    unsafe { K32GetProcessMemoryInfo(GetCurrentProcess(), (&raw mut usage).cast(), size) }
+        .as_bool()
+        .then_some(usage.PrivateUsage as i64)
+}
+
 #[tauri::command]
-pub async fn prepare_voice(webview: Webview, recognizer: Recognizer) -> Result<()> {
-    engine(webview, move |model| prepare(model, recognizer).map(|_| ())).await
+pub async fn prepare_voice(webview: Webview, recognizer: Recognizer) -> Result<Option<i64>> {
+    engine(webview, move |model| {
+        let start = model.is_none().then(private_bytes).flatten();
+        prepare(model, recognizer)?;
+        Ok(start.and_then(|before| private_bytes().map(|after| after - before)))
+    })
+    .await
 }
 #[tauri::command]
 pub async fn release_voice(webview: Webview) -> Result<()> {

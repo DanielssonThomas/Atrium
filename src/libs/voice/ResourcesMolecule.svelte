@@ -58,14 +58,19 @@
   {#if invalid}<small role="alert"
       >Enter a positive whole number. Still using {resources.seconds} seconds.</small
     >{/if}
-{:else if resources.mode === 'Responsive'}<small
-    >Keep recognition ready between turns. Memory use unavailable.</small
-  >
+{:else if resources.mode === 'Responsive'}<small>Keep recognition ready between turns.</small>
 {:else}<small>Release recognition after each turn.</small>{/if}
 <p>
   Recognition · {voice.transcribing && resources.state === 'Ready' ? 'In use' : resources.state}
   {#if resources.lastRelease}
     · Last release {resources.lastRelease.toLowerCase()}{/if}
+  {#if resources.loadBytes !== null}
+    <br />Desktop private memory change on load · {resources.loadBytes > 0 ? '+' : ''}{(
+      resources.loadBytes / 1048576
+    ).toFixed(1)} MiB
+  {:else if resources.state === 'Ready'}
+    <br />Load measurement unavailable.
+  {/if}
   <br />Playback · {speech.queued ? status : speech.selectedVoice ? 'Ready (system)' : 'Unavailable'}
   {#if speech.lastPlayback}
     · Last playback {speech.lastPlayback.toLowerCase()}{/if}

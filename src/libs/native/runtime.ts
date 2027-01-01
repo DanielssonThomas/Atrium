@@ -41,7 +41,7 @@ export function createRuntime(profile: string, guidance: () => string) {
   };
 }
 export const speech = {
-  prepare: (recognizer: Recognizer) => invoke<void>('prepare_voice', { recognizer }),
+  prepare: (recognizer: Recognizer) => invoke<number | null | void>('prepare_voice', { recognizer }),
   release: () => invoke<void>('release_voice'),
   transcribe: (samples: number[], recognizer: Recognizer) =>
     invoke<string>('transcribe', { samples, recognizer }),

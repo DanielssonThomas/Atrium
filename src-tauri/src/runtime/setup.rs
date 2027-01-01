@@ -3,7 +3,7 @@ use super::{journal::Journal, protocol::MISMATCH, wire::Setup, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
-    env, fs,
+    fs,
     path::{Path, PathBuf},
 };
 
@@ -16,11 +16,8 @@ pub struct Binding {
 }
 
 fn candidate() -> Option<PathBuf> {
-    let root = env::var_os("HERMES_HOME").map(PathBuf::from);
-    let fallback = env::var_os("USERPROFILE").map(|v| PathBuf::from(v).join(".hermes"));
-    [root, fallback]
+    super::catalog::homes()
         .into_iter()
-        .flatten()
         .map(|dir| dir.join("bin/hermes.exe"))
         .find(|path| path.is_absolute() && path.is_file())
 }
@@ -38,6 +35,8 @@ pub fn inspect(db: &Journal) -> Result<Setup> {
     let exe = saved.as_ref().map(|b| b.exe.clone()).or_else(candidate);
     let found = ollama::models();
     Ok(Setup {
+        min_context: ollama::MIN_CONTEXT as u32,
+        catalog: super::catalog::discover(found.as_deref().unwrap_or_default()),
         launcher: exe.map(|p| p.to_string_lossy().into_owned()),
         automatic: saved.as_ref().is_some_and(|b| b.automatic),
         selected: saved.map(|b| b.model),
@@ -65,5 +64,23 @@ impl Binding {
             return Err(MISMATCH.into());
         }
         Ok(())
+    }
+}
+
+#[test]
+fn setup_includes_local_files_independently_of_the_running_server() {
+    let db = Journal::open(Path::new(":memory:")).unwrap();
+    let setup = serde_json::to_value(inspect(&db).unwrap()).unwrap();
+    let entries = setup["catalog"].as_array().expect("local model library");
+    if let Ok(expected) = std::env::var("ATRIUM_EXPECT_GGUF") {
+        for name in expected.split(';').filter(|s| !s.is_empty()) {
+            assert!(entries.iter().any(|e| e["name"] == name), "missing {name}");
+        }
+        for entry in entries {
+            eprintln!(
+                "{} {} {}",
+                entry["name"], entry["architecture"], entry["context"]
+            );
+        }
     }
 }

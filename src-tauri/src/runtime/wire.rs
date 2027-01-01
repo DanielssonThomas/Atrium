@@ -43,7 +43,20 @@ pub struct Line {
 
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
+pub struct LocalModel {
+    pub name: String,
+    pub file: Option<String>,
+    pub size_mib: Option<u32>,
+    pub architecture: Option<String>,
+    pub context: Option<u32>,
+    pub alias: Option<String>,
+    pub parts: u32,
+}
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
 pub struct Setup {
+    pub min_context: u32,
+    pub catalog: Vec<LocalModel>,
     pub launcher: Option<String>,
     pub models: Vec<String>,
     pub selected: Option<String>,
@@ -93,6 +106,7 @@ fn runtime_types_match_renderer() {
         MemoryReport::decl(),
         Observation::decl(),
         Line::decl(),
+        LocalModel::decl(),
         Setup::decl(),
         Snapshot::decl(),
         Context::decl(),

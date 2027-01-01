@@ -32,6 +32,7 @@
             "allow-inspect-runtime",
             "allow-locate-server",
             "allow-start-server",
+            "allow-register-model",
             "allow-memory-report",
             "allow-read-activity",
             "allow-forget-counts",

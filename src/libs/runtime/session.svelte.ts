@@ -51,11 +51,13 @@ export class Conversation {
     return this.api.activity();
   }
   get canSend() {
+    return this.settled && this.modelAvailable;
+  }
+  get settled() {
     const s = this.snapshot;
     return (
       !this.disposed &&
       !!s &&
-      this.modelAvailable &&
       !this.busy &&
       this.phase === 'ready' &&
       !this.operation &&
@@ -183,12 +185,23 @@ export class Conversation {
       this.operation = '';
     }
   }
-  async restart(expected: string) {
-    if (!this.canSend || this.snapshot?.session !== expected)
+  async restart(expected: string, model?: string) {
+    const allowed = model
+      ? this.settled &&
+        this.setup?.online &&
+        this.setup.models.includes(model) &&
+        model !== this.setup.selected
+      : this.canSend;
+    if (!allowed || this.snapshot?.session !== expected)
       throw new Error('Review the current conversation first.');
     this.busy = true;
     try {
-      const state = await this.api.restart(expected);
+      const state = model ? await this.api.restart(expected, model) : await this.api.restart(expected);
+      if (model && this.setup && !this.disposed) {
+        if (state.model !== model || state.session === expected)
+          throw new Error('Review the model and reconnect.');
+        this.setup = { ...this.setup, selected: model };
+      }
       if (!this.disposed) this.accept(state);
     } catch (error) {
       this.failed(error);

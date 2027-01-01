@@ -4,6 +4,7 @@ fn main() {
         "inspect_runtime",
         "locate_server",
         "start_server",
+        "register_model",
         "memory_report",
         "read_activity",
         "forget_counts",

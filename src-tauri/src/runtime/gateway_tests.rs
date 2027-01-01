@@ -59,6 +59,12 @@ fn peer(script: Vec<(&'static str, Value)>) -> (Socket, thread::JoinHandle<()>) 
             let frame = ws.read().unwrap();
             let req: Value = serde_json::from_str(frame.to_text().unwrap()).unwrap();
             assert_eq!(req["method"], method);
+            if method == "session.create" && !result.is_null() {
+                assert_eq!(
+                    req["params"]["model"],
+                    result["info"]["launch_request"]["model"]
+                );
+            }
             if method == "session.detach" {
                 assert!(req["params"]["end_reason"].is_null());
             }

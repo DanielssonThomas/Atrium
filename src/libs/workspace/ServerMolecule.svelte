@@ -6,7 +6,11 @@
     server,
     refresh,
     disabled = false,
-  }: { server: Services['server']; refresh: () => void; disabled?: boolean } = $props();
+  }: {
+    server: Pick<Services['server'], 'locate' | 'start'>;
+    refresh: () => void;
+    disabled?: boolean;
+  } = $props();
   let executable = $state<string | null>();
   let error = $state('');
   let busy = $state(false);

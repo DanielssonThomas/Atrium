@@ -21,6 +21,8 @@ function adapter() {
     inspect: vi.fn(async () => ({
       launcher: 'approved',
       models: ['local'],
+      catalog: [],
+      min_context: 64000,
       selected: 'local',
       online: true,
       automatic: true,
@@ -255,5 +257,25 @@ it('retains the retry when usage maintenance spans the connection deadline', asy
   });
   await session.clearUsage();
   expect(api.resume).toHaveBeenCalledTimes(2);
+  session.dispose();
+});
+it('switches only at a settled boundary and checks the new model without resending the draft', async () => {
+  const api = adapter();
+  api.inspect.mockResolvedValue({ ...(await api.inspect()), models: ['local', 'next'] });
+  const session = new Conversation(api);
+  session.draft = 'unsent';
+  await session.connect();
+  await expect(session.restart('s', 'unknown')).rejects.toThrow();
+  api.resume.mockResolvedValueOnce({ ...snapshot, running: true });
+  await session.connect();
+  await expect(session.restart('s', 'next')).rejects.toThrow();
+  expect(api.restart).not.toHaveBeenCalled();
+  await session.connect();
+  api.restart.mockResolvedValueOnce({ ...snapshot, model: 'next', session: 'fresh' });
+  await session.restart('s', 'next');
+  expect(api.restart).toHaveBeenCalledExactlyOnceWith('s', 'next');
+  expect(session.setup?.selected).toBe('next');
+  expect(session.draft).toBe('unsent');
+  expect(api.submit).not.toHaveBeenCalled();
   session.dispose();
 });

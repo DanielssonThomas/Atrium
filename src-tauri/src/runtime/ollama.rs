@@ -1,6 +1,7 @@
 use super::Result;
 use serde_json::{json, Value};
 use std::time::Duration;
+pub const MIN_CONTEXT: u64 = 64_000;
 
 fn agent() -> ureq::Agent {
     // Do not probe a cloud provider, inherit a proxy, follow a redirect or load a model.
@@ -11,8 +12,18 @@ fn agent() -> ureq::Agent {
         .build();
     ureq::Agent::new_with_config(config)
 }
+pub fn local_name(s: &str) -> bool {
+    !s.is_empty()
+        && !s.to_ascii_lowercase().contains("cloud")
+        && s.len() <= 150
+        && s.bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"._-:/".contains(&c))
+}
 pub fn models() -> Option<Vec<String>> {
-    let mut reply = agent().get("http://127.0.0.1:11434/api/tags").call().ok()?;
+    models_at("127.0.0.1:11434")
+}
+pub(super) fn models_at(addr: &str) -> Option<Vec<String>> {
+    let mut reply = agent().get(format!("http://{addr}/api/tags")).call().ok()?;
     let json: Value = reply
         .body_mut()
         .with_config()
@@ -25,13 +36,7 @@ pub fn models() -> Option<Vec<String>> {
             .iter()
             .filter(|v| v["remote_host"].is_null() && v["remote_model"].is_null())
             .filter_map(|v| v["name"].as_str())
-            .filter(|s| {
-                !s.is_empty()
-                    && !s.to_ascii_lowercase().contains("cloud")
-                    && s.len() <= 150
-                    && s.bytes()
-                        .all(|c| c.is_ascii_alphanumeric() || b"._-:/".contains(&c))
-            })
+            .filter(|s| local_name(s))
             .map(str::to_owned)
             .collect(),
     )
@@ -94,7 +99,7 @@ fn compatible(info: &Value, loaded: Option<u64>) -> Result<()> {
     let maximum = meta[format!("{arch}.context_length")].as_u64();
     let limit = [configured, loaded, maximum].into_iter().flatten().min();
     match limit {
-        Some(64_000..)=>Ok(()),
+        Some(MIN_CONTEXT..)=>Ok(()),
         Some(n)=>Err(format!("This model reports a {n}-token window. Hermes requires at least 64,000. Select a compatible model or increase the served window in Ollama, then refresh.")),
         None=>Err("Ollama did not report a context window. Check the model settings and refresh.".into()),
     }

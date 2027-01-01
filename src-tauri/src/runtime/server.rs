@@ -1,3 +1,4 @@
+pub mod import;
 use super::{ollama, Result};
 use std::{
     env,
@@ -89,6 +90,11 @@ fn approved(candidate: Option<PathBuf>, expected: &str) -> Result<PathBuf> {
         .ok_or_else(|| MISSING.into())
 }
 fn command(path: &Path, address: &str) -> Command {
+    let mut cmd = local_command(path, address);
+    cmd.arg("serve");
+    cmd
+}
+fn local_command(path: &Path, address: &str) -> Command {
     let mut cmd = Command::new(path);
     cmd.env_clear()
         .current_dir(path.parent().expect("installation folder"))
@@ -118,8 +124,7 @@ fn command(path: &Path, address: &str) -> Command {
     cmd.env("OLLAMA_HOST", address)
         .env("OLLAMA_NO_CLOUD", "1")
         .env("OLLAMA_CONTEXT_LENGTH", "65536")
-        .env("OLLAMA_NUM_PARALLEL", "1")
-        .arg("serve");
+        .env("OLLAMA_NUM_PARALLEL", "1");
     cmd
 }
 

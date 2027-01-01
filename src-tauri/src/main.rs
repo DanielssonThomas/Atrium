@@ -54,6 +54,7 @@ fn main() {
             runtime::inspect_runtime,
             runtime::server::locate_server,
             runtime::server::start_server,
+            runtime::server::import::register_model,
             runtime::memory_report,
             runtime::read_activity,
             runtime::forget_counts,

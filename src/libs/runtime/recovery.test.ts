@@ -22,6 +22,8 @@ it('requires a current review, resolves once and never submits a replacement', a
     inspect: vi.fn(async () => ({
       launcher: 'approved',
       models: ['local'],
+      catalog: [],
+      min_context: 64000,
       selected: 'local',
       online: true,
       automatic: true,

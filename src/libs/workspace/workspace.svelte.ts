@@ -1,3 +1,4 @@
+import { ModelImport } from './model-import.svelte';
 import { onMount } from 'svelte';
 import { Conversation } from '../runtime';
 import type { Services } from '../native';
@@ -9,7 +10,7 @@ import { Visualizer } from '../visualizer';
 export function workspace(
   profiles: Profiles,
   drafts: Map<string, string>,
-  { createRuntime, playbackSource, speech, wake }: Services,
+  { createRuntime, playbackSource, speech, wake, server }: Services,
   gate: AudioGate,
 ) {
   const id = profiles.current.id;
@@ -63,6 +64,7 @@ export function workspace(
   });
   return {
     id,
+    importer: new ModelImport(server),
     session,
     voice,
     visualizer,

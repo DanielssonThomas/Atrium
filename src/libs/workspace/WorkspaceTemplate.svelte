@@ -188,7 +188,7 @@
             forget={() => services.forgetCounts(id)}
           />
         {:else if page === 'Connection'}
-          <SetupOrganism {session} server={services.server} />
+          <SetupOrganism {session} importer={desk.importer} server={services.server} />
         {:else}
           <StatisticsOrganism {session} profile={profiles.current.name} />
         {/if}

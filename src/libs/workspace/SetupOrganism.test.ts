@@ -1,0 +1,85 @@
+// @vitest-environment jsdom
+import { expect, it, vi } from 'vitest';
+import { flushSync, mount, tick, unmount } from 'svelte';
+import type { Conversation } from '../runtime';
+import type { Setup } from '../native';
+import SetupOrganism from './SetupOrganism.svelte';
+import { ModelImport } from './model-import.svelte';
+
+it('lists local files alongside live and offline tags without silently importing or switching', async () => {
+  const tag = {
+    name: 'live',
+    file: null,
+    context: null,
+    architecture: null,
+    parts: 0,
+    alias: null,
+    size_mib: 1068,
+  };
+  const file = {
+    ...tag,
+    name: 'larger',
+    file: 'D:/models/local.gguf',
+    architecture: 'llama',
+    parts: 1,
+    context: 131072,
+    alias: 'atrium-larger:1',
+  };
+  const setup: Setup = {
+    models: ['live', 'second'],
+    min_context: 64000,
+    catalog: [
+      tag,
+      { ...tag, name: 'second' },
+      { ...tag, name: 'cached' },
+      file,
+      { ...file, file: 'D:/small.gguf', name: 'small', context: 40960, alias: null },
+    ],
+    selected: 'live',
+    automatic: true,
+    launcher: 'hermes',
+    online: true,
+    usage: { settled: 0, tokens: null, input: null, output: null, covered: 0 },
+  };
+  const session = {
+    setup,
+    phase: 'ready',
+    settled: true,
+    modelAvailable: true,
+    snapshot: { session: 'one' },
+    restart: vi.fn(async () => {}),
+    connect: vi.fn(async () => {}),
+  } as unknown as Conversation;
+  const server = { locate: vi.fn(async () => 'ollama'), register: vi.fn(async () => {}), start: vi.fn() };
+  const target = document.createElement('div');
+  const importer = new ModelImport(server);
+  const page = mount(SetupOrganism, { target, props: { session, server, importer } });
+  const click = (label: string) => {
+    const btn = Array.from(target.querySelectorAll('button')).find((b) => b.textContent?.includes(label));
+    expect(btn, label).toBeTruthy();
+    btn?.click();
+    flushSync();
+  };
+  try {
+    flushSync();
+    await tick();
+    expect(target.textContent).toContain('cached');
+    click('small');
+    expect(target.textContent).toContain('40,960');
+    click('larger');
+    await tick();
+    expect(target.textContent).toContain('D:/models/local.gguf');
+    expect(server.register).not.toHaveBeenCalled();
+    click('Register in Ollama');
+    await tick();
+    await tick();
+    expect(server.register).toHaveBeenCalledExactlyOnceWith('ollama', file.alias);
+    expect(session.restart).not.toHaveBeenCalled();
+    click('second');
+    expect(session.restart).not.toHaveBeenCalled();
+    click('Switch and start fresh');
+    expect(session.restart).toHaveBeenCalledExactlyOnceWith('one', 'second');
+  } finally {
+    await unmount(page);
+  }
+});

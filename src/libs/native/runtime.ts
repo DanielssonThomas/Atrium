@@ -10,7 +10,8 @@ export function createRuntime(profile: string, guidance: () => string) {
     configure: (launcher: string, model: string, automatic: boolean) =>
       invoke<void>('configure_runtime', { profile, launcher, model, automatic }),
     resume: () => invoke<Snapshot>('resume_session', { profile }),
-    restart: (expected: string) => invoke<Snapshot>('restart_session', { profile, expected }),
+    restart: (expected: string, model?: string) =>
+      invoke<Snapshot>('restart_session', { profile, expected, model }),
     resolve: (recovery: string) => invoke<Snapshot>('resolve_turn', { profile, recovery }),
     cancel: (operation: string, recovered: boolean) =>
       invoke<void>('cancel_turn', { profile, operation, recovered }),

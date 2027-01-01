@@ -1,3 +1,4 @@
+mod catalog;
 #[cfg(test)]
 mod gateway_tests;
 mod journal;
@@ -77,6 +78,7 @@ pub async fn restart_session(
     webview: Webview,
     profile: String,
     expected: String,
+    model: Option<String>,
 ) -> Result<Snapshot> {
     tauri::async_runtime::spawn_blocking(move || {
         let access = access(&webview, &profile)?;
@@ -85,7 +87,12 @@ pub async fn restart_session(
         let mut view = slot
             .take()
             .ok_or("Reconnect before starting a new conversation.")?;
-        let snapshot = view.restart(&access.db, &expected)?;
+        let snapshot = if let Some(model) = model {
+            ollama::validate(&model)?;
+            view.switch_model(&access.db, &expected, &model)?
+        } else {
+            view.restart(&access.db, &expected)?
+        };
         *slot = Some(view);
         Ok(snapshot)
     })

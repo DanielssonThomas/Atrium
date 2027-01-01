@@ -11,10 +11,13 @@ export type View = {
     bounds: Bounds | null;
     visibility: 'visible' | 'minimized' | 'obscured';
     ready: boolean;
+    page?: { focused: boolean; status: string; denied: boolean; bounds: Bounds | null };
   }[];
 };
 export interface Renderer {
-  present(scene: Scene, focus?: string): void;
+  present:
+    | ((scene: Scene, focus?: string) => void)
+    | ((scene: Scene, focus?: string) => Promise<boolean> | undefined);
   measure(): View | null;
 }
 type Entry = { sequence: number; revision: number; time: number; source: string; operation?: string };
@@ -78,8 +81,8 @@ export class Broker {
       sequence: this.sequence,
       time: Date.now(),
       browserMode: 'anchored',
-      browserContent: 'unavailable',
-      allowed: ['open', 'place', 'replace', 'focus', 'close', 'minimize', 'restore'],
+      browserContent: view.surfaces.some((s) => s.page?.status === 'ready') ? 'live' : 'unavailable',
+      allowed: ['open', 'place', 'replace', 'focus', 'close', 'minimize', 'restore', 'full'],
     };
   }
   // Recover the presentation only. The renderer never receives an execution handle.
@@ -108,23 +111,31 @@ export class Broker {
     this.desired++;
     this.scene = result.scene;
     try {
-      this.renderer.present(this.scene, result.focus);
-      this.detached = false;
-      const measured = this.observe(operation, operation ? 'applied' : 'manual', result.focus);
-      if (measured) {
-        const displaced = measured.surfaces
-          .filter(({ id, bounds }) => {
-            const old = before?.surfaces.find((c) => c.id === id);
-            return (
-              old?.bounds &&
-              bounds &&
-              !mutations.some((m) => m.id === id) &&
-              JSON.stringify(old.bounds) !== JSON.stringify(bounds)
-            );
-          })
-          .map(({ id, bounds }) => ({ id, bounds }));
-        return { status: 'applied', operation, displaced, ...measured };
-      }
+      const revision = this.desired;
+      const epoch = this.epoch;
+      const done = this.renderer.present(this.scene, result.focus);
+      const confirm = (ok: boolean) => {
+        if (!ok || revision !== this.desired || epoch !== this.epoch) return { ...unknown, operation };
+        this.detached = false;
+        const measured = this.observe(operation, operation ? 'applied' : 'manual', result.focus);
+        if (measured) {
+          const displaced = measured.surfaces
+            .filter(({ id, bounds }) => {
+              const old = before?.surfaces.find((c) => c.id === id);
+              return (
+                old?.bounds &&
+                bounds &&
+                !mutations.some((m) => m.id === id) &&
+                JSON.stringify(old.bounds) !== JSON.stringify(bounds)
+              );
+            })
+            .map(({ id, bounds }) => ({ id, bounds }));
+          return { status: 'applied', operation, displaced, ...measured };
+        }
+        this.record('unknown', operation);
+        return { ...unknown, operation };
+      };
+      return done ? done.then(confirm) : confirm(true);
     } catch {
       this.detached = true;
     }

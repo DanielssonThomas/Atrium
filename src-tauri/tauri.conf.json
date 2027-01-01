@@ -29,6 +29,7 @@
           ],
           "permissions": [
             "allow-place-views",
+            "allow-workspace-browsers",
             "allow-workspace-connect",
             "allow-workspace-disconnect",
             "allow-workspace-reply",

@@ -60,7 +60,7 @@ const variants = [
   record({ action: options('open'), id, content, bounds }),
   record({ action: options('replace'), id, content }),
   record({ action: options('place'), id, bounds }),
-  record({ action: options('focus', 'close', 'minimize', 'restore', 'overlap'), id }),
+  record({ action: options('focus', 'close', 'minimize', 'restore', 'overlap', 'full'), id }),
 ];
 export type Mutation = Infer<(typeof variants)[number]>;
 export type Content = Infer<typeof content>;
@@ -88,7 +88,7 @@ export const tools = [
   {
     name: 'workspace.apply',
     description:
-      'Edit cards in one batch using the latest revision. Use viewport CSS pixels. Browser cards reserve anchors only. Focus expands an anchor, restore releases expansion.',
+      'Edit cards in one batch using the latest revision. Use viewport CSS pixels. For browsers, source is an HTTPS URL. Opening a page needs user confirmation. Focus expands an anchor, full uses the canvas, restore returns to the layout.',
     inputSchema: apply.schema,
   },
   {

@@ -43,16 +43,16 @@ fn records(root: &Path, name: &str) -> Option<Vec<String>> {
     )
 }
 pub(super) fn read(scope: &Access) -> Result<MemoryReport> {
-    let binding = setup::binding(&scope.db)?;
-    let home = if scope.db.get("session")?.is_some() {
-        binding
-            .as_ref()
-            .map(|b| super::launch::home(b, &scope.root))
-            .transpose()?
-    } else {
-        None
-    };
-    let source = |name| home.as_ref().and_then(|path| records(path, name));
+    let binding = setup::binding(&scope.db)?.ok_or(super::protocol::MISMATCH)?;
+    if scope
+        .db
+        .get("session")?
+        .is_none_or(|id| id.trim().is_empty())
+    {
+        return Err(super::protocol::MISMATCH.into());
+    }
+    let home = super::launch::home(&binding, &scope.root)?;
+    let source = |name| records(&home, name);
     let preferences = source("USER.md");
     let notes = source("MEMORY.md");
     let count =
@@ -65,3 +65,6 @@ pub(super) fn read(scope: &Access) -> Result<MemoryReport> {
         notes,
     })
 }
+
+#[cfg(test)]
+mod tests;

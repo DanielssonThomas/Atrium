@@ -8,6 +8,7 @@ mod pages;
 mod placement;
 mod runtime;
 mod speech;
+mod visibility;
 mod wake;
 mod windows;
 mod workspace;
@@ -58,6 +59,7 @@ fn main() {
             workspace::workspace_disconnect,
             workspace::workspace_reply,
             place_views,
+            visibility::window_exposed,
             runtime::install_hermes,
             runtime::inspect_runtime,
             runtime::server::locate_server,

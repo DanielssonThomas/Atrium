@@ -1,9 +1,15 @@
+import type { Services } from '../native';
 import { approach } from './framing';
 import { advance, wave } from './motion';
 import { renderer } from './renderer';
-import type {Scene} from './scene';
+import type { Scene } from './scene';
 
-export function playback(canvas: HTMLCanvasElement, ring: HTMLElement, art?: Scene['art']) {
+export function playback(
+  canvas: HTMLCanvasElement,
+  ring: HTMLElement,
+  art?: Scene['art'],
+  watchVisibility?: Services['watchVisibility'],
+) {
   let display = renderer(canvas, art);
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   let scene: Scene;
@@ -19,15 +25,20 @@ export function playback(canvas: HTMLCanvasElement, ring: HTMLElement, art?: Sce
   let waves = wave();
   let pixels = 0;
 
+  let exposed = true;
+  function paused() {
+    return document.hidden || (!exposed && scene?.state === 'idle');
+  }
+
   function request() {
     clearTimeout(rest);
-    if (frame || document.hidden || !display || !pixels) return;
+    if (frame || paused() || !display || !pixels) return;
     frame = requestAnimationFrame(draw);
   }
 
   function draw(now: number) {
     frame = 0;
-    if (!scene || !display || document.hidden) return;
+    if (!scene || !display || paused()) return;
     const reduced = media.matches;
     const seconds = last ? Math.min(0.1, (now - last) / 1000) : 0;
     last = now;
@@ -74,6 +85,11 @@ export function playback(canvas: HTMLCanvasElement, ring: HTMLElement, art?: Sce
     pixels = Math.min(1440, Math.ceil(canvas.clientWidth * window.devicePixelRatio));
     request();
   });
+  const disconnect = watchVisibility?.((visible) => {
+    if (visible === exposed) return;
+    exposed = visible;
+    if (scene?.state === 'idle') suspend();
+  });
   resize.observe(canvas);
   document.addEventListener('visibilitychange', suspend);
   media.addEventListener('change', suspend);
@@ -86,12 +102,14 @@ export function playback(canvas: HTMLCanvasElement, ring: HTMLElement, art?: Sce
         finish = Number(next.state === 'visualizer');
       }
       scene = next;
-      request();
+      if (paused()) suspend();
+      else request();
     },
     dispose() {
       document.removeEventListener('visibilitychange', suspend);
       media.removeEventListener('change', suspend);
       canvas.removeEventListener('webglcontextrestored', restore);
+      disconnect?.();
       resize.disconnect();
       clearTimeout(rest);
       cancelAnimationFrame(frame);

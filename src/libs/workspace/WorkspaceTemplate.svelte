@@ -99,6 +99,7 @@
 />
 {#snippet lotus(compact: boolean, sample = false)}
   <EmblemOrganism
+    watchVisibility={services.watchVisibility}
     art={(sample && look.library.draft) || look.library.active}
     state={sample ? look.preview : mode}
     {compact}

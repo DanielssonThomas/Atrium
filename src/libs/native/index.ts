@@ -4,6 +4,7 @@ export type { Compression, Limits, Recognizer } from './wire';
 import { playbackSource } from './output';
 import { listen } from '@tauri-apps/api/event';
 import { createRuntime, readMemory, speech } from './runtime';
+import { watchVisibility } from './visibility';
 export { labMode, type Runtime } from './runtime';
 import { rehearse } from './live';
 export type { RehearsalReport } from './live';
@@ -20,6 +21,7 @@ export interface MigrationRecord {
   text: string;
 }
 export const services = {
+  watchVisibility,
   connector,
   migrate: (profile: string, digest: string, records: MigrationRecord[], verify: boolean) =>
     invoke<void>('stage_profile', { profile, digest, records, verify }),
@@ -61,7 +63,10 @@ export const services = {
   playbackSource,
   forgetCounts: (profile: string) => invoke<void>('forget_counts', { profile }),
 };
-export type Services = Omit<typeof services, 'workspace'> & { workspace?: typeof workspace };
+export type Services = Omit<typeof services, 'workspace' | 'watchVisibility'> & {
+  workspace?: typeof workspace;
+  watchVisibility?: typeof watchVisibility;
+};
 export type {
   Provider,
   Subscription,

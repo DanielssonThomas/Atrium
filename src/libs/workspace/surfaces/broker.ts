@@ -1,5 +1,7 @@
 import { apply, events, snapshot, type Mutation, type Bounds } from './contract';
-import { change, alternatives, type Scene } from './layout';
+import type { Chart } from '../statistics/chart';
+import { plotEdits, requestedPlot } from './chart';
+import { change, alternatives, type Edit, type Scene } from './layout';
 
 export type View = {
   safe: Bounds;
@@ -34,6 +36,17 @@ export class Broker {
   private last = '';
   private journal: Entry[] = [];
   private scene: Scene = { cards: [] };
+  private shared = '';
+  share(id: string) {
+    this.shared = id;
+  }
+  plot(data: Chart | null) {
+    const edits = plotEdits(this.scene, data);
+    if (!edits) return false;
+    this.shared = '';
+    if (edits.length) this.commit(edits);
+    return true;
+  }
   private used = new Set<string>();
   constructor(
     private profile: string,
@@ -41,12 +54,14 @@ export class Broker {
   ) {}
 
   authorize() {
+    this.shared = '';
     this.epoch = crypto.randomUUID();
     this.expires = Date.now() + 120000;
     this.journal = [];
     this.used.clear();
   }
   revoke() {
+    this.shared = '';
     this.epoch = '';
     this.expires = 0;
   }
@@ -99,7 +114,7 @@ export class Broker {
   manual(mutation: Mutation) {
     this.commit([mutation]);
   }
-  private commit(mutations: Mutation[], operation?: string, before?: View) {
+  private commit(mutations: Edit[], operation?: string, before?: View) {
     let result: ReturnType<typeof change>;
     try {
       result = change(this.scene, mutations);
@@ -144,6 +159,13 @@ export class Broker {
   }
   call(name: string, args: unknown): object {
     if (!this.epoch || Date.now() >= this.expires) return denied;
+    if (name === 'stats.query') {
+      const chart = requestedPlot(args, this.profile, this.epoch, this.shared, this.scene);
+      const visible =
+        chart &&
+        this.observe()?.surfaces.some((s) => s.id === this.shared && s.ready && s.visibility === 'visible');
+      return visible ? { status: 'ok', chart } : denied;
+    }
     if (name === 'workspace.snapshot' && snapshot.accepts(args) && args.profile === this.profile) {
       const view = this.observe();
       return view ? { ...view, status: 'observed' } : unknown;

@@ -42,8 +42,8 @@
               Voice · {parts.voice?.toLocaleString() ?? 'Unknown'} tokens
             </p>
             <small>
-              {parts.covered} of {parts.receipts} additional receipts reported both counters.
-              The total counts each receipt once. Model rows show the original turn receipts.
+              {parts.covered} of {parts.receipts} additional receipts reported both counters. The total counts each
+              receipt once. Model rows show the original turn receipts.
             </small>
           {/if}
         </article>
@@ -84,7 +84,7 @@
         {#await activity}
           <p role="status">Loading retained activity…</p>
         {:then report}
-          <ReliabilityMolecule rows={report.routes} />
+          <ReliabilityMolecule rows={report.routes} clear={(filter) => session.clearUsage(filter)} />
           <ActivityMolecule days={report.days} />
         {:catch}
           <p role="status">

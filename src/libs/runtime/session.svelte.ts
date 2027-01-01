@@ -1,5 +1,5 @@
 import { Reconnect } from './reconnect.svelte';
-import type { Progress, Runtime, Provider, Setup, Snapshot } from '../native';
+import type { Progress, Runtime, Provider, Setup, Snapshot, RouteFilter } from '../native';
 
 type Connection = 'checking' | 'setup' | 'connecting' | 'ready' | 'offline';
 export class Conversation {
@@ -34,11 +34,11 @@ export class Conversation {
   wake() {
     if (this.retrySeconds || (this.phase === 'ready' && this.shouldRefresh)) void this.connect();
   }
-  async clearUsage() {
+  async clearUsage(filter?: RouteFilter) {
     if (this.busy || this.operation) throw new Error('Wait for the current operation to finish.');
     this.busy = true;
     try {
-      const usage = await this.api.clearUsage();
+      const usage = await this.api.clearUsage(filter);
       if (this.setup) this.setup = { ...this.setup, usage };
       if (this.snapshot)
         this.snapshot = {

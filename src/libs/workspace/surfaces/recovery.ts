@@ -7,7 +7,8 @@ const key = (profile: string) => `atrium.presentation.v1.${profile}`;
 export function saveView(profile: string, scene: Scene) {
   try {
     sessionStorage.removeItem(key(profile));
-    if (scene.cards.length) sessionStorage.setItem(key(profile), JSON.stringify({ profile, ...scene }));
+    const cards = scene.cards.filter((card) => !card.plot);
+    if (cards.length) sessionStorage.setItem(key(profile), JSON.stringify({ profile, ...scene, cards }));
   } catch {
     /* A private or full store leaves recovery in memory only. */
   }

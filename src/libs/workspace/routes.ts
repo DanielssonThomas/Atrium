@@ -29,12 +29,23 @@ export function selectRoutes(
   return { rows, turns, covered, tokens, completed, unsuccessful, unknown };
 }
 
+export const safeField = (name: string | null) =>
+  name && /^[a-z0-9][a-z0-9.:_/-]*$/i.test(name) ? name : 'unknown';
+
 export function routeCsv(rows: Route[]) {
   const header =
     'date_utc,configured_provider,model,outcome,settled_turns,reported_turns,input_tokens,output_tokens';
-  const safe = (name: string | null) => (name && /^[a-z0-9][a-z0-9.:_/-]*$/i.test(name) ? name : 'unknown');
   const lines = rows.map(({ date, provider, model, outcome, turns, covered, input, output }) =>
-    [safe(date), safe(provider), safe(model), safe(outcome), turns, covered, input, output].join(','),
+    [
+      safeField(date),
+      safeField(provider),
+      safeField(model),
+      safeField(outcome),
+      turns,
+      covered,
+      input,
+      output,
+    ].join(','),
   );
   return [header, ...lines, ''].join('\r\n');
 }

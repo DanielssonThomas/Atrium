@@ -21,6 +21,7 @@
   import ActivityOrganism from './activity/ActivityOrganism.svelte';
   import ConnectorsOrganism from './connectors/ConnectorsOrganism.svelte';
   import GovernanceMolecule from './activity/GovernanceMolecule.svelte';
+  import { providePin } from './statistics/pin.svelte';
   import StatisticsOrganism from './StatisticsOrganism.svelte';
   import { Appearance } from './appearance.svelte';
   import WorkspaceCanvasMolecule from './WorkspaceCanvasMolecule.svelte';
@@ -63,6 +64,7 @@
     if (target === 'Settings') tab = 'Connection';
     panel = panel === target ? null : target;
   }
+  providePin(session, () => toggle(null));
   function submit(text: string, png?: string) {
     if (!session.canSend) return;
     toggle(null);
@@ -212,12 +214,8 @@
       <FullPageMolecule title={page} close={() => toggle(null)}>
         {#if page === 'Memory'}
           <MemoryOrganism
-            sessionKey={JSON.stringify([id, session.snapshot?.session])}
+            {...desk.memoryPanel}
             back={() => toggle(null)}
-            provider={session.setup?.provider}
-            profile={profiles.current.name}
-            history={session.snapshot?.history}
-            waiting={session.phase === 'checking' || session.phase === 'connecting' || !!session.operation}
             read={() => services.readMemory(id)}
             saveSharing={(enabled) =>
               services.setPreferenceSharing(id, session.snapshot?.session ?? '', enabled)}

@@ -79,7 +79,14 @@ const scope = { profile: id, version: rule<1>({ type: 'integer', const: 1 }, (v)
 export const snapshot = record(scope);
 export const apply = record({ ...scope, epoch: id, revision: integer, operation: id, mutations });
 export const events = record({ ...scope, epoch: id, after: integer });
+export const query = record({ ...scope, epoch: id, id });
 export const tools = [
+  {
+    name: 'stats.query',
+    description:
+      'Read the exact visible chart and filters pinned from Statistics. Requires separate desktop sharing. Use the chart id and epoch from workspace.snapshot.',
+    inputSchema: query.schema,
+  },
   {
     name: 'workspace.snapshot',
     description: 'Read measured card geometry and revision. Requires desktop approval.',

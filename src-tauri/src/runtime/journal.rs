@@ -147,6 +147,10 @@ impl Journal {
             .map(Option::flatten)
             .map_err(storage)
     }
+    pub fn clear_matching(&self, filter: &super::wire::RouteFilter) -> Result<Usage> {
+        measurements::clear_filtered(&self.0, filter).map_err(storage)?;
+        self.usage()
+    }
     pub fn clear_usage(&self) -> Result<Usage> {
         measurements::clear(&self.0).map_err(storage)?;
         self.usage()

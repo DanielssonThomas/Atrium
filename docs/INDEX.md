@@ -43,7 +43,7 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Memory view](memory.md#memory-view) | 16–33 | See what the active assistant remembers, where it came from and what changed over time. |
 | [Retrieval trial](memory.md#retrieval-trial) | 35–51 | Synthetic Windows measurements test evidence selection, not generated answers. |
 | [Recall benchmark](memory.md#recall-benchmark) | 53–61 | Measure answers and relationship accuracy in real assistant conversations before promoting each layer. |
-| [Promotion and maintenance](memory.md#promotion-and-maintenance) | 63–70 | Add complexity only for measured gains on held-out requests. |
+| [Promotion and maintenance](memory.md#promotion-and-maintenance) | 63–78 | Add complexity only for measured gains on held-out requests. |
 
 ## Release plan
 

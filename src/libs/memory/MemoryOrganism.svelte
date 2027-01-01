@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ButtonAtom } from '../ui/button';
+  import { nativeReview } from './maintenance/policy';
   import type { Line, Provider } from '../native';
   import MemoryLayersMolecule from './MemoryLayersMolecule.svelte';
   import SourcesMolecule from './SourcesMolecule.svelte';
@@ -74,6 +75,10 @@
           : 'Store unknown'}
     </p>
     <p>Native records only. Refresh after source edits. Relationship mapping is disabled.</p>
+    <section aria-label="Scheduled review">
+      <strong>Scheduled review · Off</strong>
+      <p>{nativeReview} No scheduled model calls or edits. Last run · Never.</p>
+    </section>
   </header>
   {#if status === 'loading'}
     <p role="status">Loading memory sources…</p>

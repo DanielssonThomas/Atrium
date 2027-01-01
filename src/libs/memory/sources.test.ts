@@ -88,3 +88,17 @@ it('clears loaded sources and filters for distinct sessions with identical profi
   expect(target.textContent).toContain('Other');
   expect(target.querySelector<HTMLInputElement>('input[type=search]')?.value).toBe('');
 });
+
+it('reports the storage gate before loading and never offers a native review dispatch', async () => {
+  const target = document.body;
+  const read = vi.fn().mockResolvedValue(report);
+  instance = mount(MemoryOrganism, {target, props: {profile:'Sample',history:[],read}});
+  flushSync();
+  const status = target.querySelector('[aria-label="Scheduled review"]');
+  expect(status?.textContent).toContain('Off');
+  expect(status?.textContent).toContain('No enhanced store has qualified');
+  await settle();
+  expect(status?.isConnected).toBe(true);
+  expect(status?.querySelector('button')).toBeNull();
+  expect(read).toHaveBeenCalledOnce();
+});

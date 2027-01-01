@@ -1,19 +1,30 @@
 <script lang="ts">
-  import type { Route } from '../native';
+  import RowsAtom from './statistics/RowsAtom.svelte';
+  import ChartAtom from './statistics/ChartAtom.svelte';
+  import { chart, chartCsv, choices, shareable, type Metric } from './statistics/chart';
+  import { chartPin } from './statistics/pin.svelte';
+  import type { Route, RouteFilter } from '../native';
   import { ButtonAtom } from '../ui/button';
   import { downloadCsv } from '../memory';
   import { selectRoutes, routeCsv } from './routes';
-  let { rows }: { rows: Route[] } = $props();
+  import { providerLabels } from './providers';
+  import ClearAtom from './statistics/ClearAtom.svelte';
+  const pin = chartPin();
+  let metric = $state<Metric>('tokens');
+  let error = $state('');
+  const read = Date.now();
+  let { rows, clear }: { rows: Route[]; clear?: (filter: RouteFilter) => Promise<void> } = $props();
   let model = $state('');
   let provider = $state('');
-  import { providerLabels } from './providers';
   let outcome = $state('');
   let start = $state('');
   let end = $state('');
+  const filter = $derived({ from: start, through: end, provider, model, outcome });
   const models = $derived([...new Set(rows.map((r) => r.model ?? '?'))].sort());
   const providers = $derived([...new Set(rows.map((r) => r.provider ?? '?'))].sort());
   const outcomes = $derived([...new Set(rows.map((r) => r.outcome))].sort());
   const report = $derived(selectRoutes(rows, model, outcome, start, end, provider));
+  const data = $derived(chart(report.rows, filter, metric, read));
   const number = (n: number | null) => n?.toLocaleString() ?? 'Unknown';
 </script>
 
@@ -47,12 +58,38 @@
             >{/each}</select
         ></label
       >
+      <label
+        >Chart metric<select aria-label="Chart metric" bind:value={metric}
+          >{#each choices as [key, item]}<option value={key}>{item[0]}</option>{/each}</select
+        ></label
+      >
       <label>From · UTC<input type="date" bind:value={start} /></label>
       <label>Through · UTC<input type="date" bind:value={end} /></label>
     </div>
     {#if start && end && start > end}
       <p role="status">Choose an end date on or after the start date.</p>
     {:else if report.rows.length}
+      <ChartAtom {data} />
+      <div class="actions">
+        {#if pin}
+          <ButtonAtom
+            disabled={!shareable(data)}
+            onclick={() => {
+              if (!pin.display(data)) error = 'Close another card before pinning this chart.';
+            }}>Pin chart</ButtonAtom
+          >
+        {/if}
+        <ButtonAtom disabled={!shareable(data)} onclick={() => downloadCsv('metric.csv', chartCsv(data))}
+          >Export metric CSV</ButtonAtom
+        >
+        {#if clear && Object.values(filter).some(Boolean)}
+          {#key JSON.stringify(filter)}<ClearAtom {filter} {clear} turns={report.turns} />{/key}
+        {/if}
+      </div>
+      {#if !shareable(data)}<p>
+          Choose at most 366 days and a shorter route filter to pin or export this metric.
+        </p>{/if}
+      {#if error}<p role="alert">{error}</p>{/if}
       <p role="status">
         <strong>{number(report.tokens)}</strong> reported tokens · {number(report.covered)} of {number(
           report.turns,
@@ -62,28 +99,7 @@
         {number(report.completed)} completed · {number(report.unsuccessful)} unsuccessful (failed, cancelled or
         interrupted) · {number(report.unknown)} unknown.
       </p>
-      <div class="scroll">
-        <table aria-label="Usage by UTC day, configured provider, model and outcome">
-          <thead
-            ><tr
-              ><th>UTC day</th><th>Configured provider</th><th>Model</th><th>Outcome</th><th>Turns</th><th
-                >Reported</th
-              ><th>Input</th><th>Output</th></tr
-            ></thead
-          >
-          <tbody>
-            {#each report.rows as row}
-              <tr
-                ><td>{row.date}</td><td>{row.provider ? providerLabels[row.provider] : 'Unknown'}</td><td
-                  >{row.model ?? 'Unknown'}</td
-                ><td>{row.outcome}</td><td>{number(row.turns)}</td><td>{number(row.covered)}</td><td
-                  >{number(row.input)}</td
-                ><td>{number(row.output)}</td></tr
-              >
-            {/each}
-          </tbody>
-        </table>
-      </div>
+      <RowsAtom rows={report.rows} />
       <p>
         Token counts include settled requests with complete token reports. Earlier records may lack provider,
         model or outcome details.
@@ -134,33 +150,10 @@
     color: var(--pearl);
     font-size: 18px;
   }
-  .scroll {
-    overflow: auto;
-    max-height: 300px;
-    scrollbar-width: thin;
-  }
-  table {
-    width: 100%;
-    border-spacing: 0;
-    font-size: 13px;
-  }
-  td,
-  th {
-    text-align: right;
-    padding: 9px 10px;
-    border-bottom: 1px solid #ffffff16;
-  }
-  th {
-    position: sticky;
-    top: 0;
-    background: var(--panel);
-    font-weight: 550;
-  }
-  td:nth-child(-n + 4),
-  th:nth-child(-n + 4) {
-    text-align: left;
-  }
-  td:first-child {
-    white-space: nowrap;
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
   }
 </style>

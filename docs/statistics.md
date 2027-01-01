@@ -35,3 +35,22 @@ Dedicated Statistics opens from navigation or an authorized request. Filter time
 Batch writes, increment rollups, reconcile on completion or explicit refresh and mark dropped measurements. No polling loop for hidden dashboards. Lazy-load [Chart.js](https://www.chartjs.org/docs/latest/general/performance.html) for larger series with decimation and motion disabled when appropriate. Supply an [accessible alternative](https://www.chartjs.org/docs/latest/general/accessibility.html) and use small native HTML or SVG indicators for single values.
 
 Bound `stats.query` to allowed filters, aggregate fields, time span and result size. Reuse it for canvas charts. Opening, filtering, collecting and classifying cause zero inference. Only an explicit analysis request can send approved aggregates to the chosen model. Offer local retention controls, scoped export and deletion with rollup rebuild. Keep minimal dispatch recovery keys and only the budget counters and unsettled reservations still needed for enforcement. Clearing analytics cannot replenish an allowance or expose another profile's activity.
+
+### Using a scoped chart
+
+Choose **Statistics**, then a configured provider, model, outcome, inclusive UTC dates and chart metric. The chart and metric CSV use the selected routes and show coverage per day. The overview includes disjoint child activity, while the model chart uses the original conversation receipts. A date without a receipt is a gap. The latest 366 observed days fit in the chart. Narrow the date range to at most 366 calendar days before pinning or exporting a metric.
+
+**Pin chart** places one local snapshot on the canvas. A client with layout access can see its geometry. Only **Share chart with client** lets it read the displayed aggregate through `stats.query` using the active profile, version 1, epoch and chart ID. It cannot change filters or request raw receipts. Hiding or minimizing the chart ends sharing. Revoking layout access or replacing the chart also ends sharing. Reopening the window cannot recover chart data.
+
+**Clear filtered usage** removes matching conversation measurements, their child attribution and optional signals together after confirmation. The chart closes on a usage refresh. Other profiles and unmatched receipts remain intact. This action never changes the dispatch journal or broker limits. Live voice budgets remain unavailable pending broker enforcement.
+
+### Optional terminal measurements
+
+An authenticated terminal receipt can supply `usage.analytics_v1`. Every measurement uses a nonnegative integer in its named unit. Missing or invalid fields remain unknown. Records stay in the local operation journal. No collection task contacts an external provider.
+
+| Fields | Interpretation |
+|---|---|
+| `cpu_ms`, `gpu_ms`, `inference_ms`, `peak_ram_mib` | Sum elapsed counters separately and take the maximum observed memory. |
+| `estimate_microusd`, `price_version` | Accept a reported estimate in millionths of USD on local routes only with a bounded price version. Subscription tokens never generate a price. |
+| `settled_microusd` | Sum only reported settled charges, separately from estimates. |
+| `allowance_tokens`, `reset_utc` | Display the latest reported account allowance and reset in Unix seconds for one configured route. Never sum allowances. A reported zero remains zero. |

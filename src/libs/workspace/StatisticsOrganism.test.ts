@@ -93,3 +93,53 @@ it('allows cancellation and requires explicit confirmation before clearing', asy
   expect(session.clearUsage).toHaveBeenCalledOnce();
   expect(target.textContent).toContain('Local usage cleared.');
 });
+
+it('compares dated usage, resource, cost and allowance numbers from one read', async () => {
+  const target = document.createElement('div');
+  const session = {
+    snapshot: { usage: { settled: 1, covered: 1, input: 3, output: 4, tokens: 7 } },
+    activity: vi.fn().mockResolvedValue({
+      days: [],
+      routes: [
+        {
+          model: 'example',
+          provider: 'hermes',
+          outcome: 'completed',
+          date: '2026-03-08',
+          turns: 1,
+          covered: 1,
+          input: 3,
+          output: 4,
+          signals: {
+            estimate: { value: 300, covered: 1 },
+            settled: { value: 125, covered: 1 },
+            cpu: { value: 123, covered: 1 },
+            allowance: { value: 0, covered: 1 },
+          },
+        },
+      ],
+    }),
+    clearUsage: vi.fn().mockResolvedValue(undefined),
+    send: vi.fn(),
+  };
+  instance = mount(StatisticsOrganism, { target, props: { session: session as unknown as Conversation } });
+  flushSync();
+  await tick();
+  const control = target.querySelector<HTMLSelectElement>('select[aria-label="Chart metric"]');
+  if (!control) throw Error('Missing chart metric');
+  for (const [metric, value] of [
+    ['tokens', '7 tokens'],
+    ['estimate', '300 µUSD'],
+    ['settled', '125 µUSD'],
+    ['cpu', '123 ms'],
+    ['allowance', '0 tokens'],
+    ['gpu', 'Unknown'],
+  ]) {
+    control.value = metric;
+    control.dispatchEvent(new Event('change'));
+    flushSync();
+    expect(target.querySelector('[data-statistics]')?.textContent).toContain(value);
+  }
+  expect(session.activity).toHaveBeenCalledOnce();
+  expect(session.send).not.toHaveBeenCalled();
+});

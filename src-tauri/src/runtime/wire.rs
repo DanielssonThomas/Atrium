@@ -10,7 +10,38 @@ pub struct Day {
 
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Reading {
+    pub value: Option<u32>,
+    pub covered: u32,
+}
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Signals {
+    pub cpu: Reading,
+    pub gpu: Reading,
+    pub inference: Reading,
+    pub ram: Reading,
+    pub estimate: Reading,
+    pub settled: Reading,
+    pub allowance: Reading,
+    pub observed: Option<u32>,
+    pub reset: Option<u32>,
+}
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub struct RouteFilter {
+    pub from: String,
+    pub through: String,
+    pub model: String,
+    pub provider: String,
+    pub outcome: String,
+}
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
 pub struct Route {
+    #[cfg_attr(test, ts(optional = nullable))]
+    pub signals: Option<Signals>,
     pub provider: Option<Provider>,
     pub date: String,
     pub model: Option<String>,
@@ -193,6 +224,9 @@ fn runtime_types_match_renderer() {
         Attribution::decl(),
         Usage::decl(),
         Day::decl(),
+        Reading::decl(),
+        Signals::decl(),
+        RouteFilter::decl(),
         Route::decl(),
         Activity::decl(),
         MemoryReport::decl(),

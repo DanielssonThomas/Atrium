@@ -65,6 +65,7 @@ export type {
   Archived,
   Reasoning,
   Route,
+  RouteFilter,
   LocalModel,
   Setup,
   Snapshot,

@@ -95,10 +95,20 @@ pub async fn inspect_runtime(webview: Webview, profile: String) -> Result<Setup>
 }
 
 #[tauri::command]
-pub async fn clear_usage(webview: Webview, profile: String) -> Result<wire::Usage> {
-    tauri::async_runtime::spawn_blocking(move || access(&webview, &profile)?.db.clear_usage())
-        .await
-        .map_err(|_| "Could not clear usage.")?
+pub async fn clear_usage(
+    webview: Webview,
+    profile: String,
+    filter: Option<wire::RouteFilter>,
+) -> Result<wire::Usage> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let scope = access(&webview, &profile)?;
+        match filter {
+            Some(f) => scope.db.clear_matching(&f),
+            None => scope.db.clear_usage(),
+        }
+    })
+    .await
+    .map_err(|_| "Could not clear usage.")?
 }
 
 #[tauri::command]

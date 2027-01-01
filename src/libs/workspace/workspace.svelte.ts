@@ -63,6 +63,15 @@ export function workspace(
     session,
     voice,
     visualizer,
+    get memoryPanel() {
+      return {
+        sessionKey: JSON.stringify([id, session.snapshot?.session]),
+        provider: session.setup?.provider,
+        profile: profiles.current.name,
+        history: session.snapshot?.history,
+        waiting: session.phase === 'checking' || session.phase === 'connecting' || !!session.operation,
+      };
+    },
     get contextPanel() {
       const current = session.snapshot;
       const usage = current?.context;

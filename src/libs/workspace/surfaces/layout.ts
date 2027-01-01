@@ -1,11 +1,13 @@
 import type { Bounds, SavedCard, Mutation } from './contract';
 
-export type Card = SavedCard;
+import type { Chart } from '../statistics/chart';
+export type Card = SavedCard & { plot?: Chart };
+export type Edit = Mutation & { plot?: Chart };
 export type Scene = { cards: Card[]; expanded?: string; full?: string };
 export type Placed = Card & { box: Bounds };
 export const alternatives = ['focus', 'restore', 'minimize'];
 
-export function change(scene: Scene, mutations: Mutation[]) {
+export function change(scene: Scene, mutations: Edit[]) {
   const cards = [...scene.cards];
   let expanded = scene.expanded;
   let full = scene.full;
@@ -16,10 +18,17 @@ export function change(scene: Scene, mutations: Mutation[]) {
     if ('bounds' in m && (!m.bounds.width || !m.bounds.height)) throw Error('Empty bounds');
     if (m.action === 'open') {
       if (card || cards.length >= 12) throw Error('Duplicate or too many cards');
-      cards.push({ id: m.id, contentVersion: 1, bounds: m.bounds, content: m.content, minimized: false });
+      cards.push({
+        ...(m.plot ? { plot: m.plot } : {}),
+        id: m.id,
+        contentVersion: 1,
+        bounds: m.bounds,
+        content: m.content,
+        minimized: false,
+      });
       continue;
     }
-    if (!card) throw Error('Unknown card');
+    if (!card || (card.plot && m.action === 'replace')) throw Error('Unknown card');
     const anchored = card.content.kind === 'browser';
     if (anchored && (m.action === 'place' || m.action === 'overlap')) return null;
     if (m.action === 'full') {

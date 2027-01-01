@@ -1,6 +1,7 @@
 //! The current local conversation route reports one interval per terminal admission.
 //! Session snapshots and streaming updates never enter this ledger.
 mod attribution;
+mod signals;
 use super::wire::{Provider, Usage};
 use rusqlite::{params, Connection, Result};
 use serde_json::Value;
@@ -24,6 +25,7 @@ pub fn init(db: &Connection) -> Result<()> {
         db.execute_batch("ALTER TABLE conversation_usage_v1 ADD COLUMN provider TEXT;")?;
     }
     attribution::init(db)?;
+    signals::init(db)?;
     tx.commit()
 }
 
@@ -52,6 +54,7 @@ pub fn record(
     )?;
     if inserted == 1 {
         attribution::record(db, session, admission, &usage["attribution_v1"])?;
+        signals::record(db, session, admission, provider, &usage["analytics_v1"])?;
     }
     Ok(())
 }
@@ -80,6 +83,41 @@ pub fn report(db: &Connection) -> Result<Usage> {
             })
         },
     )
+}
+
+pub fn clear_filtered(db: &Connection, f: &super::wire::RouteFilter) -> Result<()> {
+    let valid = |day: &str| -> Result<bool> {
+        if day.is_empty() {
+            return Ok(true);
+        }
+        db.query_row("SELECT COALESCE(date(?1,'+0 days')=?1,0)", [day], |r| {
+            r.get(0)
+        })
+    };
+    if !valid(&f.from)?
+        || !valid(&f.through)?
+        || (!f.through.is_empty() && f.from > f.through)
+        || [&f.from, &f.through, &f.model, &f.provider, &f.outcome]
+            .iter()
+            .all(|v| v.is_empty())
+    {
+        return Err(rusqlite::Error::InvalidQuery);
+    }
+    let provider = if f.provider == "?" {
+        String::from("?")
+    } else {
+        format!(r#""{}""#, f.provider)
+    };
+    db.execute(
+        "DELETE FROM conversation_usage_v1
+        WHERE (?1='' OR date(measured,'unixepoch')>=?1)
+        AND (?2='' OR date(measured,'unixepoch')<=?2)
+        AND (?3='' OR coalesce(model,'?')=?3)
+        AND (?4='' OR coalesce(provider,'?')=?5)
+        AND (?6='' OR coalesce(outcome,'unknown')=?6)",
+        params![f.from, f.through, f.model, f.provider, provider, f.outcome],
+    )?;
+    Ok(())
 }
 
 pub fn clear(db: &Connection) -> Result<()> {
@@ -178,15 +216,25 @@ fn historical_receipts_keep_unknown_routes_after_upgrade() {
 
 pub fn routes(db: &Connection) -> Result<Vec<super::wire::Route>> {
     let mut statement = db.prepare(
-        "SELECT date(measured,'unixepoch') AS day, model,
-         coalesce(outcome,'unknown') AS bucket,
+        "WITH samples AS (
+            SELECT c.*,date(measured,'unixepoch') AS day,coalesce(outcome,'unknown') AS bucket,
+            cpu,gpu,inference,ram,estimate,settled,allowance,reset,
+            row_number() OVER (PARTITION BY date(measured,'unixepoch'),provider,model,coalesce(outcome,'unknown')
+              ORDER BY allowance IS NOT NULL DESC, measured DESC,c.rowid DESC) AS position
+            FROM conversation_usage_v1 c LEFT JOIN route_signals_v1 s USING(session,admission))
+         SELECT day, model,bucket,
          count(*), count(input+output),
          sum(input) FILTER (WHERE output IS NOT NULL),
-         sum(output) FILTER (WHERE input IS NOT NULL), provider
-         FROM conversation_usage_v1 GROUP BY day, provider, model, bucket ORDER BY day, provider, model, bucket",
+         sum(output) FILTER (WHERE input IS NOT NULL), provider,
+         sum(cpu),count(cpu),sum(gpu),count(gpu),sum(inference),count(inference),max(ram),count(ram),
+         sum(estimate),count(estimate),sum(settled),count(settled),
+         max(allowance) FILTER (WHERE position=1),count(allowance),
+         max(measured) FILTER (WHERE allowance IS NOT NULL),max(reset) FILTER (WHERE position=1)
+         FROM samples GROUP BY day, provider, model, bucket ORDER BY day, provider, model, bucket",
     )?;
     let rows = statement.query_map([], |row| {
         Ok(super::wire::Route {
+            signals: Some(signals::group(row)?),
             date: row.get(0)?,
             model: row.get(1)?,
             provider: row
@@ -247,4 +295,81 @@ fn counts(usage: &Value) -> (Option<u32>, Option<u32>) {
     } else {
         (None, None)
     }
+}
+
+#[test]
+fn separated_signals_include_real_zero_and_no_subscription_conversion() {
+    let db = Connection::open_in_memory().unwrap();
+    init(&db).unwrap();
+    let data = serde_json::json!({"input_tokens":2,"output_tokens":5,"analytics_v1":{
+        "estimate_microusd":300,"price_version":"v1","settled_microusd":125,
+        "cpu_ms":123,"allowance_tokens":0,"reset_utc":2012345678}});
+    for (id, provider) in [("a", Provider::Hermes), ("b", Provider::Chatgpt)] {
+        record(&db, "s", id, &data, Some(("sample", provider)), "completed").unwrap();
+    }
+    let rows = routes(&db).unwrap();
+    let row =
+        |p| serde_json::to_value(rows.iter().find(|r| r.provider == Some(p)).unwrap()).unwrap();
+    let local = row(Provider::Hermes);
+    assert_eq!(local["signals"]["estimate"]["value"], 300);
+    assert_eq!(local["signals"]["settled"]["value"], 125);
+    assert_eq!(local["signals"]["cpu"]["value"], 123);
+    assert_eq!(local["signals"]["allowance"]["value"], 0);
+    assert!(local["signals"]["gpu"]["value"].is_null());
+    assert!(row(Provider::Chatgpt)["signals"]["estimate"]["value"].is_null());
+}
+
+#[test]
+fn filtered_removal_preserves_other_days_and_prunes_attribution() {
+    let db = Connection::open_in_memory().unwrap();
+    init(&db).unwrap();
+    let data = serde_json::json!({"input_tokens":3,"output_tokens":2,"analytics_v1":{"cpu_ms":4},
+      "attribution_v1":{"parent":"exclusive","workers":[{"request":"w","attempt":1,"end":2,"input_tokens":4,"output_tokens":1}]}});
+    for id in ["a", "b"] {
+        record(
+            &db,
+            id,
+            "same",
+            &data,
+            Some(("sample", Provider::Ollama)),
+            "completed",
+        )
+        .unwrap();
+    }
+    db.execute(
+        "UPDATE conversation_usage_v1 SET measured=86399 WHERE session='a'",
+        [],
+    )
+    .unwrap();
+    let apply = |day: &str| {
+        clear_filtered(
+            &db,
+            &super::wire::RouteFilter {
+                from: day.into(),
+                through: day.into(),
+                model: "sample".into(),
+                provider: "ollama".into(),
+                outcome: "completed".into(),
+            },
+        )
+    };
+    assert!(apply("not-a-day").is_err());
+    apply("1970-01-01").unwrap();
+    assert_eq!(report(&db).unwrap().tokens, Some(10));
+    assert_eq!(report(&db).unwrap().attribution.unwrap().receipts, 1);
+    assert_eq!(routes(&db).unwrap().len(), 1);
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM route_signals_v1", [], |r| r
+            .get::<_, u32>(0))
+            .unwrap(),
+        1
+    );
+    clear(&db).unwrap();
+    assert!(routes(&db).unwrap().is_empty());
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM route_signals_v1", [], |r| r
+            .get::<_, u32>(0))
+            .unwrap(),
+        0
+    );
 }

@@ -2,7 +2,7 @@ use super::*;
 use crate::runtime::catalog;
 use crate::runtime::wire::LocalModel;
 use std::{fs, io::Write};
-static IMPORT: Mutex<()> = Mutex::new(());
+
 const FAILED:&str="Ollama could not register the file. Check free disk space, GGUF support and the running Ollama version, then refresh.";
 
 fn reviewed(alias: &str, items: Vec<LocalModel>) -> Result<String> {
@@ -58,9 +58,7 @@ fn create(exe: &Path, addr: &str, alias: &str, file: &str) -> Result<()> {
     result
 }
 fn register(expected: String, alias: String) -> Result<()> {
-    let _guard = IMPORT
-        .try_lock()
-        .map_err(|_| "Another import is in progress.")?;
+    let _guard = lifecycle()?;
     let exe = approved(candidate(), &expected)?;
     let file = reviewed(&alias, catalog::files())?;
     let installed = ollama::models().ok_or("Start Ollama before registering a model.")?;

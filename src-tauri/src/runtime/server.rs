@@ -13,71 +13,18 @@ use tauri::Webview;
 
 const ADDRESS: &str = "127.0.0.1:11434";
 const MISSING: &str = "The selected Ollama installation changed. Refresh setup.";
-static START: Mutex<()> = Mutex::new(());
+static LIFECYCLE: Mutex<()> = Mutex::new(());
 
+mod ownership;
 #[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn only_a_reviewed_absolute_path_can_be_started() {
-        let found = PathBuf::from(r"C:\Programs\Ollama\ollama.exe");
-        assert!(approved(None, "ollama").is_err());
-        assert!(approved(Some(found.clone()), "another.exe").is_err());
-        assert!(approved(Some(found.clone()), found.to_str().unwrap()).is_ok());
-    }
-    #[test]
-    fn server_has_a_fixed_command_and_local_settings() {
-        let cmd = command(Path::new(r"C:\Programs\Ollama\ollama.exe"), ADDRESS);
-        assert_eq!(cmd.get_args().collect::<Vec<_>>(), ["serve"]);
-        let vars = cmd
-            .get_envs()
-            .filter_map(|(k, v)| Some((k.to_str()?, v?.to_str()?)))
-            .collect::<std::collections::HashMap<_, _>>();
-        assert_eq!(vars["OLLAMA_HOST"], ADDRESS);
-        assert_eq!(vars["OLLAMA_NO_CLOUD"], "1");
-        assert_eq!(vars["OLLAMA_CONTEXT_LENGTH"], "65536");
-        assert!(!vars.contains_key("OLLAMA_ORIGINS"));
-    }
+mod tests;
 
-    // Isolate live smoke tests from existing users, ports and model runners.
-    #[test]
-    fn installed_server_inventory_if_requested() {
-        if std::env::var_os("ATRIUM_SERVER_SMOKE").is_none() {
-            return;
-        }
-        let socket = TcpListener::bind("127.0.0.1:0").unwrap();
-        let addr = socket.local_addr().unwrap().to_string();
-        drop(socket);
-        let mut child = command(&candidate().unwrap(), &addr).spawn().unwrap();
-        let started = Instant::now();
-        let mut success = false;
-        while started.elapsed() < Duration::from_secs(15) {
-            if child.try_wait().unwrap().is_some() {
-                break;
-            }
-            std::thread::sleep(Duration::from_millis(250));
-            if let Ok(mut response) = ureq::Agent::new_with_config(
-                ureq::Agent::config_builder()
-                    .proxy(None)
-                    .max_redirects(0)
-                    .timeout_global(Some(Duration::from_secs(2)))
-                    .build(),
-            )
-            .get(format!("http://{addr}/api/tags"))
-            .call()
-            {
-                let tags = response.body_mut().read_json::<serde_json::Value>();
-                success = tags.is_ok_and(|v| v["models"].is_array());
-                break;
-            }
-        }
-        let _ = child.kill();
-        let _ = child.wait();
-        assert!(
-            success,
-            "The isolated local service did not report an inventory"
-        );
-    }
+// Keep registration, startup and shutdown mutually exclusive through the
+// last port check. Fail promptly so the UI never queues a stale Stop.
+fn lifecycle() -> Result<std::sync::MutexGuard<'static, ()>> {
+    LIFECYCLE.try_lock().map_err(|_| {
+        "Ollama is starting, stopping or registering a model. Try again shortly.".into()
+    })
 }
 fn candidate() -> Option<PathBuf> {
     let local = PathBuf::from(env::var_os("LOCALAPPDATA")?);
@@ -129,7 +76,7 @@ fn local_command(path: &Path, address: &str) -> Command {
 }
 
 fn start(expected: &str) -> Result<()> {
-    let _guard = START.lock().map_err(|_| MISSING)?;
+    let _guard = lifecycle()?;
     let path = approved(candidate(), expected)?;
     if ollama::models().is_some() {
         return Ok(());
@@ -140,6 +87,11 @@ fn start(expected: &str) -> Result<()> {
     let mut child = command(&path, ADDRESS)
         .spawn()
         .map_err(|_| "Windows could not start Ollama. Check the installation.")?;
+    if let Err(reason) = ownership::mark(&child) {
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err(reason);
+    }
     let started = Instant::now();
     loop {
         if child.try_wait().map_err(|_| MISSING)?.is_some() {
@@ -165,4 +117,59 @@ pub async fn start_server(webview: Webview, expected: String) -> Result<()> {
     tauri::async_runtime::spawn_blocking(move || start(&expected))
         .await
         .map_err(|_| MISSING)?
+}
+
+fn require_idle(reply: &serde_json::Value) -> Result<()> {
+    match reply["models"].as_array() {
+        Some(models) if models.is_empty() => Ok(()),
+        Some(_) => {
+            Err("Ollama still has a model loaded. Wait for it to unload before stopping.".into())
+        }
+        None => Err("Could not verify that Ollama is idle.".into()),
+    }
+}
+
+fn stop(addr: &str) -> Result<()> {
+    let server =
+        ownership::owned(addr).ok_or("Only Ollama started by Atrium can be stopped here.")?;
+    let mut reply = ollama::agent()
+        .get(format!("http://{addr}/api/ps"))
+        .call()
+        .map_err(|_| "Could not verify that Ollama is idle.")?;
+    let status = reply
+        .body_mut()
+        .with_config()
+        .limit(1024 * 1024)
+        .read_json()
+        .map_err(|_| "Could not verify that Ollama is idle.")?;
+    require_idle(&status)?;
+    server.terminate(addr)?;
+    let start = Instant::now();
+    while TcpListener::bind(addr).is_err() {
+        if start.elapsed() >= Duration::from_secs(2) {
+            return Err("Ollama exited but the port is still occupied. Refresh setup.".into());
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn owns_server(webview: Webview) -> Result<bool> {
+    crate::trusted(&webview)?;
+    tauri::async_runtime::spawn_blocking(|| ownership::owned(ADDRESS).is_some())
+        .await
+        .map_err(|_| MISSING.into())
+}
+
+#[tauri::command]
+pub async fn stop_server(webview: Webview) -> Result<()> {
+    crate::trusted(&webview)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let _guard = lifecycle()?;
+        let _idle = crate::runtime::scope::idle_for_shutdown(&webview)?;
+        stop(ADDRESS)
+    })
+    .await
+    .map_err(|_| MISSING)?
 }

@@ -42,8 +42,8 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Truth and lifetime](memory.md#truth-and-lifetime) | 3–14 | Separate conversational context, durable facts and source material. |
 | [Memory view](memory.md#memory-view) | 16–31 | See what the active assistant remembers, where it came from and what changed over time. |
 | [Retrieval trial](memory.md#retrieval-trial) | 33–49 | Synthetic Windows measurements test evidence selection, not generated answers. |
-| [Recall benchmark](memory.md#recall-benchmark) | 51–57 | Measure answers and relationship accuracy in real assistant conversations before promoting each layer. |
-| [Promotion and maintenance](memory.md#promotion-and-maintenance) | 59–66 | Add complexity only for measured gains on held-out requests. |
+| [Recall benchmark](memory.md#recall-benchmark) | 51–59 | Measure answers and relationship accuracy in real assistant conversations before promoting each layer. |
+| [Promotion and maintenance](memory.md#promotion-and-maintenance) | 61–68 | Add complexity only for measured gains on held-out requests. |
 
 ## Release plan
 
@@ -52,6 +52,15 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Owner decisions](plan.md#owner-decisions) | 3–24 | Approved choices and the checks still needed in the running app. |
 | [Usable slices](plan.md#usable-slices) | 26–38 | User-visible exits and the critical path to Windows and Mac. |
 | [Review scenarios](plan.md#review-scenarios) | 40–45 | Functional demonstrations that distinguish useful work from simulation. |
+
+## Windows recall comparison
+
+| Section | Lines | Purpose |
+|---|---:|---|
+| [Decision](recall.md#decision) | 3–14 | Keep native session search enabled and defer new retrieval layers. |
+| [Answer review](recall.md#answer-review) | 16–36 | Separate manual judgments on real replies from whether retrieval found the requested evidence. |
+| [Method and costs](recall.md#method-and-costs) | 38–60 | Repeat the trial with isolated stores and one fixed model and evidence budget. |
+| [Isolation and deletion](recall.md#isolation-and-deletion) | 62–69 | Check both directions across profile and context switches before and after restart. |
 
 ## Selective reuse
 

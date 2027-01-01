@@ -6,7 +6,7 @@
 
 <div class="layout">
   <figure>
-    <div class={{ compact: look.compact }}>{@render sample()}</div>
+    <div class="frame"><div class={{ compact: look.compact }}>{@render sample()}</div></div>
     <figcaption>Preview · {look.preview === 'visualizer' ? 'Audio visualizer' : look.preview}</figcaption>
   </figure>
   <div class="preferences">{@render children()}</div>
@@ -37,11 +37,18 @@
     color: var(--muted);
     gap: 12px;
   }
-  figure div {
+  .frame {
     height: 100%;
     width: 100%;
+    container-type: size;
+    display: grid;
+    place-items: center;
   }
-  figure .compact {
+  .frame > div {
+    width: min(100cqw, 100cqh);
+    aspect-ratio: 1;
+  }
+  .frame .compact {
     height: var(--corner);
     width: var(--corner);
     place-self: start;

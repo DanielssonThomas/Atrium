@@ -103,3 +103,24 @@ it('retains the interrupted turn on cancellation and ignores completion after di
   expect(session.reply).toBeUndefined();
   expect(api.submit).toHaveBeenCalledTimes(2);
 });
+
+it('accepts backend context only for the confirmed submitted row', async () => {
+  const api = adapter();
+  const session = new Conversation(api);
+  await session.connect();
+  const contextual = {
+    ...answer,
+    submitted_index: 0,
+    history: [{ ...user, text: 'Reviewed handoff\n\nUser message:\nQuestion' }, reply],
+  };
+  api.submit.mockResolvedValueOnce(contextual);
+  expect(await session.send(user.text)).toBe(reply.text);
+  expect(session.reply).toMatchObject({ state: 'complete', text: reply.text });
+  api.submit.mockResolvedValueOnce({
+    ...contextual,
+    history: [...contextual.history, ...contextual.history],
+  });
+  expect(await session.send(user.text)).toBeUndefined();
+  expect(session.reply?.state).toBe('review');
+  session.dispose();
+});

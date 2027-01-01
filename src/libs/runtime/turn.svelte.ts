@@ -82,7 +82,7 @@ export class Turn {
     if (
       !aligned ||
       user?.role !== 'user' ||
-      user.text !== question ||
+      (answer.submitted_index == null ? user.text !== question : answer.submitted_index !== start) ||
       added.length > 2 ||
       (assistant && assistant.role !== 'assistant')
     ) {

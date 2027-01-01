@@ -128,6 +128,8 @@ impl Session {
             };
             db.begin(&turn.operation, &self.id, fingerprint)?;
         }
+        // Match the exact message after adding preferences and reviewed handoff context.
+        let submitted = field(&payload, "text")?.to_owned();
         let mut early = Vec::new();
         let mut interrupted = false;
         let result = self.socket.rpc("prompt.submit", payload, &mut |e| {
@@ -203,6 +205,12 @@ impl Session {
                 _ => return Err(MISMATCH.into()),
             }
         }
-        self.refresh(db)
+        let mut answer = self.refresh(db)?;
+        answer.submitted_index = answer
+            .history
+            .iter()
+            .rposition(|row| row.role == "user" && row.text == submitted)
+            .and_then(|index| u32::try_from(index).ok());
+        Ok(answer)
     }
 }

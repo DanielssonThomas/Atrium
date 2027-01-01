@@ -208,6 +208,7 @@ impl Session {
             session: self.id.clone(),
             model: self.model.clone(),
             history,
+            submitted_index: None,
             pending,
             running: running || !rows.is_empty(),
             active_runs: active_runs(rows, &self.socket.profile, &self.id, running),

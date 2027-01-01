@@ -1,6 +1,9 @@
 fn main() {
     let manifest = tauri_build::AppManifest::new().commands(&[
         "place_views",
+        "workspace_connect",
+        "workspace_disconnect",
+        "workspace_reply",
         "install_hermes",
         "inspect_runtime",
         "locate_server",

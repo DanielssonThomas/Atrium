@@ -68,9 +68,9 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 |---|---:|---|
 | [Ownership](runtime.md#ownership) | 3–15 | One assistant authority and a separate projection of what the user sees. |
 | [Desktop lifecycle](runtime.md#desktop-lifecycle) | 17–32 | Attach automatically and preserve work across window closure, full exit and reconnection. |
-| [Workspace protocol](runtime.md#workspace-protocol) | 34–47 | Keep requested layout, actual rendering and execution receipts distinct. |
-| [Execution and recovery](runtime.md#execution-and-recovery) | 49–58 | Recover the original operation through retries, interruption and process loss. |
-| [Activity and delegation](runtime.md#activity-and-delegation) | 60–71 | Normalize observable work and distinguish board creation from a running worker. |
+| [Workspace protocol](runtime.md#workspace-protocol) | 34–59 | Keep requested layout, actual rendering and execution receipts distinct. |
+| [Execution and recovery](runtime.md#execution-and-recovery) | 61–70 | Recover the original operation through retries, interruption and process loss. |
+| [Activity and delegation](runtime.md#activity-and-delegation) | 72–83 | Normalize observable work and distinguish board creation from a running worker. |
 
 ## Setup, profiles and sessions
 

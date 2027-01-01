@@ -1,15 +1,18 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { ButtonAtom } from '../ui/button';
   import type { Conversation } from '../runtime';
   import type { Panel } from './panels';
   import type { Voice } from '../voice';
   let {
+    corner,
     session,
     panel,
     toggle,
     assistant,
     voice,
   }: {
+    corner?: Snippet;
     session: Conversation;
     panel: Panel;
     toggle: (target: Panel) => void;
@@ -23,10 +26,17 @@
     ['History', 'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v6l3 2'],
     ['Statistics', 'M4 20V11M10 20V5M16 20V9M22 20V2'],
     ['Appearance', 'M12 2C8 8 5 10 5 15a7 7 0 1 0 14 0c0-5-3-7-7-13ZM9 15q0 3 3 3'],
+    [
+      'Settings',
+      'M10 2h4l.5 2.5 2.5 1.4 2.4-.8 2 3.5-2 1.7v3.4l2 1.7-2 3.5-2.4-.8-2.5 1.4L14 22h-4l-.5-2.5L7 18.1l-2.4.8-2-3.5 2-1.7v-3.4l-2-1.7 2-3.5 2.4.8 2.5-1.4ZM8.5 12a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0',
+    ],
   ] as const;
 </script>
 
 <nav aria-label="Workspace">
+  {#if corner}
+    <div data-corner-lotus>{@render corner()}</div>
+  {/if}
   <ButtonAtom
     class="status"
     onclick={() => toggle('Connection')}
@@ -66,6 +76,17 @@
     align-items: center;
     gap: 6px;
     z-index: 2;
+  }
+  [data-corner-lotus] {
+    position: absolute;
+    right: calc(100% + 6px);
+    width: var(--corner);
+    height: var(--corner);
+  }
+  nav:has([data-corner-lotus]) {
+    left: calc(20px + var(--corner));
+    top: 8px;
+    min-height: var(--corner);
   }
   nav :global(button) {
     display: inline-flex;
@@ -116,5 +137,28 @@
   }
   i.ok {
     background: #a7e5cd;
+  }
+  @media (max-width: 1000px) {
+    nav {
+      inset-inline: 12px;
+      gap: 4px;
+    }
+    nav :global(button) {
+      padding-inline: 5px;
+      white-space: nowrap;
+      gap: 4px;
+    }
+    nav :global(.status) {
+      padding-inline: 6px;
+      max-width: 130px;
+      white-space: normal;
+    }
+    nav :global(.tool) {
+      width: 34px;
+      flex: none;
+    }
+    .assistant {
+      max-width: 72px;
+    }
   }
 </style>

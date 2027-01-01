@@ -31,7 +31,7 @@
 <style>
   section {
     position: absolute;
-    inset: 76px 0 0;
+    inset: max(76px, calc(16px + var(--corner))) 0 0;
     overflow: auto;
     scrollbar-width: thin;
     overscroll-behavior: contain;

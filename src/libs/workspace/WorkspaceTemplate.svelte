@@ -13,13 +13,17 @@
   import { workspace } from './workspace.svelte';
   import FullPageMolecule from './FullPageMolecule.svelte';
   import DrawerMolecule from './DrawerMolecule.svelte';
-  import { ButtonAtom } from '../ui/button';
   import AppearanceOrganism from './AppearanceOrganism.svelte';
   import ControlsOrganism from './ControlsOrganism.svelte';
   import SetupOrganism from './SetupOrganism.svelte';
   import HistoryOrganism from './HistoryOrganism.svelte';
   import StatisticsOrganism from './StatisticsOrganism.svelte';
   import { Appearance } from './appearance.svelte';
+  import WorkspaceCanvasMolecule from './WorkspaceCanvasMolecule.svelte';
+  import SettingsDataMolecule from './SettingsDataMolecule.svelte';
+  import SettingsTabsMolecule from './SettingsTabsMolecule.svelte';
+  import SettingsPreviewMolecule from './SettingsPreviewMolecule.svelte';
+  import type { Section } from './settings';
   import { commands, navigate, type Panel } from './panels';
   import { ContextOrganism } from '../context';
 
@@ -40,11 +44,18 @@
       .find((line) => line.role === 'assistant')?.text ?? '',
   );
   let panel = $state<Panel>(null);
+  let tab = $state<Section>('Connection');
+  function selectTab(section: Section) {
+    if (tab === 'Appearance' && section !== tab) look.exit();
+    tab = section;
+  }
   const look = new Appearance(id);
   const preview = $derived(panel === 'Appearance');
   const compact = $derived(panel === 'History' || (preview && look.compact));
   const page = $derived(
-    panel === 'Memory' || panel === 'Statistics' || panel === 'Connection' ? panel : null,
+    panel === 'Memory' || panel === 'Statistics' || panel === 'Connection' || panel === 'Settings'
+      ? panel
+      : null,
   );
   const drawer = $derived(!page && !!panel && panel !== 'History');
   const mode = $derived(
@@ -54,7 +65,8 @@
   const bands = $derived(visualizer.active ? visualizer.bands : undefined);
   $effect(() => desk.updatePlayback(!page && !preview && visible && !reduced.current));
   function toggle(target: Panel) {
-    if (preview) look.exit();
+    if (preview || panel === 'Settings') look.exit();
+    if (target === 'Settings') tab = 'Connection';
     panel = panel === target ? null : target;
   }
   function submit(text: string) {
@@ -87,43 +99,77 @@
     }
   }}
 />
-<main style:--corner={`${look.values.corner}px`}>
-  <ControlsOrganism {assistant} {voice} {session} {panel} {toggle} />
-  <div class={['stage', { drawer }]} hidden={!!page}>
-    {#if !page}
-      <button
-        type="button"
-        class={['emblem', { compact }]}
-        disabled={preview || voice.muted || voice.transcribing}
-        onclick={() => voice.toggle()}
-        aria-label={voice.recording ? 'Finish dictation' : 'Dictate a message'}
-        title="Dictate · Alt+V"
-      >
-        <EmblemOrganism
-          state={mode}
-          {compact}
-          size={look.values.center}
-          pearl={id === 'atrium' ? look.values.pearl : style.pearl}
-          silver={id === 'atrium' ? look.values.silver : style.silver}
-          finish={style.finish}
-          {bands}
-          level={voice.talking ? 0.65 : preview ? look.level : 0}
-          bass={bands?.[0] ?? (preview ? look.bass : 0)}
-        />
-      </button>
-      {#if panel === 'History'}
-        <HistoryOrganism {session} assistant={profiles.current.name} />
-      {:else if preview}
-        <span class="caption"
-          >Preview · {look.preview === 'visualizer' ? 'Audio visualizer' : look.preview}</span
-        >
-      {:else if session.snapshot?.uncertain || session.issue}
-        <div class="caption">
-          <ButtonAtom onclick={() => toggle('Connection')}>Review connection</ButtonAtom>
-        </div>
-      {/if}
+{#snippet lotus(compact: boolean, sample = false)}
+  <EmblemOrganism
+    state={sample ? look.preview : mode}
+    {compact}
+    size={look.values.center}
+    pearl={id === 'atrium' ? look.values.pearl : style.pearl}
+    silver={id === 'atrium' ? look.values.silver : style.silver}
+    finish={style.finish}
+    bands={sample ? undefined : bands}
+    level={sample ? look.level : voice.talking ? 0.65 : 0}
+    bass={sample ? look.bass : (bands?.[0] ?? 0)}
+  />
+{/snippet}
+
+{#snippet appearance()}
+  <AppearanceOrganism {look} builtin={id === 'atrium'} />
+  <VisualizerMolecule {visualizer} />
+{/snippet}
+
+{#snippet preferences(section: Section | Panel)}
+  {#if section === 'Connection'}
+    <SetupOrganism {session} importer={desk.importer} server={services.server} />
+  {:else if section === 'Appearance'}
+    {#if page === 'Settings'}
+      <SettingsPreviewMolecule {look}>
+        {#snippet sample()}
+          {#if tab === 'Appearance'}{@render lotus(look.compact, true)}{/if}
+        {/snippet}
+        {@render appearance()}
+      </SettingsPreviewMolecule>
+    {:else}
+      {@render appearance()}
     {/if}
-    <div class="compose" hidden={preview}>
+  {:else if section === 'Profiles'}
+    <ProfilesOrganism {profiles} />
+  {:else if section === 'Context'}
+    <ContextOrganism
+      profile={profiles.current.name}
+      session={session.snapshot?.session ?? ''}
+      busy={!session.canSend}
+      tokens={session.snapshot?.context.tokens ?? null}
+      limit={session.snapshot?.context.limit ?? null}
+      source={session.snapshot?.context.source ?? null}
+      hasDraft={!!session.draft}
+      restart={(id) => session.restart(id)}
+    />
+  {:else if section === 'Data'}
+    <SettingsDataMolecule {toggle} />
+  {:else if section === 'Voice'}
+    <VoiceOrganism {voice} {latest} limits={services.limits} />
+  {/if}
+{/snippet}
+
+<main style:--corner={`${look.values.corner}px`}>
+  {#snippet corner()}{@render lotus(true)}{/snippet}
+  <ControlsOrganism corner={page ? corner : undefined} {assistant} {voice} {session} {panel} {toggle} />
+  <WorkspaceCanvasMolecule {voice} {session} {drawer} page={!!page} {panel} {look} {toggle}>
+    <button
+      type="button"
+      class={['emblem', { compact }]}
+      disabled={preview || voice.muted || voice.transcribing}
+      onclick={() => voice.toggle()}
+      aria-label={voice.recording ? 'Finish dictation' : 'Dictate a message'}
+      title="Dictate · Alt+V"
+    >
+      {@render lotus(compact, preview && !desk.activity)}
+    </button>
+    {#if panel === 'History'}
+      <HistoryOrganism {session} assistant={profiles.current.name} />
+    {/if}
+    {#snippet compose()}
       <ComposerOrganism
         {commands}
         accepted={session.accepted}
@@ -136,46 +182,11 @@
         disabled={!session.canSend}
         onSubmit={submit}
       />
-      {#if voice.pending || voice.recording || voice.transcribing || voice.speaking || (voice.message && !session.draft)}
-        <small role="status"
-          >{voice.recording
-            ? 'Recording · Alt+V to finish · Esc to discard'
-            : voice.transcribing
-              ? 'Transcribing locally…'
-              : voice.pending
-                ? 'Waiting for microphone…'
-                : voice.speaking
-                  ? 'Speaking · Esc to stop'
-                  : voice.message}</small
-        >
-      {:else if session.draft && !session.canSend && !session.operation}
-        <ButtonAtom class="hint" onclick={() => toggle('Connection')}>Review setup to send</ButtonAtom>
-      {:else if session.snapshot}
-        <small>{session.snapshot.model}</small>
-      {/if}
-    </div>
-  </div>
+    {/snippet}
+  </WorkspaceCanvasMolecule>
   {#if drawer}
     <DrawerMolecule title={panel ?? 'Settings'} close={() => toggle(null)}>
-      {#if preview}
-        <AppearanceOrganism {look} builtin={id === 'atrium'} />
-        <VisualizerMolecule {visualizer} />
-      {:else if panel === 'Profiles'}
-        <ProfilesOrganism {profiles} />
-      {:else if panel === 'Context'}
-        <ContextOrganism
-          profile={profiles.current.name}
-          session={session.snapshot?.session ?? ''}
-          busy={!session.canSend}
-          tokens={session.snapshot?.context.tokens ?? null}
-          limit={session.snapshot?.context.limit ?? null}
-          source={session.snapshot?.context.source ?? null}
-          hasDraft={!!session.draft}
-          restart={(id) => session.restart(id)}
-        />
-      {:else if panel === 'Voice'}
-        <VoiceOrganism {voice} {latest} limits={services.limits} />
-      {/if}
+      {@render preferences(panel)}
     </DrawerMolecule>
   {:else if page}
     {#key page}
@@ -187,8 +198,12 @@
             read={() => services.readMemory(id)}
             forget={() => services.forgetCounts(id)}
           />
+        {:else if page === 'Settings'}
+          <SettingsTabsMolecule bind:active={() => tab, selectTab}>
+            {#snippet children(section)}{@render preferences(section)}{/snippet}
+          </SettingsTabsMolecule>
         {:else if page === 'Connection'}
-          <SetupOrganism {session} importer={desk.importer} server={services.server} />
+          {@render preferences(page)}
         {:else}
           <StatisticsOrganism {session} profile={profiles.current.name} />
         {/if}
@@ -203,15 +218,6 @@
     height: 100dvh;
     overflow: hidden;
     background: radial-gradient(ellipse at 50% 45%, #282a30 0%, #17181d 56%, #0e0f12 100%);
-  }
-  .stage {
-    position: absolute;
-    inset: 0;
-    container-type: size;
-    transition: right 0.35s ease;
-  }
-  .drawer {
-    right: var(--side);
   }
   .emblem {
     display: block;
@@ -241,39 +247,7 @@
     left: calc(24px + var(--corner) / 2);
     width: var(--corner);
   }
-  .compose,
-  .caption {
-    position: absolute;
-    bottom: 40px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(520px, 88%);
-    text-align: center;
-  }
-  .caption {
-    bottom: 112px;
-    color: var(--muted);
-    font-size: 13px;
-  }
-  small,
-  .compose :global(.hint) {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 12px;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-  .compose :global(.hint) {
-    height: 26px;
-    background: none;
-    border: 0;
-    text-decoration: underline;
-    cursor: pointer;
-  }
   @media (prefers-reduced-motion: reduce) {
-    .stage,
     .emblem {
       transition: none;
     }

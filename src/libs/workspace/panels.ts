@@ -1,5 +1,14 @@
 export type Panel =
-  'Connection' | 'History' | 'Statistics' | 'Appearance' | 'Memory' | 'Voice' | 'Profiles' | 'Context' | null;
+  | 'Settings'
+  | 'Connection'
+  | 'History'
+  | 'Statistics'
+  | 'Appearance'
+  | 'Memory'
+  | 'Voice'
+  | 'Profiles'
+  | 'Context'
+  | null;
 
 const routes: Record<string, NonNullable<Panel>> = {
   clear: 'Context',
@@ -7,6 +16,7 @@ const routes: Record<string, NonNullable<Panel>> = {
   memory: 'Memory',
   voice: 'Voice',
   profiles: 'Profiles',
+  settings: 'Settings',
   setup: 'Connection',
   stats: 'Statistics',
   appearance: 'Appearance',

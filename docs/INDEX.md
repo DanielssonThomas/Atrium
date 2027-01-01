@@ -21,9 +21,10 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Stack choice](delivery.md#stack-choice) | 3–18 | Use Rust and Tauri 2 for the desktop host and Svelte 5 for the interface. |
 | [Early Windows check](delivery.md#early-windows-check) | 20–28 | Use anchored browsers for implementation and complete performance qualification before milestone sign-off. |
 | [Measurement plan](delivery.md#measurement-plan) | 30–46 | Approved initial performance budgets for the owner's Windows PC. |
-| [Gaming benchmarks](delivery.md#gaming-benchmarks) | 48–76 | Measure the whole assistant beside a game as soon as each feature runs. |
-| [Delivery practice](delivery.md#delivery-practice) | 78–87 | Keep changes isolated, checks fast and release evidence tied to the shipped build. |
-| [Documentation lifecycle](delivery.md#documentation-lifecycle) | 89–94 | Keep stable guidance close to its owner and line references reproducible. |
+| [Windows process sampling](delivery.md#windows-process-sampling) | 48–62 | Compare CPU and memory on the same timeline before interpreting frame or game results. |
+| [Gaming benchmarks](delivery.md#gaming-benchmarks) | 64–92 | Measure the whole assistant beside a game as soon as each feature runs. |
+| [Delivery practice](delivery.md#delivery-practice) | 94–103 | Keep changes isolated, checks fast and release evidence tied to the shipped build. |
+| [Documentation lifecycle](delivery.md#documentation-lifecycle) | 105–110 | Keep stable guidance close to its owner and line references reproducible. |
 
 ## Svelte frontend guide
 

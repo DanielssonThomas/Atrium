@@ -34,6 +34,8 @@ Recalculate from the last activity when the timeout changes. If already overdue,
 
 Keeping weights ready grants no microphone access. In all three preferences preserve mute and device controls, keep optional wake detection independent, and prohibit continuous idle transcription, generation, GPU inference or paid connections. Release desktop-owned resources on exit without interrupting Hermes. A local timeout cannot extend a [cloud session](#spend-boundary).
 
+**Memory shown in Settings.** The Windows preview reports the change in desktop private commit across a fresh recognizer load. Other desktop allocations can affect this number. It excludes the separate WebView2 processes and OS speech services. A cached model without a fresh measurement is marked unavailable. Confirmed release means the desktop dropped its model handle. Check process counters separately for memory reclamation.
+
 ## Speech benchmark
 *Choose recognition and synthesis engines on the target Windows PC before accepting local voice.*
 
@@ -46,6 +48,8 @@ Run manually in milestone 2 on the owner's actual PC with a release build. Keep 
 5. **Selection.** Report cold samples individually and warm median and p95 over at least 30 trials per measured latency, with failed trials listed. Eliminate routes with privacy, compatibility, licensing or resource failures. Compare accuracy and listener quality before trading memory against responsiveness. Document the selected engines, timeout recommendation and regressions for owner review. Keep Balanced the default. Do not infer a winner from another product's results.
 
 Use deterministic unit tests with fake clocks and engine doubles for timer races and persistence. Real microphone, audio quality, resource recovery and gameplay require manual evidence on this PC.
+
+**Windows screening decision ([#45](https://github.com/DanielssonThomas/Atrium/issues/45)).** Keep the current recognizer, offline Windows playback and two-minute Balanced default provisional. Preserve user overrides. In an isolated CPU comparison on the target PC, both Parakeet TDT 0.6B v3 int8 and Whisper Tiny English Q5_1 matched ten synthetic commands. Parakeet had lower warm latency and higher cold load cost. Keep it as a candidate for live testing. Windows speech generated ten example replies faster than Kokoro in memory. Keep listener preference and physical interruption timing open. These alternatives were tested outside the shipped engine list. The measurements and outstanding release gates are in #45.
 
 ## Wake qualification
 *Reproducible manual trials with proposed go or no-go thresholds.*

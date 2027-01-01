@@ -6,6 +6,7 @@ export const sections = [
   ['Profiles', 'Profiles'],
   ['Context', 'Context'],
   ['Data', 'Data'],
+  ['Governance', 'Governance'],
 ] as const;
 
 export type Section = (typeof sections)[number][0];

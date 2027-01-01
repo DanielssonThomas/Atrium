@@ -74,6 +74,7 @@ fn main() {
             runtime::memory_report,
             runtime::kanban::board_check,
             runtime::connectors::inspect_connector,
+            runtime::governance::worker_governance,
             runtime::read_activity,
             runtime::forget_counts,
             loopback::start_output,

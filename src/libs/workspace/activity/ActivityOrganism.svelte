@@ -2,20 +2,22 @@
   import { onMount } from 'svelte';
   import { ButtonAtom } from '../../ui/button';
   import type { BoardCheck, Services } from '../../native';
+  import GovernanceMolecule from './GovernanceMolecule.svelte';
 
   let {
     profile,
     name,
-    request,
+    services,
   }: {
     profile: string;
     name: string;
-    request: Services['kanban'];
+    services: Pick<Services, 'kanban' | 'governance'>;
   } = $props();
 
   let check = $state<BoardCheck | null>(null);
   let preview = $state(false);
   let busy = $state(false);
+  let inspected = $state(false);
   let issue = $state('');
   let disposed = false;
   let timer: ReturnType<typeof setTimeout>;
@@ -38,7 +40,7 @@
     preview = false;
     clearTimeout(timer);
     try {
-      const next = await request(profile, action, check);
+      const next = await services.kanban(profile, action, check);
       if (disposed) return;
       check = next;
       if (next && (next.phase === 'working' || next.phase === 'checking')) {
@@ -48,6 +50,7 @@
       issue = String(error);
     } finally {
       busy = false;
+      inspected = true;
     }
   }
 
@@ -114,7 +117,9 @@
       {/if}
     {/if}
   </article>
-  <p>Coding unavailable until worker verification passes.</p>
+  {#if inspected}
+    <GovernanceMolecule {profile} request={services.governance} activity />
+  {/if}
 </section>
 
 <style>

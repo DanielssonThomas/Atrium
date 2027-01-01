@@ -49,6 +49,7 @@
             "allow-memory-report",
             "allow-board-check",
             "allow-inspect-connector",
+            "allow-worker-governance",
             "allow-read-activity",
             "allow-forget-counts",
             "allow-start-output",

@@ -21,6 +21,7 @@ fn main() {
         "memory_report",
         "board_check",
         "inspect_connector",
+        "worker_governance",
         "read_activity",
         "forget_counts",
         "start_output",

@@ -66,6 +66,7 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
     compression: vi.fn(),
     migrate: vi.fn(),
     kanban: vi.fn(),
+    governance: vi.fn(),
     server: {
       install: vi.fn(),
       cloud: vi.fn(async () => ({ state: 'signin', models: [] as string[] })),

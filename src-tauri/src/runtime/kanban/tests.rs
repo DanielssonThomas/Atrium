@@ -119,6 +119,15 @@ fn installed_kanban_check_if_requested() {
             )
             .unwrap();
         assert_eq!(done, 1);
+        let ledger = Connection::open(dir.join("governance/workers.db")).unwrap();
+        let receipt = ledger
+            .query_row(
+                "SELECT decision FROM decisions WHERE route='kanban' AND run=? AND attempt=?",
+                (&denied.operation, denied.attempt),
+                |r| r.get::<_, String>(0),
+            )
+            .unwrap();
+        assert_eq!(receipt, "unavailable");
     }
     std::fs::remove_dir_all(dir).unwrap();
 }

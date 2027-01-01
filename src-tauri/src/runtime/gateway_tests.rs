@@ -158,6 +158,24 @@ fn snapshot() -> Value {
             "launch_request":{"provider":"custom","base_url":"http://127.0.0.1:11434/v1",
                 "model":"local","toolsets":[],"safe_mode":true}}})
 }
+
+#[test]
+fn refuse_a_chat_route_that_can_inherit_worker_tools() {
+    for (field, value) in [
+        ("safe_mode", json!(false)),
+        ("toolsets", json!(["delegation"])),
+        ("follow_profile_config", json!(true)),
+    ] {
+        let mut reply = snapshot();
+        reply["info"]["launch_request"][field] = value;
+        let db = Journal::open(Path::new(":memory:")).unwrap();
+        db.bind("session", "s").unwrap();
+        let (socket, worker) = peer(vec![("session.resume", reply)]);
+        assert!(Session::attach(socket, "local", &db).is_err(), "{field}");
+        worker.join().unwrap();
+    }
+}
+
 fn turn(chunks: Arc<Mutex<Vec<String>>>) -> Turn {
     Turn {
         operation: uuid::Uuid::new_v4().to_string(),

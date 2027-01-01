@@ -15,8 +15,7 @@ export function activityLabel(session: Conversation, voice: Voice) {
   if (voice.talking) parts.push('Talking');
   if (session.phase === 'ready' && !session.snapshot?.uncertain && session.active) {
     if (state === 'thinking' && session.label !== 'Thinking' && !session.stopping) parts.push('Thinking');
-    const snapshot = session.snapshot;
-    const runs = snapshot && 'active_runs' in snapshot ? snapshot.active_runs : null;
+    const runs = session.snapshot?.active_runs;
     if (typeof runs === 'number' && runs > 0) parts.push(runs === 1 ? '1 active run' : `${runs} active runs`);
   }
   return parts.join(' · ');

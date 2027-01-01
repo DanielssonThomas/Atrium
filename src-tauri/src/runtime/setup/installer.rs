@@ -182,3 +182,25 @@ fn setup_only_resumes_its_own_partial_installation() {
     assert!(!verified(b"untrusted"));
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn installer_permission_is_scoped_to_the_main_webview() {
+    let config: serde_json::Value =
+        serde_json::from_str(include_str!("../../../tauri.conf.json")).unwrap();
+    let grants: Vec<_> = config["app"]["security"]["capabilities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|cap| {
+            cap["permissions"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|permission| permission == "allow-install-hermes")
+        })
+        .collect();
+    assert_eq!(grants.len(), 1);
+    assert_eq!(grants[0]["webviews"], serde_json::json!(["main"]));
+    assert!(grants[0]["windows"].is_null());
+    assert!(grants[0]["remote"].is_null());
+}

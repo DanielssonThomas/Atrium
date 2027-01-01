@@ -29,6 +29,7 @@
           ],
           "permissions": [
             "allow-place-views",
+            "allow-install-hermes",
             "allow-inspect-runtime",
             "allow-locate-server",
             "allow-start-server",

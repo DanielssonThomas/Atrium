@@ -1,6 +1,7 @@
 fn main() {
     let manifest = tauri_build::AppManifest::new().commands(&[
         "place_views",
+        "install_hermes",
         "inspect_runtime",
         "locate_server",
         "start_server",

@@ -3,6 +3,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 import WakeMolecule from './WakeMolecule.svelte';
 import type { WakeControls } from './controls';
+import { setup } from './testWake';
 
 let component: ReturnType<typeof mount>;
 function controls(overrides: Partial<WakeControls> = {}): WakeControls {
@@ -97,4 +98,27 @@ it('can disable wake while the detector is still starting', () => {
   show(wake);
   button('Disable wake').click();
   expect(wake.toggle).toHaveBeenCalledOnce();
+});
+
+it('updates the visible count from the first detected example and enables apply after five', async () => {
+  localStorage.clear();
+  const { wake, receive } = setup();
+  show(wake);
+  button('Calibrate').click();
+  flushSync();
+  expect(document.body.textContent).toContain('Examples: 0 / 5');
+  for (let i = 1; i <= 5; i++) {
+    await wake.sample();
+    receive();
+    await vi.waitFor(() => expect(wake.count).toBe(i));
+    flushSync();
+    expect(document.body.textContent).toContain('Examples: ' + i + ' / 5');
+  }
+  expect(button('Apply calibration').disabled).toBe(false);
+  button('Apply calibration').click();
+  flushSync();
+  expect(button('Delete calibration')).toBeDefined();
+  button('Delete calibration').click();
+  flushSync();
+  expect(wake.calibrated).toBe(false);
 });

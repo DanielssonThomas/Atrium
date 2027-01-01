@@ -6,6 +6,7 @@ fn main() {
         "configure_runtime",
         "resume_session",
         "send_turn",
+        "resolve_turn",
         "cancel_turn",
         "lab_mode",
     ]);

@@ -34,6 +34,7 @@
             "allow-configure-runtime",
             "allow-resume-session",
             "allow-send-turn",
+            "allow-resolve-turn",
             "allow-cancel-turn",
             "allow-lab-mode",
             "core:event:allow-listen",

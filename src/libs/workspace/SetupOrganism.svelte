@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ButtonAtom } from '../ui/button';
   import type { Conversation } from '../runtime';
+  import TurnReviewMolecule from './TurnReviewMolecule.svelte';
   let { session }: { session: Conversation } = $props();
   let model = $state('');
   let automatic = $state(true);
@@ -49,6 +50,10 @@
   </label>
   <label><input type="checkbox" bind:checked={automatic} /> Start the gateway if absent</label>
   <p>
+    Hermes requires a context window of at least 64,000 tokens. Atrium checks the selected model before
+    connecting.
+  </p>
+  <p>
     Connect runs the launcher above and saves this model choice locally. Hermes may download runtime
     dependencies and create files in Atrium’s data folder. It will not start at login.
   </p>
@@ -65,10 +70,13 @@
   </p>
 {/if}
 {#if session.issue}<p role="alert">{session.issue}</p>{/if}
-{#if session.snapshot?.uncertain}<p>
-    The last submission is unconfirmed. Sending is locked to prevent a duplicate. Check the original session
-    in Hermes, then reconnect to check its status.
-  </p>{/if}
+{#if session.snapshot?.uncertain}
+  <TurnReviewMolecule
+    recovery={session.snapshot.recovery}
+    disabled={busy || session.phase !== 'ready'}
+    onResolve={(key) => session.resolve(key)}
+  />
+{/if}
 <ButtonAtom disabled={busy} onclick={() => session.connect()}
   >{busy
     ? 'Connecting…'

@@ -1,11 +1,10 @@
+use super::ollama;
 use super::{journal::Journal, protocol::MISMATCH, wire::Setup, Result};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{
     env, fs,
     path::{Path, PathBuf},
-    time::Duration,
 };
 
 #[derive(Serialize, Deserialize)]
@@ -34,44 +33,10 @@ pub fn binding(db: &Journal) -> Result<Option<Binding>> {
         .map(|s| serde_json::from_str(&s).map_err(|_| MISMATCH.into()))
         .transpose()
 }
-pub fn models() -> Option<Vec<String>> {
-    // Do not probe a cloud provider, inherit a proxy, follow a redirect or load a model.
-    let config = ureq::Agent::config_builder()
-        .proxy(None)
-        .max_redirects(0)
-        .timeout_global(Some(Duration::from_secs(2)))
-        .build();
-    let mut reply = ureq::Agent::new_with_config(config)
-        .get("http://127.0.0.1:11434/api/tags")
-        .call()
-        .ok()?;
-    let json: Value = reply
-        .body_mut()
-        .with_config()
-        .limit(1024 * 1024)
-        .read_json()
-        .ok()?;
-    Some(
-        json["models"]
-            .as_array()?
-            .iter()
-            .filter(|v| v["remote_host"].is_null() && v["remote_model"].is_null())
-            .filter_map(|v| v["name"].as_str())
-            .filter(|s| {
-                !s.is_empty()
-                    && !s.contains("cloud")
-                    && s.len() <= 150
-                    && s.bytes()
-                        .all(|c| c.is_ascii_alphanumeric() || b"._-:/".contains(&c))
-            })
-            .map(str::to_owned)
-            .collect(),
-    )
-}
 pub fn inspect(db: &Journal) -> Result<Setup> {
     let saved = binding(db)?;
     let exe = saved.as_ref().map(|b| b.exe.clone()).or_else(candidate);
-    let found = models();
+    let found = ollama::models();
     Ok(Setup {
         launcher: exe.map(|p| p.to_string_lossy().into_owned()),
         automatic: saved.as_ref().is_some_and(|b| b.automatic),
@@ -85,9 +50,7 @@ pub fn configure(db: &Journal, launcher: String, model: String, automatic: bool)
     let exe = candidate()
         .filter(|p| p.to_string_lossy() == launcher)
         .ok_or(MISMATCH)?;
-    if !models().is_some_and(|m| m.contains(&model)) {
-        return Err("Start Ollama with the selected local model, then refresh.".into());
-    }
+    ollama::validate(&model)?;
     let b = Binding {
         digest: fingerprint(&exe)?,
         exe,

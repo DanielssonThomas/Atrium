@@ -108,7 +108,7 @@ impl Session {
             .collect();
         let mut uncertain = false;
         let mut pending = None;
-        let mut outcome = None;
+        let mut recovery = None;
         if let Some((id, admission)) = db.pending(&self.id)? {
             if let Some(a) = admission {
                 let r = self.socket.rpc(
@@ -121,9 +121,12 @@ impl Session {
                     "terminal" => {
                         let status = field(&r, "outcome")?;
                         db.settle(&self.id, &a, status, &r["usage"])?;
-                        outcome = Some(status.into())
                     }
                     "started" | "queued" => pending = Some(id),
+                    "unknown" => {
+                        uncertain = true;
+                        recovery = super::recovery::key(&id, &r);
+                    }
                     _ => uncertain = true,
                 }
             } else {
@@ -144,7 +147,8 @@ impl Session {
                 || !v["pending"].as_array().ok_or(MISMATCH)?.is_empty(),
             uncertain,
             decisions,
-            outcome,
+            recovery,
+            outcome: db.last_outcome(&self.id)?,
             usage: db.usage()?,
         })
     }

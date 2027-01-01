@@ -37,6 +37,7 @@ pub struct Snapshot {
     pub pending: Option<String>,
     pub running: bool,
     pub uncertain: bool,
+    pub recovery: Option<String>,
     pub decisions: u32,
     pub outcome: Option<String>,
     pub usage: Usage,

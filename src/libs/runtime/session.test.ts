@@ -9,6 +9,7 @@ const snapshot: Snapshot = {
   pending: null,
   history: [],
   uncertain: false,
+  recovery: null,
   running: false,
   decisions: 0,
   outcome: null,
@@ -27,6 +28,7 @@ function adapter() {
     configure: vi.fn(),
     clearUsage: vi.fn(async () => usage),
     resume: vi.fn(async () => snapshot),
+    resolve: vi.fn(async (_key: string) => snapshot),
     cancel: vi.fn(),
     submit: vi.fn<Runtime['submit']>(),
   };

@@ -98,6 +98,17 @@ impl Journal {
     pub fn usage(&self) -> Result<Usage> {
         measurements::report(&self.0).map_err(storage)
     }
+    pub fn last_outcome(&self, session: &str) -> Result<Option<String>> {
+        self.0
+            .query_row(
+                "SELECT outcome FROM turns WHERE session=? ORDER BY rowid DESC LIMIT 1",
+                [session],
+                |row| row.get(0),
+            )
+            .optional()
+            .map(Option::flatten)
+            .map_err(storage)
+    }
     pub fn clear_usage(&self) -> Result<Usage> {
         measurements::clear(&self.0).map_err(storage)?;
         self.usage()

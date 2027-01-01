@@ -176,6 +176,26 @@ export class Conversation {
       this.stopping = false;
     }
   }
+  async resolve(recovery: string) {
+    if (
+      this.busy ||
+      this.disposed ||
+      this.phase !== 'ready' ||
+      !this.snapshot?.uncertain ||
+      !recovery ||
+      this.snapshot.recovery !== recovery
+    )
+      return;
+    this.busy = true;
+    try {
+      const state = await this.api.resolve(recovery);
+      if (!this.disposed) this.accept(state);
+    } catch (error) {
+      this.failed(error);
+    } finally {
+      this.busy = false;
+    }
+  }
   dispose() {
     this.disposed = true;
     this.reconnect.clear();

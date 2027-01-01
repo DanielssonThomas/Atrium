@@ -64,6 +64,12 @@ fn peer(script: Vec<(&'static str, Value)>) -> (Socket, thread::JoinHandle<()>) 
             if method == "prompt.submit" {
                 assert_eq!(req["params"]["text"], "question");
             }
+            if method == "prompt.resolve_unknown" {
+                assert_eq!(
+                    req["params"],
+                    json!({"session_id":"s","admission_id":"a","execution_generation":7})
+                );
+            }
             if result.is_null() {
                 return;
             }
@@ -114,6 +120,19 @@ fn turn(chunks: Arc<Mutex<Vec<String>>>) -> Turn {
 }
 
 #[test]
+fn settled_outcome_survives_reopen_without_a_new_submission() {
+    let db = Journal::open(Path::new(":memory:")).unwrap();
+    db.bind("session", "s").unwrap();
+    db.begin("one", "s", "question").unwrap();
+    db.admit("one", "a").unwrap();
+    db.settle("s", "a", "interrupted", &json!({})).unwrap();
+    let (socket, worker) = peer(vec![("session.resume", snapshot())]);
+    let (_, state) = Session::attach(socket, "local", &db).unwrap();
+    assert_eq!(state.outcome.as_deref(), Some("interrupted"));
+    worker.join().unwrap();
+}
+
+#[test]
 fn lost_ack_never_causes_second_submit_on_reconnect() {
     let db = Journal::open(Path::new(":memory:")).unwrap();
     let (socket, worker) = peer(vec![
@@ -129,6 +148,7 @@ fn lost_ack_never_causes_second_submit_on_reconnect() {
     let (socket, worker) = peer(vec![("session.resume", snapshot())]);
     let (_, state) = Session::attach(socket, "local", &db).unwrap();
     assert!(state.uncertain);
+    assert!(state.recovery.is_none());
     assert_eq!(state.usage.settled, 0);
     worker.join().unwrap();
 }
@@ -173,6 +193,53 @@ fn replay_stream_and_settle_from_authoritative_history() {
     assert_eq!(final_view.history.len(), 2);
     assert_eq!(final_view.history[1].text, "answer");
     assert_eq!(final_view.usage.tokens, Some(130));
+}
+
+#[test]
+fn confirmed_unknown_checks_fresh_generation_and_does_not_resend() {
+    let db = Journal::open(Path::new(":memory:")).unwrap();
+    db.bind("session", "s").unwrap();
+    db.begin("one", "s", "question").unwrap();
+    db.admit("one", "a").unwrap();
+    let lost = json!({"ref":{"session_id":"s","profile_id":"scope"},"admission_id":"a",
+        "status":"unknown","authority_epoch":2,"execution_generation":7});
+    let mut stale = lost.clone();
+    stale["execution_generation"] = json!(8);
+    let mut done = lost.clone();
+    done["status"] = json!("terminal");
+    done["outcome"] = json!("interrupted");
+    for changed in [true, false] {
+        let mut script = vec![
+            ("session.resume", snapshot()),
+            ("prompt.receipt", lost.clone()),
+            (
+                "prompt.receipt",
+                if changed { stale.clone() } else { lost.clone() },
+            ),
+        ];
+        if !changed {
+            script.extend([
+                ("prompt.resolve_unknown", done.clone()),
+                ("session.detach", json!({})),
+                ("session.resume", snapshot()),
+                ("prompt.receipt", done.clone()),
+            ]);
+        }
+        let (socket, worker) = peer(script);
+        let (mut viewer, state) = Session::attach(socket, "local", &db).unwrap();
+        let token = state.recovery.unwrap();
+        let result = viewer.resolve(&db, &token);
+        if changed {
+            assert!(result.is_err());
+            assert_eq!(db.usage().unwrap().settled, 0);
+        } else {
+            let after = result.unwrap();
+            assert!(!after.uncertain);
+            assert_eq!(after.outcome.as_deref(), Some("interrupted"));
+            assert!(viewer.resolve(&db, &token).is_err());
+        }
+        worker.join().unwrap();
+    }
 }
 
 #[test]

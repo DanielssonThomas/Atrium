@@ -1,4 +1,10 @@
 {
+  "src/libs/runtime/session.svelte.ts": {
+    "owner": "Conversation lifecycle",
+    "cohesion": "Connection, submission, cancellation and explicit recovery all change the same session state and must share one exclusion boundary.",
+    "decision": "Keep these transitions together. The separate reconnect timer owns the backoff schedule and the native broker owns all receipt checks.",
+    "reviewer": "Codex integration review"
+  },
   "src/libs/workspace/WorkspaceTemplate.svelte": {
     "owner": "Workspace layout",
     "cohesion": "The drawer, canvas, corner position, composer and compact history bounds respond to the same panels.",

@@ -3,7 +3,9 @@ mod gateway_tests;
 mod journal;
 mod launch;
 mod measurements;
+mod ollama;
 mod protocol;
+mod recovery;
 mod session;
 mod setup;
 mod socket;
@@ -137,6 +139,23 @@ pub async fn send_turn(
     })
     .await
     .map_err(|_| "Check the original turn before continuing.")?
+}
+
+#[tauri::command]
+pub async fn resolve_turn(webview: Webview, recovery: String) -> Result<Snapshot> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let access = access(&webview)?;
+        let state = webview.state::<Broker>();
+        let mut slot = state.session.try_lock().map_err(|_| "Session is busy.")?;
+        let mut view = slot
+            .take()
+            .ok_or("Reconnect to review the original operation.")?;
+        let snapshot = view.resolve(&access.db, &recovery)?;
+        *slot = Some(view);
+        Ok(snapshot)
+    })
+    .await
+    .map_err(|_| "Reconnect to check the original operation.")?
 }
 
 #[tauri::command]

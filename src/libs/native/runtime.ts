@@ -7,6 +7,7 @@ export const runtime = {
   configure: (launcher: string, model: string, automatic: boolean) =>
     invoke<void>('configure_runtime', { launcher, model, automatic }),
   resume: () => invoke<Snapshot>('resume_session'),
+  resolve: (recovery: string) => invoke<Snapshot>('resolve_turn', { recovery }),
   cancel: (operation: string, recovered: boolean) => invoke<void>('cancel_turn', { operation, recovered }),
   submit(operation: string, session: string, text: string, publish: (message: Progress) => void) {
     const updates = new Channel<Progress>();

@@ -14,7 +14,9 @@ Build with the Windows prerequisites and command below. Run `atrium.exe` without
 
 Open the top-left status control to inspect local setup. To enable chat, have a compatible Windows Hermes launcher in `HERMES_HOME\bin` or `%USERPROFILE%\.hermes\bin` and a running Ollama with a local text model. Refresh, select the model and review **Connect Hermes**. This saves the launcher fingerprint and model and can start the separate gateway when absent. First contact may install Hermes dependencies. The current build pins this choice and has no in-app migration flow yet.
 
-The native broker stores operation identifiers, hashes, outcomes and reported counts in the app’s local data directory. Hermes owns conversation content in a separate home. An unconfirmed submission blocks another send. Reconnect to check the original session. Never clear the journal to retry a pending turn. Live inference, reconnect under load and performance qualification remain open.
+Choose a text model with at least 64,000 tokens of context for the supported Hermes version. Atrium checks Ollama’s model metadata, configured window and any active runner before binding or dispatch. A maximum in the model metadata cannot guarantee the window a cold runner will serve. Starting a large model may use substantial memory.
+
+The native broker stores operation identifiers, hashes, outcomes and reported counts in the app’s local data directory. Hermes owns conversation content in a separate home. Connection settings show a countdown for temporary failures. Owner and protocol mismatches require review. An unconfirmed submission blocks another send. Reconnect to check the original session. When Hermes explicitly reports a lost turn with a known admission, review possible effects in Hermes before acknowledging it in Atrium. Acknowledgment can let queued work resume. Atrium never resends that input automatically. Never clear the journal to retry a pending turn.
 
 ## Run the layout lab
 

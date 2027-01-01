@@ -1,8 +1,8 @@
 use super::{
     journal::Journal,
+    ollama,
     protocol::{check_receipt, field, MISMATCH},
     session::Session,
-    setup,
     wire::{Progress, Snapshot},
     Result,
 };
@@ -53,9 +53,7 @@ impl Session {
         if before.running || before.pending.is_some() || before.uncertain || before.decisions > 0 {
             return Err("Resolve the current operation before sending another.".into());
         }
-        if !setup::models().is_some_and(|models| models.contains(&before.model)) {
-            return Err("Local model unavailable. Restore Ollama and reconnect.".into());
-        }
+        ollama::validate(&before.model)?;
         self.submit(db, turn, stop)
     }
     pub(super) fn submit(

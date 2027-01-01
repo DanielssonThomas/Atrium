@@ -17,10 +17,7 @@ describe('lotus registration', () => {
           const u = scale * vertices[j],
             v = scale * vertices[j + 1],
             w = scale * vertices[j + 2];
-          const extent = Math.max(
-            Math.abs(x + a * u + d * v + g * w),
-            Math.abs(y + b * u + e * v + h * w),
-          );
+          const extent = Math.max(Math.abs(x + a * u + d * v + g * w), Math.abs(y + b * u + e * v + h * w));
           bound = Math.max(bound, extent / (1 - (z + c * u + f * v + k * w) / lens));
         }
         expect(bound).toBeLessThan(viewSpan(progress, 75, 0, 0));
@@ -55,13 +52,7 @@ describe('lotus registration', () => {
     expect(new Set(depths).size).toBe(23);
     expect(Math.min(...depths)).toBeLessThan(-800);
     expect(Math.max(...depths)).toBeGreaterThan(450);
-    for (const state of [
-      'visualizer',
-      'idle',
-      'talking',
-      'listening',
-      'thinking',
-    ] as EmblemState[]) {
+    for (const state of ['visualizer', 'idle', 'talking', 'listening', 'thinking'] as EmblemState[]) {
       expect(advance(0.45, state, 0.01, true)).toBe(['visualizer', 'idle'].includes(state) ? 0 : 1);
     }
   });
@@ -81,4 +72,28 @@ describe('lotus registration', () => {
     ripple.update(5, 1);
     expect(ripple.at(30)).toBe(0);
   });
+});
+
+it('contains repeated maximum bass waves at the largest center and corner placements', () => {
+  const beats = wave();
+  for (let frame = 0; frame < 64; frame++) {
+    const time = frame / 12;
+    beats.update(time, frame % 2 === 0 ? 1 : 0);
+    for (const [i, { center, vertices }] of shells.entries()) {
+      const {
+        position: [x, y, z],
+        rotation: [a, b, c, d, e, f, g, h, k],
+        scale,
+      } = pose(i, center, 0, time, beats);
+      let bound = 0;
+      for (let j = 0; j < vertices.length; j += 7) {
+        const u = scale * vertices[j],
+          v = scale * vertices[j + 1],
+          w = scale * vertices[j + 2];
+        const max = Math.max(Math.abs(x + a * u + d * v + g * w), Math.abs(y + b * u + e * v + h * w));
+        bound = Math.max(bound, max / (1 - (z + c * u + f * v + k * w) / lens));
+      }
+      for (const compact of [0, 1]) expect(bound).toBeLessThan(viewSpan(0, 100, compact, 1));
+    }
+  }
 });

@@ -12,7 +12,7 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 | [Lotus and activity](canvas.md#lotus-and-activity) | 37–54 | Motion follows real input, work and output independently. |
 | [Artwork review](canvas.md#artwork-review) | 56–61 | Preserve the approved design and motion while checking the actual rendered result. |
 | [Emblem packages](canvas.md#emblem-packages) | 63–78 | Versioned creative assets, optional authoring and safe activation. |
-| [Audio visualizer](canvas.md#audio-visualizer) | 80–87 | An optional effect on Idle that leaves the assistant available. |
+| [Audio visualizer](canvas.md#audio-visualizer) | 80–93 | An optional effect on Idle that leaves the assistant available. |
 
 ## Delivery and qualification
 

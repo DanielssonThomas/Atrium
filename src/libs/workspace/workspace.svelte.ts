@@ -43,6 +43,9 @@ export function workspace(
         !voice.recording &&
         !voice.pending &&
         !session.operation &&
+        !session.snapshot?.active_runs &&
+        session.phase !== 'connecting' &&
+        session.phase !== 'checking' &&
         !session.snapshot?.decisions &&
         !session.snapshot?.uncertain &&
         visible,

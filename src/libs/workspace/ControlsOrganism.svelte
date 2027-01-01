@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { activityLabel } from './activity';
   import { providerLabels } from './providers';
   import type { Snippet } from 'svelte';
   import { ButtonAtom } from '../ui/button';
@@ -39,7 +40,7 @@
     title="Connection settings"
   >
     <i class={{ ok: session.phase === 'ready' && session.modelAvailable }}></i>
-    <span role="status">{session.label}</span>
+    <span role="status">{activityLabel(session, voice)}</span>
     {#if session.setup?.selected}
       <span class="route" title={session.setup.selected}>
         {providerLabels[session.setup.provider]}
@@ -83,6 +84,7 @@
     z-index: 2;
   }
   [data-corner-lotus] {
+    anchor-name: --lotus;
     flex: none;
     width: var(--corner);
     height: var(--corner);
@@ -170,10 +172,11 @@
       line-height: 1.15;
       gap: 1px;
       font-size: 12px;
-      max-width: 130px;
+      max-width: 228px;
       white-space: normal;
     }
-    nav :global(.status i) {
+    nav :global(.status i),
+    nav .route {
       display: none;
     }
     nav :global(.tool) {

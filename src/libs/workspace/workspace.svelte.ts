@@ -1,3 +1,4 @@
+import { foreground } from './activity';
 import { ModelImport } from './model-import.svelte';
 import { onMount } from 'svelte';
 import { Conversation } from '../runtime';
@@ -31,15 +32,7 @@ export function workspace(
     { engine: wake, profile: id, name: profiles.current.name },
   );
   const visualizer = new Visualizer(playbackSource, id);
-  const activity = $derived(
-    voice.listening
-      ? 'listening'
-      : session.active || voice.transcribing
-        ? 'thinking'
-        : voice.talking
-          ? 'talking'
-          : null,
-  );
+  const activity = $derived(foreground(session, voice));
   function updatePlayback(visible: boolean) {
     visualizer.update(
       !activity &&

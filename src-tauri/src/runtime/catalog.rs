@@ -13,7 +13,7 @@ use std::{
     sync::{LazyLock, Mutex},
 };
 
-pub(super) fn homes() -> Vec<PathBuf> {
+pub(super) fn configured_homes() -> Vec<PathBuf> {
     let mut roots = Vec::new();
     if let Some(home) = env::var_os("HERMES_HOME")
         .map(PathBuf::from)
@@ -24,6 +24,14 @@ pub(super) fn homes() -> Vec<PathBuf> {
                 roots.push(root.to_owned())
             }
         }
+        roots.push(home);
+    }
+    roots
+}
+
+pub(super) fn homes() -> Vec<PathBuf> {
+    let mut roots = configured_homes();
+    if let Some(home) = super::setup::installer::default_home() {
         roots.push(home);
     }
     if let Some(home) = env::var_os("USERPROFILE")

@@ -28,6 +28,15 @@
     signin: 'Use your subscription through Hermes.',
     denied: 'Access denied. Review your workspace permissions in Hermes.',
   };
+  const accountStatus = $derived.by(() => {
+    const { state, models } = connection.cloud;
+    const saved = setup?.provider === 'chatgpt' && setup.selected;
+    if (saved && state === 'signin') return `Sign in again to reconnect ${saved} through Hermes.`;
+    if (state !== 'ready') return states[state];
+    if (saved && !models.includes(saved))
+      return `This account does not list ${saved}. Check your account in Hermes or choose another model.`;
+    return `${models.length} models via Hermes`;
+  });
 </script>
 
 <header>
@@ -43,13 +52,12 @@
           : 'Saved connection'
         : 'Default'} · {setup?.launcher ? 'Hermes installed' : 'Setup required'}
     </p>
+    {#if connected && setup}
+      <p>Text to {providerLabels[setup.provider]} · Audio stays on this PC</p>
+    {/if}
   </div>
   <div class="cloud">
-    <span
-      ><strong>ChatGPT</strong> · {connection.cloud.state === 'ready'
-        ? `${connection.cloud.models.length} models via Hermes`
-        : states[connection.cloud.state]}</span
-    >
+    <span><strong>ChatGPT</strong> · {accountStatus}</span>
     {#if connection.cloud.state === 'ready'}
       <ButtonAtom aria-pressed={filtered} onclick={toggleCloud}
         >{filtered ? 'Show all' : 'View ChatGPT'}</ButtonAtom

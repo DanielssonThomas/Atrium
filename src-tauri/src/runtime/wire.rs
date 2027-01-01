@@ -103,6 +103,9 @@ pub struct Subscription {
 pub struct Setup {
     pub provider: Provider,
     pub local: LocalService,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    pub available_mib: Option<u32>,
     pub min_context: u32,
     pub catalog: Vec<LocalModel>,
     pub launcher: Option<String>,

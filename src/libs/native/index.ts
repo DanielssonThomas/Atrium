@@ -7,6 +7,7 @@ import { createRuntime, readMemory, speech } from './runtime';
 export { labMode, type Runtime } from './runtime';
 export const services = {
   server: {
+    install: () => invoke<void>('install_hermes'),
     cloud: (expected: string) => invoke<Subscription>('subscription_models', { expected }),
     signIn: (expected: string) => invoke<void>('sign_in_chatgpt', { expected }),
     loaded: () => invoke<string[]>('loaded_models'),

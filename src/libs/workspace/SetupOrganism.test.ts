@@ -43,6 +43,7 @@ it('lists local files alongside live and offline tags without silently importing
     online: true,
     usage: { settled: 0, tokens: null, input: null, output: null, covered: 0 },
   };
+  Object.assign(setup, { available_mib: 512 });
   const session = {
     setup,
     phase: 'ready',
@@ -53,6 +54,7 @@ it('lists local files alongside live and offline tags without silently importing
     connect: vi.fn(async () => {}),
   } as unknown as Conversation;
   const server = {
+    install: vi.fn(),
     cloud: vi.fn(async () => ({ state: 'signin', models: [] as string[] })),
     signIn: vi.fn(),
     loaded: vi.fn(async () => [] as string[]),
@@ -97,6 +99,8 @@ it('lists local files alongside live and offline tags without silently importing
     filter('');
     click('larger');
     await tick();
+    expect(target.querySelector('article')?.textContent).toContain('512 MiB');
+    expect(target.querySelector('article')?.textContent).toContain('smaller model');
     expect(server.register).not.toHaveBeenCalled();
     expect(target.textContent).toContain('Stop Ollama');
     click('Register in Ollama');

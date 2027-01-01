@@ -1,7 +1,7 @@
 import type { Recognizer } from '../native';
 
 export type VoiceEngine = {
-  prepare(recognizer: Recognizer): Promise<void>;
+  prepare(recognizer: Recognizer): Promise<number | null | void>;
   transcribe(samples: number[], recognizer: Recognizer): Promise<string>;
   release(): Promise<void>;
 };
@@ -26,6 +26,7 @@ export class Resources {
   mode = $state<Mode>('Balanced');
   seconds = $state(defaultSeconds);
   state = $state('Released');
+  loadBytes = $state<number | null>(null);
   lastRelease = $state('');
   saved = $state(true);
   private busy = $state(false);
@@ -115,10 +116,11 @@ export class Resources {
     return this.enqueue(async () => {
       if (this.disposed || (!this.busy && this.mode !== 'Responsive')) return;
       if (this.state !== 'Ready' || this.loaded !== this.recognizer) {
+        this.loadBytes = null;
         this.state = 'Loading';
         try {
           const choice = this.recognizer;
-          await this.engine.prepare(choice);
+          this.loadBytes = (await this.engine.prepare(choice)) ?? null;
           this.loaded = choice;
           this.state = 'Ready';
         } catch {
@@ -153,6 +155,7 @@ export class Resources {
       try {
         await this.engine.release();
         this.loaded = undefined;
+        this.loadBytes = null;
         this.state = 'Released';
         this.lastRelease = 'Confirmed';
       } catch {

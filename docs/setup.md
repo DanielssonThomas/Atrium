@@ -29,6 +29,14 @@ Validate compatibility and show identity, permissions and diff in Settings. Prev
 4. **Verify and activate.** Compare the staged records with the approved selection. Check persona, recall, relationship accuracy, exclusions, [mode continuity](#switching-modes-and-profiles) and isolation from other assistants. Show mismatches and unsupported items. Block activation on failed checks. Require the owner's separate review and explicit selection of the verified candidate.
 5. **Recover.** Cancellation or failure leaves the active binding and sources unchanged. Keep partial candidates inactive. After activation, offer return to the previous binding without deleting either profile, transferring pending approvals or restarting work. Qualify the entire flow first with synthetic sources, including changes after preview and interruption during import.
 
+### Local notebook export
+
+In **Settings → Profiles → Migrate notebook**, select a single sanitized JSON export (64 KiB maximum). Its `identity` is a schema 1 presentation package. Its `notebook` is an array of up to 256 objects containing only `kind` and `text`. Use a short, single-line statement per item (up to 240 characters). A `preference` goes to the private local Hermes USER.md. A `fact`, sourced `relationship` or `convention` goes to MEMORY.md. Supply direction and evidence in the text of each relationship. The importer does no inference. Never supply secrets or a raw vault. Protective filtering cannot recognize arbitrary sensitive prose.
+
+After approving the selection, reselect the export. WebView2 may retain an older snapshot of an open file. Atrium compares fresh contents and verifies the entire inactive directory against the approved records, including a revision receipt with source row numbers. If interrupted, repeat the same review from the same owner to resume. Activation requires owner comparison of the presentation, facts and relationships, another source selection and another read-back. The comparison measures stored text and exclusions. Qualify actual conversational recall separately. Personal records remain outside the exported package. Local preference sharing stays off until explicitly enabled.
+
+A mode can pin the connected model with `"route": {"model":"example"}`. Selecting it requires that exact model in Connection. A pin cannot silently change provider, effort, consent or billing. Unsupported overrides fail validation. Use **Emblem size** under Profiles to open the shared Appearance controls for this assistant.
+
 ## Switching modes and profiles
 *Change how one assistant responds while preserving its conversation, memory and work.*
 

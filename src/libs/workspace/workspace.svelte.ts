@@ -15,9 +15,11 @@ export function workspace(
   gate: AudioGate,
 ) {
   const id = profiles.current.id;
-  const session = new Conversation(
+  const session: Conversation = new Conversation(
     createRuntime(id, () => {
       if (profiles.current.id !== id) throw new Error('Assistant changed before submission.');
+      if (profiles.mode?.route && profiles.mode.route.model !== session.snapshot?.model)
+        throw new Error('Choose a compatible mode or reconnect the required model.');
       return (profiles.mode ?? profiles.current).guidance;
     }),
   );

@@ -11,13 +11,14 @@ export interface Style {
 export interface Mode extends Style {
   id: string;
   name: string;
+  route?: { model: string };
 }
 
 export interface Identity extends Style {
   schema: 1;
   version: number;
   name: string;
-  modes: (Pick<Mode, 'id' | 'name'> & Partial<Style>)[];
+  modes: (Pick<Mode, 'id' | 'name' | 'route'> & Partial<Style>)[];
 }
 
 export interface Profile extends Identity {
@@ -54,9 +55,27 @@ function label(value: unknown): asserts value is string {
     typeof value === 'string' &&
       value.trim() &&
       value.length <= 48 &&
+      !protectedText(value) &&
       /^[\p{L}\p{M}\p{N} ._'’()-]+$/u.test(value),
     'Use a short name with letters, numbers and simple punctuation.',
   );
+}
+
+export function protectedText(value: string) {
+  return /(?:^|\s)\/|:\/\/|\b(?:token|secret|password|bearer|credential|api.key|private.key|authorization|cookie|oauth|ssh|sudo|system.prompt|powershell|cmd.exe|hooks?|executable|ignore.previous|override.instructions)\b|(?:sk-|gh[pousr]_|AKIA|eyJ)[\w.-]{8,}|[A-Za-z0-9_=-]{32,}/i.test(
+    value,
+  );
+}
+
+export function visible(pearl: string, silver: string) {
+  // At least one of the two decorative layers must contrast against the canvas.
+  return [pearl, silver].some((color) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = Number.parseInt(color.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b >= 0.08;
+  });
 }
 
 const styleKeys = ['pearl', 'silver', 'finish', 'guidance'];
@@ -65,6 +84,10 @@ export function validateStyle(value: Record<string, unknown>) {
     const color = value[key];
     requireValid(typeof color === 'string' && /^#[a-f0-9]{6}$/i.test(color), 'Use six-digit hex colors.');
   }
+  requireValid(
+    visible(String(value.pearl), String(value.silver)),
+    'Increase petal or rim contrast with the canvas.',
+  );
   const { finish, guidance } = value;
   requireValid(finish === 'satin' || finish === 'matte' || finish === 'polished', 'Unknown finish.');
   requireValid(
@@ -72,7 +95,7 @@ export function validateStyle(value: Record<string, unknown>) {
       guidance.length <= 2000 &&
       !containsReference(guidance) &&
       !/[<>\\\p{Cc}]/u.test(guidance.replace(/[\n\r\t]/g, '')) &&
-      !/(?:^|\s)\/|:\/\/|\b(?:token|secret|password|bearer|api.key)\s*[:= ]/i.test(guidance),
+      !protectedText(guidance),
     'Use plain style guidance up to 2,000 characters. Omit Hermes references, links, paths, credentials and markup.',
   );
 }
@@ -97,13 +120,23 @@ export function validateIdentity(value: unknown): asserts value is Identity {
   const ids = new Set<string>();
   const names = new Set<string>();
   for (const mode of value.modes) {
-    fields(mode, ['id', 'name', ...styleKeys]);
+    fields(mode, ['id', 'name', 'route', ...styleKeys]);
+    if (mode.route !== undefined) {
+      fields(mode.route, ['model']);
+      requireValid(
+        typeof mode.route.model === 'string' &&
+          /^[\w][\w.:-]{0,95}$/.test(mode.route.model) &&
+          !protectedText(mode.route.model),
+        'Use a model name without credentials, paths or instructions.',
+      );
+    }
     label(mode.name);
     const name = mode.name.trim().toLowerCase();
     requireValid(
       typeof mode.id === 'string' &&
         /^[a-z][a-z0-9-]{0,47}$/.test(mode.id) &&
         mode.id !== 'constructor' &&
+        (/^mode-[a-f0-9-]{36}$/.test(mode.id) || !protectedText(mode.id)) &&
         !ids.has(mode.id) &&
         !names.has(name),
       'Use unique mode names and lowercase mode IDs.',

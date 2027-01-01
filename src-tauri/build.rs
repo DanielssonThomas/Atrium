@@ -44,6 +44,7 @@ fn main() {
         "read_skills",
         "restart_session",
         "compression_policy",
+        "stage_profile",
         "send_turn",
         "resolve_turn",
         "cancel_turn",

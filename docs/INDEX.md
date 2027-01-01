@@ -87,12 +87,12 @@ Start with [owner decisions](plan.md#owner-decisions). Ranges are inclusive. Run
 |---|---:|---|
 | [Guided first run](setup.md#guided-first-run) | 3–10 | Automate discovery, approved provisioning and attachment without requiring a terminal. |
 | [Identity packages](setup.md#identity-packages) | 12–21 | Keep presentation, personality and profile authority independently replaceable. |
-| [Selective migration](setup.md#selective-migration) | 23–30 | Review exactly what will move before creating a private candidate, then verify it before activation. |
-| [Switching modes and profiles](setup.md#switching-modes-and-profiles) | 32–43 | Change how one assistant responds while preserving its conversation, memory and work. |
-| [Profile appearance](setup.md#profile-appearance) | 45–60 | Customize colors and finishes for one assistant or mode without changing its artwork or other profiles. |
-| [Emblem size](setup.md#emblem-size) | 62–67 | Preview independent center and corner sizes against the current window. |
-| [Routes and connections](setup.md#routes-and-connections) | 69–92 | Discover capabilities without treating configuration as authorization. |
-| [Composer and continuity](setup.md#composer-and-continuity) | 94–117 | Preserve native commands, attachments and deliberate context boundaries. |
+| [Selective migration](setup.md#selective-migration) | 23–38 | Review exactly what will move before creating a private candidate, then verify it before activation. |
+| [Switching modes and profiles](setup.md#switching-modes-and-profiles) | 40–51 | Change how one assistant responds while preserving its conversation, memory and work. |
+| [Profile appearance](setup.md#profile-appearance) | 53–68 | Customize colors and finishes for one assistant or mode without changing its artwork or other profiles. |
+| [Emblem size](setup.md#emblem-size) | 70–75 | Preview independent center and corner sizes against the current window. |
+| [Routes and connections](setup.md#routes-and-connections) | 77–100 | Discover capabilities without treating configuration as authorization. |
+| [Composer and continuity](setup.md#composer-and-continuity) | 102–125 | Preserve native commands, attachments and deliberate context boundaries. |
 
 ## Statistics
 

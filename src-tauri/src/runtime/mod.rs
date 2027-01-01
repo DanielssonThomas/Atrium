@@ -10,6 +10,7 @@ mod launch;
 pub mod local;
 mod measurements;
 mod memory;
+pub mod migration;
 mod ollama;
 mod protocol;
 mod recovery;

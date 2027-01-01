@@ -64,6 +64,7 @@ it('keeps one live session across mode changes, isolates drafts and retains mute
   const services: Services = {
     connector,
     compression: vi.fn(),
+    migrate: vi.fn(),
     kanban: vi.fn(),
     server: {
       install: vi.fn(),

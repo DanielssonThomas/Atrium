@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PackageInputMolecule from './PackageInputMolecule.svelte';
   import { ButtonAtom } from '../ui/button';
   import { defaults, preview, style, type Identity, type Mode } from './identity';
   import type { Profiles } from './profiles.svelte';
@@ -6,9 +7,17 @@
   import StyleMolecule from './StyleMolecule.svelte';
   import IdentityPreviewMolecule from './IdentityPreviewMolecule.svelte';
 
-  let { profiles }: { profiles: Profiles } = $props();
+  import type { Services } from '../native';
+  import MigrationMolecule from './migration/MigrationMolecule.svelte';
+  let {
+    profiles,
+    migrate,
+    model,
+    appearance,
+  }: { profiles: Profiles; migrate?: Services['migrate']; model?: string; appearance?: () => void } =
+    $props();
   let selected = $state('');
-  let page = $state<'new' | 'import' | 'edit' | 'list'>('list');
+  let page = $state<'new' | 'import' | 'edit' | 'list' | 'migrate'>('list');
   function blank(): Omit<Identity, 'modes'> & { modes: Mode[] } {
     return { schema: 1, version: 1, name: '', modes: [], guidance: '', ...defaults };
   }
@@ -73,10 +82,19 @@
 <section>
   {#if profiles.problem}
     <p role="alert">{profiles.problem}</p>
+  {:else if page === 'migrate'}
+    <MigrationMolecule {profiles} {migrate} {close} />
   {:else if page === 'list'}
-    <SelectionMolecule {profiles} bind:selected {attempt} edit={() => begin(true)} />
+    <SelectionMolecule {profiles} {model} bind:selected {attempt} edit={() => begin(true)} />
     <div>
+      {#if appearance}<ButtonAtom onclick={appearance}>Emblem size</ButtonAtom>{/if}
       <ButtonAtom onclick={() => begin(false)}>New profile</ButtonAtom>
+      <ButtonAtom
+        onclick={() => {
+          close();
+          page = 'migrate';
+        }}>Migrate notebook</ButtonAtom
+      >
       <ButtonAtom
         onclick={() => {
           close();
@@ -92,23 +110,7 @@
           Use a nickname and style preferences only. Leave out personal details, secrets and file locations.
         </p>{/if}
       {#if page === 'import'}
-        <label
-          >Open a local package
-          <input
-            type="file"
-            accept=".json,application/json"
-            disabled={reading}
-            onchange={(e) => {
-              const file = e.currentTarget.files?.[0];
-              if (file) void reviewFile(file);
-              e.currentTarget.value = '';
-            }}
-          />
-        </label>
-        <label
-          >Or paste a presentation package
-          <textarea rows="8" maxlength="65536" bind:value={json} placeholder="Paste schema 1 JSON"></textarea>
-        </label>
+        <PackageInputMolecule {reading} {reviewFile} bind:json />
       {:else}
         {#if page === 'new'}
           <label>Profile name <input maxlength="48" bind:value={draft.name} /></label>
@@ -172,8 +174,7 @@
     gap: 6px;
     margin: 12px 0;
   }
-  input,
-  textarea {
+  input {
     width: 100%;
     min-width: 0;
     font: inherit;

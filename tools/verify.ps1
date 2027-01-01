@@ -3,6 +3,15 @@
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
+    # Generate speech bindings for the target Windows ABI.
+    if (-not $env:LIBCLANG_PATH -and (Test-Path "$env:ProgramFiles\LLVM\bin\libclang.dll")) {
+        $env:LIBCLANG_PATH = "$env:ProgramFiles\LLVM\bin"
+    }
+    if (-not (Get-Command cmake -ErrorAction SilentlyContinue)) {
+        $vs = Get-Item "${env:ProgramFiles}\Microsoft Visual Studio\*\*\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $vs) { throw 'Install CMake or the Visual Studio C++ CMake tools.' }
+        $env:PATH = "$($vs.DirectoryName);$env:PATH"
+    }
     $manifest = 'src-tauri/Cargo.toml'
     node tools/docs.mjs --check &&
         node --test tools/architecture/*.test.mjs &&

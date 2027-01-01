@@ -1,0 +1,42 @@
+import { onMount } from 'svelte';
+import { Conversation } from '../runtime';
+import type { Services } from '../native';
+import type { Profiles } from '../profiles';
+import { Voice, type AudioGate } from '../voice';
+import { Visualizer } from '../visualizer';
+
+// A profile owns one view of its independent gateway. Modes only change presentation and guidance.
+export function workspace(
+  profiles: Profiles,
+  drafts: Map<string, string>,
+  { createRuntime, playbackSource, speech }: Services,
+  gate: AudioGate,
+) {
+  const id = profiles.current.id;
+  const session = new Conversation(
+    createRuntime(id, () => {
+      if (profiles.current.id !== id) throw new Error('Assistant changed before submission.');
+      return (profiles.mode ?? profiles.current).guidance;
+    }),
+  );
+  session.draft = drafts.get(id) ?? '';
+  const voice = new Voice(
+    speech,
+    (text) => {
+      if (profiles.current.id === id)
+        session.draft += (session.draft && !/\s$/.test(session.draft) ? ' ' : '') + text;
+    },
+    gate,
+  );
+  const visualizer = new Visualizer(playbackSource, id);
+  onMount(() => {
+    void session.connect();
+    return () => {
+      drafts.set(id, session.draft);
+      visualizer.dispose();
+      voice.dispose();
+      session.dispose();
+    };
+  });
+  return { id, session, voice, visualizer };
+}

@@ -1,7 +1,17 @@
 <script lang="ts">
   import { ComposerOrganism } from '../composer';
   import { EmblemOrganism } from '../emblem';
-  import type { Conversation } from '../runtime';
+  import { untrack } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
+  const reduced = new MediaQuery('(prefers-reduced-motion: reduce)');
+  let visible = $state(!document.hidden);
+  import { VoiceOrganism, type AudioGate } from '../voice';
+  import { VisualizerMolecule } from '../visualizer';
+  import { ProfilesOrganism, type Profiles } from '../profiles';
+  import { MemoryOrganism } from '../memory';
+  import type { Services } from '../native';
+  import { workspace } from './workspace.svelte';
+  import DrawerMolecule from './DrawerMolecule.svelte';
   import { ButtonAtom } from '../ui/button';
   import AppearanceOrganism from './AppearanceOrganism.svelte';
   import ControlsOrganism from './ControlsOrganism.svelte';
@@ -9,16 +19,57 @@
   import HistoryOrganism from './HistoryOrganism.svelte';
   import StatisticsOrganism from './StatisticsOrganism.svelte';
   import { Appearance } from './appearance.svelte';
-  import type { Panel } from './panels';
+  import { commands, navigate, type Panel } from './panels';
+  import { ContextOrganism } from '../context';
 
-  let { session }: { session: Conversation } = $props();
+  let {
+    profiles,
+    drafts,
+    services,
+    gate,
+  }: { profiles: Profiles; drafts: Map<string, string>; services: Services; gate: AudioGate } = $props();
+  const { id, session, voice, visualizer } = untrack(() => workspace(profiles, drafts, services, gate));
+  const style = $derived(profiles.mode ?? profiles.current);
+  const assistant = $derived(profiles.current.name + (profiles.mode ? ' · ' + profiles.mode.name : ''));
+  const latest = $derived(
+    session.snapshot?.history
+      .slice()
+      .reverse()
+      .find((line) => line.role === 'assistant')?.text ?? '',
+  );
   let panel = $state<Panel>(null);
-  const look = new Appearance();
+  const look = new Appearance(id);
   const preview = $derived(panel === 'Appearance');
   const compact = $derived(panel === 'History' || (preview && look.compact));
   const drawer = $derived(!!panel && panel !== 'History');
+  const activity = $derived(
+    voice.listening
+      ? 'listening'
+      : session.active || voice.transcribing
+        ? 'thinking'
+        : voice.talking
+          ? 'talking'
+          : null,
+  );
   const mode = $derived(
-    preview ? look.preview : session.active ? 'thinking' : look.values.visualizer ? 'visualizer' : 'idle',
+    activity ??
+      (preview ? look.preview : visualizer.active || look.values.visualizer ? 'visualizer' : 'idle'),
+  );
+  const bands = $derived(visualizer.active ? visualizer.bands : undefined);
+  $effect(() =>
+    visualizer.update(
+      !activity &&
+        !preview &&
+        !voice.muted &&
+        !voice.speaking &&
+        !voice.recording &&
+        !voice.pending &&
+        !session.operation &&
+        !session.snapshot?.decisions &&
+        !session.snapshot?.uncertain &&
+        visible &&
+        !reduced.current,
+    ),
   );
   function toggle(target: Panel) {
     if (preview) look.exit();
@@ -28,31 +79,57 @@
     if (!session.canSend) return;
     toggle(null);
     panel = 'History';
-    void session.send(text);
+    void session.send(text).then(voice.reader());
   }
 </script>
 
+<svelte:document
+  onvisibilitychange={() => {
+    visible = !document.hidden;
+    if (visible) session.wake();
+    else if (voice.recording || voice.pending) voice.stop();
+  }}
+/>
 <svelte:window
+  ononline={() => session.wake()}
+  onfocus={() => session.wake()}
   onkeydown={(e) => {
-    if (e.key === 'Escape') toggle(null);
+    if (e.defaultPrevented) return;
+    if (e.key === 'Escape') {
+      if (voice.recording || voice.pending || voice.speaking || voice.transcribing) voice.stop();
+      else toggle(null);
+    }
+    if (!e.repeat && e.altKey && e.code === 'KeyV' && !preview) {
+      e.preventDefault();
+      voice.toggle();
+    }
   }}
 />
 <main style:--corner={`${look.values.corner}px`}>
-  <ControlsOrganism {session} {panel} {toggle} />
+  <ControlsOrganism {assistant} {voice} {session} {panel} {toggle} />
   <div class={['stage', { drawer }]}>
-    <div class={['emblem', { compact }]}>
+    <button
+      type="button"
+      class={['emblem', { compact }]}
+      disabled={preview || voice.muted || voice.transcribing}
+      onclick={() => voice.toggle()}
+      aria-label={voice.recording ? 'Finish dictation' : 'Dictate a message'}
+      title="Dictate · Alt+V"
+    >
       <EmblemOrganism
         state={mode}
         {compact}
         size={look.values.center}
-        pearl={look.values.pearl}
-        silver={look.values.silver}
-        level={look.level}
-        bass={look.bass}
+        pearl={id === 'atrium' ? look.values.pearl : style.pearl}
+        silver={id === 'atrium' ? look.values.silver : style.silver}
+        finish={style.finish}
+        {bands}
+        level={voice.talking ? 0.65 : preview ? look.level : 0}
+        bass={bands?.[0] ?? (preview ? look.bass : 0)}
       />
-    </div>
+    </button>
     {#if panel === 'History'}
-      <HistoryOrganism {session} />
+      <HistoryOrganism {session} assistant={profiles.current.name} />
     {:else if preview}
       <span class="caption"
         >Preview · {look.preview === 'visualizer' ? 'Audio visualizer' : look.preview}</span
@@ -62,31 +139,71 @@
         <ButtonAtom onclick={() => toggle('Connection')}>Review connection</ButtonAtom>
       </div>
     {/if}
-    {#if !preview}
-      <div class="compose">
-        <ComposerOrganism bind:draft={session.draft} disabled={!session.canSend} onSubmit={submit} />
-        {#if session.draft && !session.canSend && !session.operation}
-          <ButtonAtom class="hint" onclick={() => toggle('Connection')}>Review setup to send</ButtonAtom>
-        {:else if session.snapshot}
-          <small>{session.snapshot.model}</small>
-        {/if}
-      </div>
-    {/if}
+    <div class="compose" hidden={preview}>
+      <ComposerOrganism
+        {commands}
+        accepted={session.accepted}
+        onCommand={(name, args) =>
+          navigate(name, args, (target) => {
+            if (panel !== target) toggle(target);
+          })}
+        assistant={profiles.current.name}
+        bind:draft={session.draft}
+        disabled={!session.canSend}
+        onSubmit={submit}
+      />
+      {#if voice.pending || voice.recording || voice.transcribing || voice.speaking || (voice.message && !session.draft)}
+        <small role="status"
+          >{voice.recording
+            ? 'Recording · Alt+V to finish · Esc to discard'
+            : voice.transcribing
+              ? 'Transcribing locally…'
+              : voice.pending
+                ? 'Waiting for microphone…'
+                : voice.speaking
+                  ? 'Speaking · Esc to stop'
+                  : voice.message}</small
+        >
+      {:else if session.draft && !session.canSend && !session.operation}
+        <ButtonAtom class="hint" onclick={() => toggle('Connection')}>Review setup to send</ButtonAtom>
+      {:else if session.snapshot}
+        <small>{session.snapshot.model}</small>
+      {/if}
+    </div>
   </div>
   {#if drawer}
-    <aside aria-label={panel ?? 'Settings'}>
-      <header>
-        <h2>{panel}</h2>
-        <ButtonAtom aria-label="Close panel" onclick={() => toggle(null)}>×</ButtonAtom>
-      </header>
+    <DrawerMolecule title={panel ?? 'Settings'} close={() => toggle(null)}>
       {#if preview}
-        <AppearanceOrganism {look} />
+        <AppearanceOrganism {look} builtin={id === 'atrium'} />
+        <VisualizerMolecule {visualizer} />
+      {:else if panel === 'Profiles'}
+        <ProfilesOrganism {profiles} />
+      {:else if panel === 'Context'}
+        <ContextOrganism
+          profile={profiles.current.name}
+          session={session.snapshot?.session ?? ''}
+          busy={!session.canSend}
+          tokens={session.snapshot?.context.tokens ?? null}
+          limit={session.snapshot?.context.limit ?? null}
+          source={session.snapshot?.context.source ?? null}
+          hasDraft={!!session.draft}
+          restart={(id) => session.restart(id)}
+        />
+      {:else if panel === 'Voice'}
+        <VoiceOrganism {voice} {latest} />
+      {:else if panel === 'Memory'}
+        <MemoryOrganism
+          profile={profiles.current.name}
+          history={session.snapshot?.history}
+          read={() => services.readMemory(id)}
+          forget={() => services.forgetCounts(id)}
+        />
       {:else if panel === 'Connection'}
         <SetupOrganism {session} />
       {:else}
         <StatisticsOrganism {session} />
       {/if}
-    </aside>
+    </DrawerMolecule>
   {/if}
 </main>
 
@@ -107,6 +224,14 @@
     right: var(--side);
   }
   .emblem {
+    display: block;
+    height: auto;
+    opacity: 1;
+    padding: 0;
+    border: none;
+    background: none;
+    border-radius: 50%;
+    cursor: pointer;
     position: absolute;
     top: 46%;
     left: 50%;
@@ -117,6 +242,9 @@
       width 0.6s ease,
       top 0.6s ease,
       left 0.6s ease;
+  }
+  .emblem:disabled {
+    cursor: default;
   }
   .compact {
     top: calc(68px + var(--corner) / 2);
@@ -153,47 +281,6 @@
     border: 0;
     text-decoration: underline;
     cursor: pointer;
-  }
-  aside {
-    position: absolute;
-    inset: 78px 16px 16px auto;
-    width: calc(var(--side) - 16px);
-    background: #232429ed;
-    border: 1px solid #ffffff19;
-    border-radius: 24px;
-    padding: 22px;
-    overflow: auto;
-    scrollbar-width: thin;
-  }
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  h2 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 500;
-    letter-spacing: -0.03em;
-  }
-  aside :global(h3) {
-    font-size: 15px;
-    margin-top: 24px;
-    font-weight: 600;
-  }
-  aside :global(p) {
-    line-height: 1.55;
-    color: var(--muted);
-    font-size: 14px;
-  }
-  aside :global(button) {
-    border-radius: 18px;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  header :global(button) {
-    font-size: 20px;
-    width: 36px;
   }
   @media (prefers-reduced-motion: reduce) {
     .stage,

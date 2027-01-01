@@ -10,7 +10,15 @@ Atrium is a voice-first desktop home for a [Hermes](https://hermesagent.com/docs
 
 ## Open the desktop
 
-Build with the Windows prerequisites and command below. Run `atrium.exe` without arguments. The droplet opens Appearance, including 75% center size, a 64 px corner view and five motion previews. Talking and bass previews use sample signals. The workspace does not capture your microphone or desktop audio.
+Build with the Windows prerequisites and command below. Run `atrium.exe` without arguments. Select the assistant name to review or create a local profile. Each profile gets a separate Hermes home, journal and draft. Changing modes within a profile keeps the current conversation and applies the new style to future turns. Presentation packages contain plain text, colors and material settings. Review them before installing. The built-in profile uses pearl white and silver.
+
+Type `/` to see workspace commands. The plus button stages local UTF-8 text files for review. Sending includes the selected contents in the message, subject to a combined 64 KiB limit. `/clear` opens Context and requires confirmation. Starting fresh changes the foreground session without deleting its predecessor.
+
+Memory shows readable Hermes notes, preferences and current history. Opening Memory saves the latest observed entry counts for each UTC day when a source is available. The growth timeline stores no entry text. Clear those counts in Memory. Statistics and Memory both show daily activity from retained receipts, with aggregate CSV export. Missing days and incomplete token counts remain unknown. Use Statistics to clear the profile’s usage totals.
+
+Select **Voice** for input, playback and recognition settings. Select the lotus or press Alt+V to start and finish a recording, up to 30 seconds. Escape discards it. Local dictation adds an editable draft. Read latest uses a local system voice. The default Balanced setting releases idle recognition after 120 seconds. To enable English CPU recognition, put [the pinned tiny.en weights](https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-tiny.en.bin) in `models/ggml-tiny.en.bin` beside the executable. The native engine verifies the file before loading. See the [Whisper license](https://github.com/openai/whisper/blob/main/LICENSE).
+
+The droplet opens Appearance, including 75% center size, a 64 px corner view and five motion previews. Previews use sample signals. Optional playback analysis starts only after opting in and returning to idle. It analyzes the Windows default playback mix locally, including other apps. It stops during microphone use, speech, work, mute, reduced motion or when hidden. It starts off each launch. Wake detection and cloud voice remain unavailable.
 
 Open the top-left status control to inspect local setup. To enable chat, have a compatible Windows Hermes launcher in `HERMES_HOME\bin` or `%USERPROFILE%\.hermes\bin` and a running Ollama with a local text model. Refresh, select the model and review **Connect Hermes**. This saves the launcher fingerprint and model and can start the separate gateway when absent. First contact may install Hermes dependencies. The current build pins this choice and has no in-app migration flow yet.
 
@@ -20,7 +28,7 @@ The native broker stores operation identifiers, hashes, outcomes and reported co
 
 ## Run the layout lab
 
-Use Windows x64, WebView2, Visual Studio C++ build tools and Windows SDK, stable Rust MSVC with Clippy and rustfmt, Node 22.14 or newer with npm, and PowerShell 7. From the repository root run `npm ci`, then `npm run verify`. The latter runs documentation checks, lint, type checks, unit tests and the release build. Open `src-tauri/target/release/atrium.exe --lab` or the equivalent release folder under `CARGO_TARGET_DIR`.
+Use Windows x64, WebView2, Visual Studio C++ build tools with CMake and Windows SDK, LLVM with libclang, stable Rust MSVC with Clippy and rustfmt, Node 22.14 or newer with npm, and PowerShell 7. Set `LIBCLANG_PATH` to the directory containing `libclang.dll` for nonstandard LLVM locations. From the repository root run `npm ci`, then `npm run verify`. The latter runs documentation checks, lint, type checks, unit tests and the release build. Open `src-tauri/target/release/atrium.exe --lab` or the equivalent release folder under `CARGO_TARGET_DIR`.
 
 Start with the empty shell. Choose **Show views**, put different markers in each browser and scroll. **Anchored** is the default. Grow either view, interrupt with F6 and check F7, hide, restore and full view. For the overlap comparison, select **Overlap**, swap the front browser and move the local card with the footer slider. Record [manual results and limitations](docs/delivery.md#early-windows-check) before milestone sign-off.
 

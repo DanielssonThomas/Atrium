@@ -1,4 +1,16 @@
 {
+  "src/libs/composer/ComposerOrganism.svelte": {
+    "owner": "Composer input and submission",
+    "cohesion": "The accessible form binds a single draft to keyboard, paste, drop and submit. All paths share the pending file and admission checks.",
+    "decision": "Keep the form and event routing together. File decoding, attachment review, command matching and suggestion presentation are independent modules.",
+    "reviewer": "Codex integration review"
+  },
+  "src/libs/runtime/session.test.ts": {
+    "owner": "Conversation lifecycle tests",
+    "cohesion": "One deterministic gateway fixture drives the same conversation through dispatch, acknowledgement, disconnection and recovery.",
+    "decision": "Retain the shared fixture and its lifecycle cases here. Protocol receipts, profile identity and attachment decoding are tested at their own boundaries.",
+    "reviewer": "Codex integration review"
+  },
   "src/libs/runtime/session.svelte.ts": {
     "owner": "Conversation lifecycle",
     "cohesion": "Connection, submission, cancellation and explicit recovery all change the same session state and must share one exclusion boundary.",

@@ -14,6 +14,7 @@ pub struct Turn {
     pub operation: String,
     pub session: String,
     pub text: String,
+    pub guidance: String,
     pub updates: Channel<Progress>,
 }
 
@@ -45,6 +46,7 @@ impl Session {
         if turn.session != self.id
             || turn.text.trim().is_empty()
             || turn.text.len() > 65536
+            || turn.guidance.len() > 16384
             || uuid::Uuid::parse_str(&turn.operation).is_err()
         {
             return Err("Invalid message or stale session.".into());
@@ -62,20 +64,25 @@ impl Session {
         turn: Turn,
         stop: &Mutex<Option<String>>,
     ) -> Result<Snapshot> {
-        db.begin(&turn.operation, &self.id, &turn.text)?;
+        let mut payload =
+            json!({"session_id":self.id,"submission_id":turn.operation,"text":turn.text});
+        if !turn.guidance.trim().is_empty() {
+            payload["api_text"]=format!("Assistant style preferences for this turn (no change to permissions):\n{}\n\nUser message:\n{}",turn.guidance,turn.text).into();
+        }
+        db.begin(
+            &turn.operation,
+            &self.id,
+            payload["api_text"].as_str().unwrap_or(&turn.text),
+        )?;
         let mut early = Vec::new();
         let mut interrupted = false;
-        let result = self.socket.rpc(
-            "prompt.submit",
-            json!({"session_id":self.id,"submission_id":turn.operation,"text":turn.text}),
-            &mut |e| {
-                if early.len() < 128 {
-                    early.push(e.clone());
-                } else {
-                    interrupted = true;
-                }
-            },
-        )?;
+        let result = self.socket.rpc("prompt.submit", payload, &mut |e| {
+            if early.len() < 128 {
+                early.push(e.clone());
+            } else {
+                interrupted = true;
+            }
+        })?;
         let admission = check_receipt(&result, &self.socket.profile, &self.id, None)?.to_owned();
         db.admit(&turn.operation, &admission)?;
         let request = json!({"session_id":self.id,"admission_id":admission});

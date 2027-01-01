@@ -1,8 +1,7 @@
 import type { EmblemState } from '../emblem';
 
-const key = 'atrium.appearance.v1';
 const defaults = { center: 75, corner: 64, pearl: '#f5f5f7', silver: '#acb4c3', visualizer: false };
-function read() {
+function read(key: string) {
   try {
     const v = JSON.parse(localStorage.getItem(key) ?? 'null');
     if (
@@ -31,14 +30,16 @@ function read() {
 }
 
 export class Appearance {
-  values = $state(read());
+  values = $state({ ...defaults });
   preview = $state<EmblemState>('idle');
   compact = $state(false);
   level = $state(0);
   bass = $state(0);
   saved = $state(true);
   private pulse?: ReturnType<typeof setTimeout>;
-  constructor() {
+  constructor(profile = 'atrium') {
+    const key = profile === 'atrium' ? 'atrium.appearance.v1' : 'atrium.appearance.v1.' + profile;
+    this.values = read(key);
     $effect(() => {
       const data = JSON.stringify(this.values);
       try {

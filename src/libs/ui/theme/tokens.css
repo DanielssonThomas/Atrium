@@ -3,6 +3,7 @@
   --panel: #25272c;
   --line: #474951;
   --pearl: #e4e6ed;
+  --text: var(--pearl);
   --muted: #b6bac5;
   --warning: #ffb1a7;
   --focus: #99d9ff;

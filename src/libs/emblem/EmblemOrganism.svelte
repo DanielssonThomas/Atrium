@@ -12,8 +12,8 @@
     return view.dispose;
   });
   $effect(() => {
-    const { state, compact, size, pearl, silver, level, bass } = props;
-    player?.update({ state, compact, size, pearl, silver, level, bass });
+    const { state, compact, size, pearl, silver, level, bass, bands, finish } = props;
+    player?.update({ state, compact, size, pearl, silver, level, bass, bands, finish });
   });
 </script>
 

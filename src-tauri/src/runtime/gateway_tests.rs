@@ -1,4 +1,5 @@
 //! In-process protocol peer. No installed launcher, model, credentials or desktop are used.
+mod transition;
 use super::{journal::Journal, protocol::PROTOCOL, session::Session, socket::Socket, turn::Turn};
 use serde_json::{json, Value};
 use std::{
@@ -105,6 +106,7 @@ fn turn(chunks: Arc<Mutex<Vec<String>>>) -> Turn {
         operation: uuid::Uuid::new_v4().to_string(),
         session: "s".into(),
         text: "question".into(),
+        guidance: String::new(),
         updates: Channel::new(move |body| {
             let InvokeResponseBody::Json(data) = body else {
                 panic!()

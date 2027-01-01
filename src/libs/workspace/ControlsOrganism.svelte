@@ -2,9 +2,24 @@
   import { ButtonAtom } from '../ui/button';
   import type { Conversation } from '../runtime';
   import type { Panel } from './panels';
-  let { session, panel, toggle }: { session: Conversation; panel: Panel; toggle: (target: Panel) => void } =
-    $props();
+  import type { Voice } from '../voice';
+  let {
+    session,
+    panel,
+    toggle,
+    assistant,
+    voice,
+  }: {
+    session: Conversation;
+    panel: Panel;
+    toggle: (target: Panel) => void;
+    assistant: string;
+    voice: Voice;
+  } = $props();
   const tabs = [
+    ['Context', 'M4 5h16v13H9l-5 3V5Zm4 5h8m-8 4h5'],
+    ['Voice', 'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3'],
+    ['Memory', 'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0'],
     ['History', 'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v6l3 2'],
     ['Statistics', 'M4 20V11M10 20V5M16 20V9M22 20V2'],
     ['Appearance', 'M12 2C8 8 5 10 5 15a7 7 0 1 0 14 0c0-5-3-7-7-13ZM9 15q0 3 3 3'],
@@ -24,6 +39,12 @@
   {#if session.stoppable}
     <ButtonAtom disabled={session.stopping} onclick={() => session.stop()}>Stop</ButtonAtom>
   {/if}
+  <ButtonAtom title="Profiles" aria-pressed={panel === 'Profiles'} onclick={() => toggle('Profiles')}>
+    <span class="assistant">{assistant}</span>
+  </ButtonAtom>
+  <ButtonAtom aria-pressed={voice.muted} onclick={() => voice.setMuted(!voice.muted)}
+    >{voice.muted ? 'Unmute' : 'Mute'}</ButtonAtom
+  >
   {#each tabs as [name, path]}
     <ButtonAtom
       class="tool"
@@ -61,6 +82,13 @@
   nav :global(.status) {
     margin-right: auto;
     padding: 0 10px 0 14px;
+  }
+  .assistant {
+    display: block;
+    max-width: clamp(72px, 12vw, 190px);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
   nav :global(.tool) {
     width: 38px;

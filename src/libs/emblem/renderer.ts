@@ -12,6 +12,8 @@ export interface Scene {
   silver: string;
   level: number;
   bass: number;
+  bands?: number[];
+  finish?: 'satin' | 'matte' | 'polished';
 }
 
 function rgb(hex: string) {
@@ -56,6 +58,7 @@ function hardware(gl: WebGLRenderingContext, canvas: HTMLCanvasElement) {
   const light = uniform('light');
   const glass = uniform('glass');
   const dim = uniform('dim');
+  const gloss = uniform('gloss');
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(0, 0, 0, 0);
   return {
@@ -67,6 +70,7 @@ function hardware(gl: WebGLRenderingContext, canvas: HTMLCanvasElement) {
       finish: number,
       pieces: ReturnType<typeof pose>[],
       glints: number[],
+      surface: Scene['finish'],
     ) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -74,6 +78,7 @@ function hardware(gl: WebGLRenderingContext, canvas: HTMLCanvasElement) {
       gl.uniform3fv(trim, rgb(edge));
       gl.uniform1f(glass, finish);
       gl.uniform1f(dim, brightness);
+      gl.uniform1f(gloss, surface === 'matte' ? 0.18 : surface === 'polished' ? 1.5 : 1);
       gl.uniform1f(span, width);
       pieces.forEach(({ position, rotation, scale: size, push }, i) => {
         gl.uniform3fv(anchor, position);
@@ -109,14 +114,12 @@ export function renderer(canvas: HTMLCanvasElement) {
     ) {
       const music = scene.state === 'visualizer';
       const fit = viewSpan(progress, scene.size, compact, finish);
-      const span = fit * (1 + 0.18 * work - 0.055 * voice);
-      const pieces = shells.map(({ center }, i) =>
-        pose(i, center, progress, time, music ? waves : 0),
-      );
+      const span = fit * (1 + 0.18 * work - 0.055 * voice * (0.72 + 0.28 * Math.sin(time * 8)));
+      const pieces = shells.map(({ center }, i) => pose(i, center, progress, time, music ? waves : 0));
       const glints = pieces.map((_, i) =>
-        music ? scene.level * Math.max(0, Math.cos(time * 4 + i * 2.39)) ** 16 : 0,
+        music ? (scene.bands?.[i % 4] ?? scene.level) * Math.max(0, Math.cos(time * 4 + i * 2.39)) ** 12 : 0,
       );
-      target.paint(span, scene.pearl, scene.silver, 1 - 0.21 * work, finish, pieces, glints);
+      target.paint(span, scene.pearl, scene.silver, 1 - 0.21 * work, finish, pieces, glints, scene.finish);
     },
     dispose() {
       if ('dispose' in target) target.dispose();

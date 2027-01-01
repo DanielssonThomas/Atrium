@@ -3,9 +3,11 @@ mod gateway_tests;
 mod journal;
 mod launch;
 mod measurements;
+mod memory;
 mod ollama;
 mod protocol;
 mod recovery;
+mod scope;
 mod session;
 mod setup;
 mod socket;
@@ -14,64 +16,42 @@ mod tests;
 mod turn;
 pub mod wire;
 
-use journal::Journal;
+use scope::access;
+pub use scope::Broker;
 use session::Session;
-use std::{
-    fs::{self, File},
-    path::PathBuf,
-    sync::Mutex,
-};
 use tauri::{ipc::Channel, Manager, Webview};
 use wire::{Progress, Setup, Snapshot};
 
 pub type Result<T> = std::result::Result<T, String>;
-#[derive(Default)]
-pub struct Broker {
-    session: Mutex<Option<Session>>,
-    stop: Mutex<Option<String>>,
+#[tauri::command]
+pub async fn forget_counts(webview: Webview, profile: String) -> Result<()> {
+    tauri::async_runtime::spawn_blocking(move || access(&webview, &profile)?.db.forget_counts())
+        .await
+        .map_err(|_| "Could not clear observed counts.")?
 }
-struct Access {
-    _lease: File,
-    root: PathBuf,
-    db: Journal,
+#[tauri::command]
+pub async fn read_activity(webview: Webview, profile: String) -> Result<Vec<wire::Day>> {
+    tauri::async_runtime::spawn_blocking(move || access(&webview, &profile)?.db.activity())
+        .await
+        .map_err(|_| "Activity unavailable.")?
 }
-fn access(webview: &Webview) -> Result<Access> {
-    if webview.label() != "main" || crate::lab_mode() {
-        return Err("Use the trusted Atrium workspace.".into());
-    }
-    let root = webview
-        .path()
-        .app_local_data_dir()
-        .map_err(|_| "No local data directory.")?
-        .join("atrium");
-    fs::create_dir_all(&root).map_err(|_| "Unable to create local Atrium storage.")?;
-    let lease = File::options()
-        .create(true)
-        .truncate(false)
-        .write(true)
-        .open(root.join("viewer.lock"))
-        .map_err(|_| "Local storage is unavailable.")?;
-    lease
-        .try_lock()
-        .map_err(|_| "Another Atrium window is connecting or sending. Reconnect shortly.")?;
-    let db = Journal::open(&root.join("operations.sqlite3"))?;
-    Ok(Access {
-        root,
-        _lease: lease,
-        db,
-    })
+#[tauri::command]
+pub async fn memory_report(webview: Webview, profile: String) -> Result<wire::MemoryReport> {
+    tauri::async_runtime::spawn_blocking(move || memory::read(&access(&webview, &profile)?))
+        .await
+        .map_err(|_| "Memory inspection interrupted.")?
 }
 
 #[tauri::command]
-pub async fn inspect_runtime(webview: Webview) -> Result<Setup> {
-    tauri::async_runtime::spawn_blocking(move || setup::inspect(&access(&webview)?.db))
+pub async fn inspect_runtime(webview: Webview, profile: String) -> Result<Setup> {
+    tauri::async_runtime::spawn_blocking(move || setup::inspect(&access(&webview, &profile)?.db))
         .await
         .map_err(|_| "Discovery interrupted.")?
 }
 
 #[tauri::command]
-pub async fn clear_usage(webview: Webview) -> Result<wire::Usage> {
-    tauri::async_runtime::spawn_blocking(move || access(&webview)?.db.clear_usage())
+pub async fn clear_usage(webview: Webview, profile: String) -> Result<wire::Usage> {
+    tauri::async_runtime::spawn_blocking(move || access(&webview, &profile)?.db.clear_usage())
         .await
         .map_err(|_| "Could not clear usage.")?
 }
@@ -79,30 +59,52 @@ pub async fn clear_usage(webview: Webview) -> Result<wire::Usage> {
 #[tauri::command]
 pub async fn configure_runtime(
     webview: Webview,
+    profile: String,
     launcher: String,
     model: String,
     automatic: bool,
 ) -> Result<()> {
     tauri::async_runtime::spawn_blocking(move || {
-        setup::configure(&access(&webview)?.db, launcher, model, automatic)
+        setup::configure(&access(&webview, &profile)?.db, launcher, model, automatic)
     })
     .await
     .map_err(|_| "Setup interrupted.")?
 }
 
 #[tauri::command]
-pub async fn resume_session(webview: Webview) -> Result<Snapshot> {
+pub async fn restart_session(
+    webview: Webview,
+    profile: String,
+    expected: String,
+) -> Result<Snapshot> {
     tauri::async_runtime::spawn_blocking(move || {
-        let access = access(&webview)?;
-        let state = webview.state::<Broker>();
+        let access = access(&webview, &profile)?;
+        let state = webview.state::<Broker>().viewer(&profile)?;
+        let mut slot = state.session.try_lock().map_err(|_| "Session is busy.")?;
+        let mut view = slot
+            .take()
+            .ok_or("Reconnect before starting a new conversation.")?;
+        let snapshot = view.restart(&access.db, &expected)?;
+        *slot = Some(view);
+        Ok(snapshot)
+    })
+    .await
+    .map_err(|_| "Reconnect to check the current conversation.")?
+}
+
+#[tauri::command]
+pub async fn resume_session(webview: Webview, profile: String) -> Result<Snapshot> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let access = access(&webview, &profile)?;
+        let state = webview.state::<Broker>().viewer(&profile)?;
         let mut slot = state.session.try_lock().map_err(|_| "Session is busy.")?;
         let b = setup::binding(&access.db)?.ok_or("Review local setup before connecting.")?;
         let (view, snapshot) = match slot.take() {
-            Some(mut v) => {
+            Some(mut v) if access.db.get("session")?.as_deref() == Some(&v.id) => {
                 let snapshot = v.refresh(&access.db)?;
                 (v, snapshot)
             }
-            None => Session::connect(&access.root, &b, &access.db)?,
+            _ => Session::connect(&access.root, &b, &access.db)?,
         };
         *slot = Some(view);
         Ok(snapshot)
@@ -114,14 +116,16 @@ pub async fn resume_session(webview: Webview) -> Result<Snapshot> {
 #[tauri::command]
 pub async fn send_turn(
     webview: Webview,
+    profile: String,
     operation: String,
     session: String,
     text: String,
+    guidance: String,
     updates: Channel<Progress>,
 ) -> Result<Snapshot> {
     tauri::async_runtime::spawn_blocking(move || {
-        let access = access(&webview)?;
-        let state = webview.state::<Broker>();
+        let access = access(&webview, &profile)?;
+        let state = webview.state::<Broker>().viewer(&profile)?;
         let mut slot = state.session.try_lock().map_err(|_| "Session is busy.")?;
         let mut view = slot.take().ok_or("Reconnect before sending.")?;
         let snapshot = view.dispatch(
@@ -130,6 +134,7 @@ pub async fn send_turn(
                 operation,
                 session,
                 text,
+                guidance,
                 updates,
             },
             &state.stop,
@@ -142,10 +147,10 @@ pub async fn send_turn(
 }
 
 #[tauri::command]
-pub async fn resolve_turn(webview: Webview, recovery: String) -> Result<Snapshot> {
+pub async fn resolve_turn(webview: Webview, profile: String, recovery: String) -> Result<Snapshot> {
     tauri::async_runtime::spawn_blocking(move || {
-        let access = access(&webview)?;
-        let state = webview.state::<Broker>();
+        let access = access(&webview, &profile)?;
+        let state = webview.state::<Broker>().viewer(&profile)?;
         let mut slot = state.session.try_lock().map_err(|_| "Session is busy.")?;
         let mut view = slot
             .take()
@@ -159,18 +164,21 @@ pub async fn resolve_turn(webview: Webview, recovery: String) -> Result<Snapshot
 }
 
 #[tauri::command]
-pub async fn cancel_turn(webview: Webview, operation: String, recovered: bool) -> Result<()> {
-    if webview.label() != "main" || crate::lab_mode() {
-        return Err("Trusted workspace required.".into());
-    }
+pub async fn cancel_turn(
+    webview: Webview,
+    profile: String,
+    operation: String,
+    recovered: bool,
+) -> Result<()> {
+    crate::trusted(&webview)?;
     tauri::async_runtime::spawn_blocking(move || {
-        let state = webview.state::<Broker>();
+        let state = webview.state::<Broker>().viewer(&profile)?;
         // A live send owns the socket. Hand it the requested operation rather than racing its reader.
         if !recovered {
             *state.stop.lock().map_err(|_| "Cancellation unavailable.")? = Some(operation);
             return Ok(());
         }
-        let access = access(&webview)?;
+        let access = access(&webview, &profile)?;
         let mut slot = state
             .session
             .try_lock()

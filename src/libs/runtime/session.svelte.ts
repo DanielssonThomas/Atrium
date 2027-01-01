@@ -11,6 +11,7 @@ export class Conversation {
   partial = $state('');
   operation = $state('');
   admitted = $state(false);
+  accepted = $state('');
   stopping = $state(false);
   issue = $state('');
   private disposed = false;
@@ -45,6 +46,9 @@ export class Conversation {
         void this.connect();
       }
     }
+  }
+  activity() {
+    return this.api.activity();
   }
   get canSend() {
     const s = this.snapshot;
@@ -145,24 +149,52 @@ export class Conversation {
   async send(text: string) {
     if (!this.canSend || !this.snapshot || !text.trim()) return;
     const id = crypto.randomUUID();
+    const originalDraft = this.draft;
+    const previousLength = this.snapshot.history.length;
     this.operation = id;
     this.submitted = text;
     this.issue = '';
     try {
       const answer = await this.api.submit(id, this.snapshot.session, text, (chunk) => {
         if (this.disposed || this.operation !== id || chunk.operation !== id) return;
-        if (!this.admitted && this.draft === text) this.draft = '';
+        if (!this.admitted && this.draft === originalDraft) this.draft = '';
+        this.accepted = id;
         this.admitted = true;
         this.partial = chunk.text;
       });
       if (!this.disposed) {
-        if (!answer.uncertain && this.draft === text) this.draft = '';
+        if (!this.admitted && !answer.uncertain && this.draft === originalDraft) this.draft = '';
+        if (!answer.uncertain) this.accepted = id;
         this.accept(answer);
+        const last = answer.history.at(-1);
+        if (
+          answer.history.length > previousLength &&
+          last?.role === 'assistant' &&
+          answer.outcome === 'completed' &&
+          !answer.uncertain &&
+          !answer.running &&
+          !answer.pending
+        )
+          return last.text;
       }
     } catch (error) {
       this.failed(error);
     } finally {
       this.operation = '';
+    }
+  }
+  async restart(expected: string) {
+    if (!this.canSend || this.snapshot?.session !== expected)
+      throw new Error('Review the current conversation first.');
+    this.busy = true;
+    try {
+      const state = await this.api.restart(expected);
+      if (!this.disposed) this.accept(state);
+    } catch (error) {
+      this.failed(error);
+      throw error;
+    } finally {
+      this.busy = false;
     }
   }
   async stop() {

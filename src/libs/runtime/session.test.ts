@@ -4,6 +4,7 @@ import { Conversation } from './session.svelte';
 
 const usage = { covered: 0, settled: 0, tokens: null, input: null, output: null };
 const snapshot: Snapshot = {
+  context: { tokens: null, limit: null, source: null },
   session: 's',
   model: 'local',
   pending: null,
@@ -26,14 +27,74 @@ function adapter() {
       usage,
     })),
     configure: vi.fn(),
+    activity: vi.fn(async () => []),
     clearUsage: vi.fn(async () => usage),
     resume: vi.fn(async () => snapshot),
+    restart: vi.fn(async (_id: string) => ({ ...snapshot, session: 'new' })),
     resolve: vi.fn(async (_key: string) => snapshot),
     cancel: vi.fn(),
     submit: vi.fn<Runtime['submit']>(),
   };
 }
 afterEach(() => vi.useRealTimers());
+it('offers only a new completed assistant message for reading', async () => {
+  const api = adapter();
+  const session = new Conversation(api);
+  const earlier = { role: 'assistant', text: 'earlier' };
+  const history = [earlier, { role: 'user', text: 'hello' }, { role: 'assistant', text: 'new answer' }];
+  api.resume.mockResolvedValueOnce({ ...snapshot, history: [earlier] });
+  await session.connect();
+  api.submit.mockResolvedValueOnce({ ...snapshot, outcome: 'completed', history });
+  expect(await session.send('hello')).toBe('new answer');
+  api.submit.mockResolvedValueOnce({ ...snapshot, outcome: 'completed', history });
+  expect(await session.send('hello')).toBeUndefined();
+  api.submit.mockResolvedValueOnce({ ...snapshot, outcome: 'interrupted', history: [...history, earlier] });
+  expect(await session.send('hello')).toBeUndefined();
+  session.dispose();
+});
+it('restarts only the current settled session while keeping the unsent draft', async () => {
+  const api = adapter();
+  const session = new Conversation(api);
+  await session.connect();
+  session.draft = 'next';
+  await expect(session.restart('earlier')).rejects.toThrow();
+  await session.restart('s');
+  expect(session.snapshot?.session).toBe('new');
+  expect(api.restart).toHaveBeenCalledExactlyOnceWith('s');
+  expect(api.submit).not.toHaveBeenCalled();
+  expect(session.draft).toBe('next');
+  session.dispose();
+});
+it('clears a staged text draft once at admission while preserving the next edit', async () => {
+  const api = adapter();
+  const session = new Conversation(api);
+  await session.connect();
+  session.draft = 'read';
+  api.submit.mockImplementation(async (operation, _session, _text, update) => {
+    update({ operation, admission: 'a', text: '' });
+    expect(session.draft).toBe('');
+    session.draft = 'read';
+    return snapshot;
+  });
+  await session.send('read\n<file>Example</file>');
+  expect(session.draft).toBe('read');
+  expect(api.submit).toHaveBeenCalledTimes(1);
+  expect(session.issue).toBe('');
+  session.dispose();
+});
+it('keeps new draft text while a staged file awaits acceptance', async () => {
+  const api = adapter();
+  const session = new Conversation(api);
+  await session.connect();
+  session.draft = 'read';
+  api.submit.mockImplementation(async () => {
+    session.draft = 'another message';
+    return snapshot;
+  });
+  await session.send('read\n<file>Example</file>');
+  expect(session.draft).toBe('another message');
+  session.dispose();
+});
 it('refreshes both usage views after clearing and keeps the original session and draft', async () => {
   const api = adapter();
   const session = new Conversation(api);

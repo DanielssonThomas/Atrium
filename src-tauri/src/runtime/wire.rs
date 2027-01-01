@@ -1,5 +1,29 @@
 use serde::Serialize;
 
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Day {
+    pub date: String,
+    pub turns: u32,
+    pub tokens: Option<u32>,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub struct MemoryReport {
+    pub observations: Vec<Observation>,
+    pub days: Vec<Day>,
+    pub preferences: Option<Vec<String>>,
+    pub notes: Option<Vec<String>>,
+}
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Observation {
+    pub date: String,
+    pub preferences: Option<u32>,
+    pub notes: Option<u32>,
+}
+
 #[derive(Serialize, Default)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 pub struct Usage {
@@ -31,6 +55,7 @@ pub struct Setup {
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 pub struct Snapshot {
+    pub context: Context,
     pub session: String,
     pub model: String,
     pub history: Vec<Line>,
@@ -41,6 +66,14 @@ pub struct Snapshot {
     pub decisions: u32,
     pub outcome: Option<String>,
     pub usage: Usage,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Context {
+    pub tokens: Option<u32>,
+    pub limit: Option<u32>,
+    pub source: Option<String>,
 }
 
 #[derive(Serialize, Clone)]
@@ -56,9 +89,13 @@ fn runtime_types_match_renderer() {
     use ts_rs::TS;
     let source = [
         Usage::decl(),
+        Day::decl(),
+        MemoryReport::decl(),
+        Observation::decl(),
         Line::decl(),
         Setup::decl(),
         Snapshot::decl(),
+        Context::decl(),
         Progress::decl(),
     ]
     .map(|d| format!("export {d}\n"))

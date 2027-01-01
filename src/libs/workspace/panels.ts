@@ -1,1 +1,23 @@
-export type Panel = 'Connection' | 'History' | 'Statistics' | 'Appearance' | null;
+export type Panel =
+  'Connection' | 'History' | 'Statistics' | 'Appearance' | 'Memory' | 'Voice' | 'Profiles' | 'Context' | null;
+
+const routes: Record<string, NonNullable<Panel>> = {
+  clear: 'Context',
+  history: 'History',
+  memory: 'Memory',
+  voice: 'Voice',
+  profiles: 'Profiles',
+  setup: 'Connection',
+  stats: 'Statistics',
+  appearance: 'Appearance',
+};
+export const commands = Object.entries(routes).map(([name, panel]) => ({
+  name,
+  description: name === 'clear' ? 'Review fresh conversation' : 'Open ' + panel,
+  aliases: name === 'clear' ? ['context', 'new'] : name === 'stats' ? ['usage'] : [],
+}));
+export function navigate(name: string, args: string, open: (target: Panel) => void) {
+  if (args.trim() || !Object.hasOwn(routes, name)) return false;
+  open(routes[name]);
+  return true;
+}

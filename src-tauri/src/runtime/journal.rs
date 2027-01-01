@@ -5,6 +5,8 @@ use sha2::{Digest, Sha256};
 use std::path::Path;
 
 pub struct Journal(Connection);
+mod foreground;
+mod observations;
 fn storage(_: rusqlite::Error) -> String {
     "Could not update the local operation journal. Check storage and reopen Atrium.".into()
 }
@@ -97,6 +99,9 @@ impl Journal {
     }
     pub fn usage(&self) -> Result<Usage> {
         measurements::report(&self.0).map_err(storage)
+    }
+    pub fn activity(&self) -> Result<Vec<super::wire::Day>> {
+        measurements::activity(&self.0).map_err(storage)
     }
     pub fn last_outcome(&self, session: &str) -> Result<Option<String>> {
         self.0

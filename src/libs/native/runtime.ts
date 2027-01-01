@@ -1,19 +1,37 @@
 import { Channel, invoke } from '@tauri-apps/api/core';
-import type { Setup, Progress, Snapshot, Usage } from './wire';
+import type { Setup, Progress, Snapshot, Usage, MemoryReport } from './wire';
 
-export const runtime = {
-  inspect: () => invoke<Setup>('inspect_runtime'),
-  clearUsage: () => invoke<Usage>('clear_usage'),
-  configure: (launcher: string, model: string, automatic: boolean) =>
-    invoke<void>('configure_runtime', { launcher, model, automatic }),
-  resume: () => invoke<Snapshot>('resume_session'),
-  resolve: (recovery: string) => invoke<Snapshot>('resolve_turn', { recovery }),
-  cancel: (operation: string, recovered: boolean) => invoke<void>('cancel_turn', { operation, recovered }),
-  submit(operation: string, session: string, text: string, publish: (message: Progress) => void) {
-    const updates = new Channel<Progress>();
-    updates.onmessage = publish;
-    return invoke<Snapshot>('send_turn', { operation, session, text, updates });
-  },
+export function createRuntime(profile: string, guidance: () => string) {
+  return {
+    inspect: () => invoke<Setup>('inspect_runtime', { profile }),
+    activity: () => invoke<MemoryReport['days']>('read_activity', { profile }),
+    clearUsage: () => invoke<Usage>('clear_usage', { profile }),
+    configure: (launcher: string, model: string, automatic: boolean) =>
+      invoke<void>('configure_runtime', { profile, launcher, model, automatic }),
+    resume: () => invoke<Snapshot>('resume_session', { profile }),
+    restart: (expected: string) => invoke<Snapshot>('restart_session', { profile, expected }),
+    resolve: (recovery: string) => invoke<Snapshot>('resolve_turn', { profile, recovery }),
+    cancel: (operation: string, recovered: boolean) =>
+      invoke<void>('cancel_turn', { profile, operation, recovered }),
+    submit(operation: string, session: string, text: string, publish: (message: Progress) => void) {
+      const updates = new Channel<Progress>();
+      updates.onmessage = publish;
+      return invoke<Snapshot>('send_turn', {
+        profile,
+        operation,
+        session,
+        text,
+        updates,
+        guidance: guidance(),
+      });
+    },
+  };
+}
+export const speech = {
+  prepare: () => invoke<void>('prepare_voice'),
+  release: () => invoke<void>('release_voice'),
+  transcribe: (samples: number[]) => invoke<string>('transcribe', { samples }),
 };
+export const readMemory = (profile: string) => invoke<MemoryReport>('memory_report', { profile });
 export const labMode = () => invoke<boolean>('lab_mode');
-export type Runtime = typeof runtime;
+export type Runtime = ReturnType<typeof createRuntime>;

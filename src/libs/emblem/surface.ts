@@ -37,6 +37,7 @@ uniform vec3 trim;
 uniform float light;
 uniform float glass;
 uniform float dim;
+uniform float gloss;
 
 float band(float x){return 1./(1.+x*x);}
 float spot(float x){return pow(max(x,0.),8.);}
@@ -56,6 +57,8 @@ void main(){
  float metal=105.+39.*reflection.z+132.*band(10.*(curve+.49))+124.*band(8.*(curve-.42))+82.*band(7.*curve)+90.*(1.-dot(v,n));
  float fog=.56+.44*clamp((depth+900.)/780.,0.,1.);
  float shadow=.8+.2*clamp((depth+140.)/290.,0.,1.);
+ face=mix(166.+55.*key+15.*edge,face,gloss);
+ metal=mix(157.+28.*reflection.z,metal,gloss);
  vec3 color=mix(pearl*face/221.,trim*metal/192.,silver)*fog*shadow;
  float alpha=mix(1.,clamp(.44+face*.001+.35*light+silver*.15,.38,1.),glass);
  gl_FragColor=vec4(color*dim*(1.-.24*glass+.55*light),alpha);

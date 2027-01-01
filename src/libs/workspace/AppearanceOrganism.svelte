@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Appearance } from './appearance.svelte';
   import { ButtonAtom } from '../ui/button';
-  let { look }: { look: Appearance } = $props();
+  let { look, builtin }: { look: Appearance; builtin: boolean } = $props();
   const modes = [
     ['idle', 'Idle'],
     ['listening', 'Listening'],
@@ -11,7 +11,7 @@
   ] as const;
 </script>
 
-<h3>Atrium</h3>
+<h3>Lotus size</h3>
 <label
   >Center <output>{look.values.center}%</output>
   <input type="range" min="40" max="100" step="1" bind:value={look.values.center} />
@@ -20,10 +20,10 @@
   >Corner <output>{look.values.corner} px</output>
   <input type="range" min="48" max="96" step="1" bind:value={look.values.corner} />
 </label>
-<div>
-  <label>Petal <input type="color" bind:value={look.values.pearl} /></label>
-  <label>Silver rim <input type="color" bind:value={look.values.silver} /></label>
-</div>
+{#if builtin}<div>
+    <label>Petal <input type="color" bind:value={look.values.pearl} /></label>
+    <label>Silver rim <input type="color" bind:value={look.values.silver} /></label>
+  </div>{:else}<p>Edit colors and material under Profiles.</p>{/if}
 <label><input type="checkbox" bind:checked={look.values.visualizer} /> Dark glass in idle</label>
 <h3>Motion preview</h3>
 <p>Sample activity only. The microphone and system audio stay off.</p>

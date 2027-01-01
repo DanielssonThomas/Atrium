@@ -1,7 +1,17 @@
 import { invoke } from '@tauri-apps/api/core';
+import { playbackSource } from './output';
 import { listen } from '@tauri-apps/api/event';
-export { runtime, labMode, type Runtime } from './runtime';
-export type { Setup, Snapshot, Progress, Line, Usage } from './wire';
+import { createRuntime, readMemory, speech } from './runtime';
+export { labMode, type Runtime } from './runtime';
+export const services = {
+  createRuntime,
+  readMemory,
+  speech,
+  playbackSource,
+  forgetCounts: (profile: string) => invoke<void>('forget_counts', { profile }),
+};
+export type Services = typeof services;
+export type { Setup, Snapshot, Progress, Line, Usage, MemoryReport } from './wire';
 
 export type Rect = { x: number; y: number; width: number; height: number };
 export type View = 'a' | 'b';

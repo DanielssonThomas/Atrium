@@ -89,4 +89,25 @@ fn repeated_receipts_and_inconsistent_totals() {
         (2, 1, Some(130))
     );
     assert_eq!((usage.input, usage.output), (Some(100), Some(30)));
+    let rows = activity(&db).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!((rows[0].turns, rows[0].tokens), (2, None));
+}
+
+pub fn activity(db: &Connection) -> Result<Vec<super::wire::Day>> {
+    let mut statement = db.prepare(
+        "SELECT date(measured,'unixepoch') AS day,count(*),
+    CASE WHEN count(input+output)=count(*) THEN sum(input+output) END
+    FROM conversation_usage_v1 GROUP BY day ORDER BY day",
+    )?;
+    let rows = statement.query_map([], |r| {
+        Ok(super::wire::Day {
+            date: r.get(0)?,
+            turns: r.get(1)?,
+            tokens: r
+                .get::<_, Option<i64>>(2)?
+                .and_then(|n| u32::try_from(n).ok()),
+        })
+    })?;
+    rows.collect()
 }

@@ -54,7 +54,7 @@ export function playback(canvas: HTMLCanvasElement, ring: HTMLElement) {
       compact !== Number(scene.compact) ||
       finish !== Number(music);
     if (!reduced && moving) request();
-    else if (!reduced && idle) rest = setTimeout(request, 1000 / 24);
+    else if (!reduced && (idle || scene.state === 'talking')) rest = setTimeout(request, 1000 / 24);
     else last = 0;
   }
 

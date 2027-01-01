@@ -11,6 +11,7 @@ use serde_json::{json, Value};
 use std::path::Path;
 use uuid::Uuid;
 
+mod transition;
 const LOCAL: &str = "http://127.0.0.1:11434/v1";
 pub struct Session {
     pub socket: Socket,
@@ -37,8 +38,7 @@ impl Session {
                 .get("request")?
                 .unwrap_or_else(|| Uuid::new_v4().to_string());
             db.bind("request", &request)?;
-            socket.rpc("session.create",json!({"request_id":request,"source":"gui","safe_mode":true,
-       "model":model,"provider":"custom","base_url":LOCAL,"toolsets":[],"follow_profile_config":false}),&mut |_|{})?
+            transition::create(&mut socket, model, &request)?
         };
         let id = field(&snapshot, "session_id")?.to_owned();
         let mut view = Session {
@@ -72,6 +72,9 @@ impl Session {
         Ok(())
     }
     pub fn refresh(&mut self, db: &Journal) -> Result<Snapshot> {
+        if db.get("session")?.as_deref() != Some(&self.id) {
+            return Err("The conversation changed. Reconnect.".into());
+        }
         if !self.subscription.is_empty() {
             self.socket.rpc(
                 "session.detach",
@@ -139,6 +142,7 @@ impl Session {
             .map(Vec::len)
             .sum::<usize>() as u32;
         Ok(Snapshot {
+            context: transition::occupancy(&v["info"]),
             session: self.id.clone(),
             model: self.model.clone(),
             history,
@@ -146,7 +150,7 @@ impl Session {
             running: v["running"].as_bool().ok_or(MISMATCH)?
                 || !v["pending"].as_array().ok_or(MISMATCH)?.is_empty(),
             uncertain,
-            decisions,
+            decisions: decisions + u32::from(!v["pending_connection"].is_null()),
             recovery,
             outcome: db.last_outcome(&self.id)?,
             usage: db.usage()?,

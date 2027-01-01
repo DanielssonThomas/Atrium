@@ -15,10 +15,16 @@ rusqlite = { version = "0.37", features = ["bundled"] }
 tungstenite = "0.28"
 uuid = { version = "1", features = ["v4"] }
 sha2 = "0.11"
+whisper-rs = { version = "0.16", default-features = false }
 url = "2"
 ureq = { version = "3", default-features = false, features = ["json"] }
 webview2-com = "0.39"
-windows = { version = "0.62", features = ["Win32_UI_WindowsAndMessaging"] }
+rustfft = "6"
+windows = { version = "0.62", features = [
+    "Win32_UI_WindowsAndMessaging", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints",
+    "Win32_Media_KernelStreaming", "Win32_Media_Multimedia", "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage", "Win32_System_Variant"
+] }
 
 [features]
 default = ["custom-protocol"]

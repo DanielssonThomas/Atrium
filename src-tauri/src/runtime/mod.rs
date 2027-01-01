@@ -32,10 +32,16 @@ pub async fn forget_counts(webview: Webview, profile: String) -> Result<()> {
         .map_err(|_| "Could not clear observed counts.")?
 }
 #[tauri::command]
-pub async fn read_activity(webview: Webview, profile: String) -> Result<Vec<wire::Day>> {
-    tauri::async_runtime::spawn_blocking(move || access(&webview, &profile)?.db.activity())
-        .await
-        .map_err(|_| "Activity unavailable.")?
+pub async fn read_activity(webview: Webview, profile: String) -> Result<wire::Activity> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let scope = access(&webview, &profile)?;
+        Ok(wire::Activity {
+            days: scope.db.activity()?,
+            routes: scope.db.routes()?,
+        })
+    })
+    .await
+    .map_err(|_| "Activity unavailable.")?
 }
 #[tauri::command]
 pub async fn memory_report(webview: Webview, profile: String) -> Result<wire::MemoryReport> {

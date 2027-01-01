@@ -52,8 +52,8 @@
   {#if model.file}
     <p>
       {model.architecture} · {model.context
-        ? model.context.toLocaleString('en-US') + ' tokens'
-        : 'Context unknown'}{model.parts > 1 ? ' · ' + model.parts + ' parts' : ''}
+        ? `${model.context.toLocaleString('en-US')} tokens`
+        : 'Context unknown'}{model.parts > 1 ? ` · ${model.parts} parts` : ''}
     </p>
     <details><summary>File location</summary><code>{model.file}</code></details>
   {/if}

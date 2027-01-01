@@ -1,7 +1,8 @@
 <script lang="ts">
   import { ButtonAtom } from '../ui/button';
   import type { Conversation } from '../runtime';
-  import type { LocalModel, Services } from '../native';
+  import { ModelPicker } from './model-picker.svelte';
+  import type { Services } from '../native';
   import type { ModelImport } from './model-import.svelte';
   import TurnReviewMolecule from './TurnReviewMolecule.svelte';
   import ServerMolecule from './ServerMolecule.svelte';
@@ -12,17 +13,13 @@
     server,
     importer,
   }: { session: Conversation; server: Services['server']; importer: ModelImport } = $props();
-  let choice = $state('');
+  const picker = new ModelPicker();
   const setup = $derived(session.setup);
   const busy = $derived(
     session.phase === 'checking' || session.phase === 'connecting' || !!session.operation,
   );
-  const key = (model: LocalModel) => model.file ?? model.name;
-  const selected = $derived(
-    setup?.catalog.find((m) => key(m) === choice) ??
-      setup?.catalog.find((m) => m.name === setup?.selected) ??
-      setup?.catalog[0],
-  );
+  const rows = $derived(setup ? picker.visible(setup) : []);
+  const selected = $derived(picker.selected(rows, setup?.selected ?? null));
 </script>
 
 <div class="connection">
@@ -49,7 +46,7 @@
   {#if session.phase === 'offline'}
     <p>
       {session.retrySeconds
-        ? 'Retrying in ' + session.retrySeconds + ' s.'
+        ? `Retrying in ${session.retrySeconds} s.`
         : 'Automatic retries paused. Review the connection and try again.'}
       {session.active ? 'Reconnecting checks the original turn without resending it.' : ''}
     </p>
@@ -73,11 +70,13 @@
         Restore the selected model in Ollama or choose another model after reconnecting.
       </p>{/if}
     <div class="layout">
-      <ModelLibraryMolecule {setup} {selected} choose={(model) => (choice = key(model))} />
+      <ModelLibraryMolecule {setup} {selected} {picker} {rows} />
       <div class="review">
         {#if selected}
           {#key selected}
-            <ModelReviewMolecule model={selected} {setup} {session} {server} {importer} {busy} />
+            {#key session.snapshot?.session}
+              <ModelReviewMolecule model={selected} {setup} {session} {server} {importer} {busy} />
+            {/key}
           {/key}
         {/if}
         {#if importer.pending}<p role="status">
@@ -116,7 +115,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 18px;
+    padding: 12px 18px;
     border: 1px solid #ffffff19;
     border-radius: 16px;
     background: #ffffff06;
@@ -137,7 +136,7 @@
     grid-template-columns: minmax(0, 1.42fr) minmax(270px, 1fr);
     align-items: start;
     gap: clamp(16px, 3vw, 40px);
-    margin-top: 24px;
+    margin-top: 18px;
   }
   .review {
     position: sticky;

@@ -69,6 +69,20 @@ it('lists local files alongside live and offline tags without silently importing
     click('larger');
     await tick();
     expect(target.textContent).toContain('D:/models/local.gguf');
+    const search = target.querySelector<HTMLInputElement>('input[type=search]');
+    if (!search) throw new Error('Missing model search');
+    const filter = (value: string) => {
+      search.value = value;
+      search.dispatchEvent(new Event('input'));
+      flushSync();
+    };
+    filter('no model matches this');
+    expect(target.querySelector('article')).toBeNull();
+    filter('small');
+    expect(target.querySelector('article')?.textContent).toContain('40,960');
+    filter('');
+    click('larger');
+    await tick();
     expect(server.register).not.toHaveBeenCalled();
     click('Register in Ollama');
     await tick();

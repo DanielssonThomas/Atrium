@@ -202,9 +202,9 @@ pub(super) fn files() -> Vec<LocalModel> {
     }
     out
 }
-fn registry(online: &[String], installed: BTreeMap<String, u32>) -> Vec<LocalModel> {
+fn registry(online: &ollama::Inventory, installed: BTreeMap<String, u32>) -> Vec<LocalModel> {
     let names = online
-        .iter()
+        .keys()
         .chain(installed.keys())
         .filter(|s| ollama::local_name(s))
         .collect::<BTreeSet<_>>();
@@ -212,16 +212,19 @@ fn registry(online: &[String], installed: BTreeMap<String, u32>) -> Vec<LocalMod
         .into_iter()
         .map(|name| LocalModel {
             name: name.clone(),
-            size_mib: installed.get(name).copied(),
+            size_mib: online
+                .get(name)
+                .and_then(|row| row.size_mib)
+                .or_else(|| installed.get(name).copied()),
             file: None,
-            architecture: None,
-            context: None,
+            architecture: online.get(name).and_then(|row| row.architecture.clone()),
+            context: online.get(name).and_then(|row| row.context),
             parts: 0,
             alias: None,
         })
         .collect()
 }
-pub(super) fn discover(online: &[String]) -> Vec<LocalModel> {
+pub(super) fn discover(online: &ollama::Inventory) -> Vec<LocalModel> {
     let mut rows = registry(online, manifests::installed());
     rows.extend(files());
     rows

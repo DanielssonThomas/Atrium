@@ -10,6 +10,23 @@ pub struct Day {
 
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Route {
+    pub date: String,
+    pub model: Option<String>,
+    pub outcome: String,
+    pub turns: u32,
+    pub covered: u32,
+    pub input: Option<u32>,
+    pub output: Option<u32>,
+}
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub struct Activity {
+    pub days: Vec<Day>,
+    pub routes: Vec<Route>,
+}
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
 pub struct MemoryReport {
     pub observations: Vec<Observation>,
     pub days: Vec<Day>,
@@ -103,6 +120,8 @@ fn runtime_types_match_renderer() {
     let source = [
         Usage::decl(),
         Day::decl(),
+        Route::decl(),
+        Activity::decl(),
         MemoryReport::decl(),
         Observation::decl(),
         Line::decl(),

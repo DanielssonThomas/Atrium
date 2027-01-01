@@ -28,7 +28,7 @@ export const services = {
   forgetCounts: (profile: string) => invoke<void>('forget_counts', { profile }),
 };
 export type Services = typeof services;
-export type { LocalModel, Setup, Snapshot, Progress, Line, Usage, MemoryReport } from './wire';
+export type { Route, LocalModel, Setup, Snapshot, Progress, Line, Usage, MemoryReport } from './wire';
 
 export type Rect = { x: number; y: number; width: number; height: number };
 export type View = 'a' | 'b';

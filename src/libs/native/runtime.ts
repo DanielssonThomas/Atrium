@@ -1,11 +1,11 @@
 import { Channel, invoke } from '@tauri-apps/api/core';
-import type { Recognizer } from './wire';
+import type { Activity, Recognizer } from './wire';
 import type { Setup, Progress, Snapshot, Usage, MemoryReport } from './wire';
 
 export function createRuntime(profile: string, guidance: () => string) {
   return {
     inspect: () => invoke<Setup>('inspect_runtime', { profile }),
-    activity: () => invoke<MemoryReport['days']>('read_activity', { profile }),
+    activity: () => invoke<Activity>('read_activity', { profile }),
     clearUsage: () => invoke<Usage>('clear_usage', { profile }),
     configure: (launcher: string, model: string, automatic: boolean) =>
       invoke<void>('configure_runtime', { profile, launcher, model, automatic }),

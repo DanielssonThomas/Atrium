@@ -94,7 +94,9 @@ impl Journal {
         if n != 1 {
             return Err("Receipt does not match the pending admission.".into());
         }
-        measurements::record(&tx, session, admission, usage).map_err(storage)?;
+        let binding = super::setup::binding(self)?;
+        let model = binding.as_ref().map(|saved| saved.model.as_str());
+        measurements::record(&tx, session, admission, usage, model, outcome).map_err(storage)?;
         tx.commit().map_err(storage)
     }
     pub fn usage(&self) -> Result<Usage> {
@@ -102,6 +104,9 @@ impl Journal {
     }
     pub fn activity(&self) -> Result<Vec<super::wire::Day>> {
         measurements::activity(&self.0).map_err(storage)
+    }
+    pub fn routes(&self) -> Result<Vec<super::wire::Route>> {
+        measurements::routes(&self.0).map_err(storage)
     }
     pub fn last_outcome(&self, session: &str) -> Result<Option<String>> {
         self.0
@@ -117,5 +122,61 @@ impl Journal {
     pub fn clear_usage(&self) -> Result<Usage> {
         measurements::clear(&self.0).map_err(storage)?;
         self.usage()
+    }
+}
+
+#[cfg(test)]
+mod route_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn settle(db: &Journal, id: &str, outcome: &str, usage: Value) {
+        db.begin(id, "s", "private").unwrap();
+        db.admit(id, id).unwrap();
+        db.settle("s", id, outcome, &usage).unwrap();
+        assert!(db.settle("s", id, outcome, &usage).is_err());
+    }
+
+    #[test]
+    fn routes_capture_only_the_model_and_known_outcomes_at_settlement() {
+        let db = Journal::open(Path::new(":memory:")).unwrap();
+        settle(&db, "a", "private detail", Value::Null);
+        db.bind(
+            "binding",
+            r#"{"exe":"private","digest":[],"automatic":false,"model":"local"}"#,
+        )
+        .unwrap();
+        settle(
+            &db,
+            "b",
+            "completed",
+            json!({"input_tokens":4,"output_tokens":0}),
+        );
+        settle(&db, "c", "completed", json!({"input_tokens":7}));
+        settle(&db, "d", "failed", Value::Null);
+        db.0.execute("UPDATE conversation_usage_v1 SET measured=86400", [])
+            .unwrap();
+        let routes = db.routes().unwrap();
+        assert_eq!(routes.len(), 3);
+        assert!(routes.iter().all(|route| route.date == "1970-01-02"));
+        let unknown = routes.iter().find(|r| r.model.is_none()).unwrap();
+        assert_eq!(unknown.outcome, "unknown");
+        assert_eq!((unknown.input, unknown.output), (None, None));
+        let completed = routes.iter().find(|r| r.outcome == "completed").unwrap();
+        assert_eq!(completed.model.as_deref(), Some("local"));
+        assert_eq!(
+            (
+                completed.turns,
+                completed.covered,
+                completed.input,
+                completed.output
+            ),
+            (2, 1, Some(4), Some(0))
+        );
+        assert!(routes.iter().any(|r| r.outcome == "failed" && r.turns == 1));
+        db.clear_usage().unwrap();
+        db.clear_usage().unwrap();
+        assert!(db.routes().unwrap().is_empty());
+        assert!(db.begin("a", "s", "private").is_err());
     }
 }

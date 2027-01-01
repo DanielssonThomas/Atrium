@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Conversation } from '../runtime';
-  import { ButtonAtom } from '../ui/button';
+  import UsageRetentionMolecule from './UsageRetentionMolecule.svelte';
+  import ReliabilityMolecule from './ReliabilityMolecule.svelte';
   import { ActivityMolecule } from '../memory';
 
   let { session, profile = 'Current profile' }: { session: Conversation; profile?: string } = $props();
@@ -10,36 +11,19 @@
   const limit = $derived(context?.limit && context.limit > 0 ? context.limit : null);
   const remaining = $derived(used != null && limit ? Math.max(0, limit - used) : null);
   const activity = $derived(usage?.settled && !session.operation ? session.activity() : null);
-  let confirming = $state(false);
-  let clearing = $state(false);
-  let status = $state('');
-
-  async function clear() {
-    clearing = true;
-    try {
-      await session.clearUsage();
-      status = 'Local usage cleared.';
-    } catch (e) {
-      status = String(e);
-    } finally {
-      confirming = clearing = false;
-    }
-  }
 </script>
 
 <section aria-label="Local conversation usage">
   <h3>{profile} <span>· Local conversation</span></h3>
   {#if usage}
-    {#if usage.settled}
-      <dl>
-        {#each [['Settled turns', usage.settled], ['Reported tokens', usage.tokens], ['Input tokens', usage.input], ['Output tokens', usage.output]] as [label, value]}
-          <div>
-            <dt>{label}</dt>
-            <dd>{value?.toLocaleString() ?? 'Unknown'}</dd>
-          </div>
-        {/each}
-      </dl>
-    {/if}
+    <dl>
+      {#each [['Settled turns', usage.settled], ['Reported tokens', usage.tokens], ['Input tokens', usage.input], ['Output tokens', usage.output]] as [label, value]}
+        <div>
+          <dt>{label}</dt>
+          <dd>{value?.toLocaleString() ?? 'Unknown'}</dd>
+        </div>
+      {/each}
+    </dl>
     <div class="details">
       {#if usage.settled}
         <article>
@@ -74,14 +58,23 @@
           {/if}
           <small>{context?.source || 'Source unknown'}</small>
         </article>
+      {:else if session.setup}<article>
+          <h4>Local library</h4>
+          <p>
+            {session.setup.catalog.filter((item) => item.file).length} Hermes downloads · {session.setup
+              .models.length} live Ollama tags
+          </p>
+          <small>{session.setup.selected ?? 'No reasoning model selected'}</small>
+        </article>
       {/if}
     </div>
     {#if usage.settled}
       {#if activity}
         {#await activity}
           <p role="status">Loading retained activity…</p>
-        {:then days}
-          <ActivityMolecule {days} />
+        {:then report}
+          <ReliabilityMolecule rows={report.routes} />
+          <ActivityMolecule days={report.days} />
         {:catch}
           <p role="status">
             Daily activity unavailable. Reopen Statistics after the current operation finishes.
@@ -91,32 +84,7 @@
         <p role="status">Daily activity will refresh after the current operation finishes.</p>
       {/if}
     {/if}
-    <footer>
-      <div>
-        <h4>Stored on this PC</h4>
-        <p>
-          Usage is stored separately from operation IDs, message hashes and outcomes. Hermes keeps the
-          conversation in Atrium’s separate home.
-        </p>
-      </div>
-      {#if confirming}
-        <p>
-          Remove this profile’s local usage totals and daily activity? This cannot be undone. Your
-          conversation and pending work will be kept.
-        </p>
-        <ButtonAtom disabled={clearing} onclick={() => (confirming = false)}>Keep totals</ButtonAtom>
-        <ButtonAtom disabled={clearing || !!session.operation} onclick={clear}>Remove totals</ButtonAtom>
-      {:else if usage.settled}
-        <ButtonAtom
-          disabled={!!session.operation}
-          onclick={() => {
-            confirming = true;
-            status = '';
-          }}>Clear usage…</ButtonAtom
-        >
-      {/if}
-    </footer>
-    <div role="status">{status}</div>
+    <UsageRetentionMolecule {session} settled={usage.settled} />
   {:else}
     <p>Usage data is unavailable. Check your connection and local storage.</p>
   {/if}
@@ -172,21 +140,5 @@
     margin: 14px 0 8px;
     height: 9px;
     accent-color: var(--pearl);
-  }
-  footer {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 22px 0;
-    margin-top: 20px;
-    border-top: 1px solid var(--line);
-  }
-  footer div {
-    flex: 1 1 65%;
-  }
-  footer p {
-    max-width: 76ch;
-    font-size: 13px;
   }
 </style>

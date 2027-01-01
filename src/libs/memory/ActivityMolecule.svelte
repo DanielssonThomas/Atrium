@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ButtonAtom } from '../ui/button';
+  import { downloadCsv } from './download';
   import { activityCsv } from './activity';
   import type { MemoryReport } from './report';
   let { days: source }: { days: MemoryReport['days'] } = $props();
@@ -28,12 +29,7 @@
     Math.max(1, ...selected.map((day) => (metric === 'turns' ? day.turns : (day.tokens ?? 0)))),
   );
   function download() {
-    const url = URL.createObjectURL(new Blob([activityCsv(selected)], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'daily-activity.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadCsv('daily-activity.csv', activityCsv(selected));
   }
 </script>
 

@@ -33,15 +33,17 @@ pub fn binding(db: &Journal) -> Result<Option<Binding>> {
 pub fn inspect(db: &Journal) -> Result<Setup> {
     let saved = binding(db)?;
     let exe = saved.as_ref().map(|b| b.exe.clone()).or_else(candidate);
-    let found = ollama::models();
+    let found = ollama::inventory_at("127.0.0.1:11434");
+    let online = found.is_some();
+    let found = found.unwrap_or_default();
     Ok(Setup {
         min_context: ollama::MIN_CONTEXT as u32,
-        catalog: super::catalog::discover(found.as_deref().unwrap_or_default()),
+        catalog: super::catalog::discover(&found),
         launcher: exe.map(|p| p.to_string_lossy().into_owned()),
         automatic: saved.as_ref().is_some_and(|b| b.automatic),
         selected: saved.map(|b| b.model),
-        online: found.is_some(),
-        models: found.unwrap_or_default(),
+        online,
+        models: found.into_keys().collect(),
         usage: db.usage()?,
     })
 }

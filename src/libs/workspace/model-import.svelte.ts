@@ -15,8 +15,8 @@ export function footprint(model: LocalModel) {
   return model.size_mib == null
     ? 'Size unknown'
     : model.size_mib < 1024
-      ? model.size_mib + ' MiB'
-      : (model.size_mib / 1024).toFixed(2) + ' GiB';
+      ? `${model.size_mib} MiB`
+      : `${(model.size_mib / 1024).toFixed(2)} GiB`;
 }
 
 export class ModelImport {
@@ -33,7 +33,7 @@ export class ModelImport {
     this.notice = this.error = '';
     try {
       await this.server.register(executable, model.alias);
-      this.notice = model.name + ' was registered. Review the model to connect.';
+      this.notice = `${model.name} was registered. Review the model to connect.`;
       await refresh();
     } catch (e) {
       this.error = String(e);

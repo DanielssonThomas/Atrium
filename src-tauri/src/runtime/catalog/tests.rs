@@ -37,7 +37,14 @@ fn profiles_and_machine_share_only_model_files() {
 #[test]
 fn cached_ollama_rows_do_not_duplicate_live_tags() {
     let list = registry(
-        &["one:a".to_string()],
+        &[(
+            "one:a".to_string(),
+            ollama::Details {
+                context: Some(131072),
+                ..Default::default()
+            },
+        )]
+        .into(),
         [
             ("one:a".to_owned(), 4),
             ("two:b".to_owned(), 9),
@@ -46,6 +53,7 @@ fn cached_ollama_rows_do_not_duplicate_live_tags() {
         .into(),
     );
     assert_eq!(list.len(), 2);
+    assert_eq!(list[0].context, Some(131072));
     assert_eq!(list[0].size_mib, Some(4));
     assert_eq!(list[1].name, "two:b");
 }

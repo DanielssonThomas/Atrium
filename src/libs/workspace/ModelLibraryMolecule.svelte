@@ -1,29 +1,21 @@
 <script lang="ts">
+  import type { ModelPicker } from './model-picker.svelte';
   import type { Setup, LocalModel } from '../native';
   import { ButtonAtom } from '../ui/button';
   import { status, footprint } from './model-import.svelte';
   let {
     setup,
     selected,
-    choose,
-  }: { setup: Setup; selected?: LocalModel; choose: (item: LocalModel) => void } = $props();
-  let query = $state('');
-  let source = $state('all');
-  const match = $derived(query.trim().toLowerCase());
+    picker,
+    rows,
+  }: { setup: Setup; selected?: LocalModel; picker: ModelPicker; rows: LocalModel[] } = $props();
   const files = $derived(setup.catalog.filter((m) => m.file).length);
-  const rows = $derived(
-    setup.catalog.filter(
-      (m) =>
-        (source === 'all' || (source === 'files') === !!m.file) &&
-        [m.name, m.architecture, m.alias].some((value) => value?.toLowerCase().includes(match)),
-    ),
-  );
 </script>
 
 <section aria-label="Local model library">
   <header>
     <h2>Local models <span>{setup.catalog.length}</span></h2>
-    <select aria-label="Model source" bind:value={source}>
+    <select aria-label="Model source" bind:value={picker.source}>
       <option value="all">All sources</option><option value="files">Hermes ({files})</option>
       <option value="tags">Ollama ({setup.catalog.length - files})</option>
     </select>
@@ -32,16 +24,16 @@
     type="search"
     aria-label="Search local models"
     placeholder="Search name or architecture"
-    bind:value={query}
+    bind:value={picker.query}
   />
   <div class="list">
     {#each rows as row}
-      <ButtonAtom class="row" aria-pressed={selected === row} onclick={() => choose(row)}>
+      <ButtonAtom class="row" aria-pressed={selected === row} onclick={() => picker.choose(row)}>
         <span class="identity"
           ><strong>{row.name}</strong>
           <small
             >{row.file ? 'Hermes · GGUF' : 'Ollama'} · {footprint(row)}{row.context
-              ? ' · ' + row.context.toLocaleString('en-US') + ' tokens'
+              ? ` · ${row.context.toLocaleString('en-US')} tokens`
               : ''}</small
           ></span
         >
@@ -83,7 +75,7 @@
   }
   input {
     width: 100%;
-    margin: 12px 0;
+    margin: 9px 0;
     height: 38px;
     border-radius: 10px;
     background: #0002;
@@ -93,7 +85,7 @@
   }
   .list {
     display: grid;
-    gap: 6px;
+    gap: 5px;
   }
   .list :global(.row) {
     width: 100%;
@@ -104,7 +96,7 @@
     text-align: left;
     gap: 12px;
     height: auto;
-    padding: 13px 15px;
+    padding: 9px 15px;
     border-radius: 13px;
     border: 1px solid #ffffff14;
     background: #ffffff06;
@@ -117,7 +109,7 @@
   .identity {
     display: grid;
     min-width: 0;
-    gap: 5px;
+    gap: 3px;
     overflow-wrap: anywhere;
   }
   strong {

@@ -29,7 +29,7 @@ function adapter() {
       usage,
     })),
     configure: vi.fn(),
-    activity: vi.fn(async () => []),
+    activity: vi.fn(async () => ({ days: [], routes: [] })),
     clearUsage: vi.fn(async () => usage),
     resume: vi.fn(async () => snapshot),
     restart: vi.fn(async (_id: string) => ({ ...snapshot, session: 'new' })),

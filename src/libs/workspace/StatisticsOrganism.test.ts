@@ -20,7 +20,9 @@ async function open(settled?: number) {
             context: { tokens: 80, limit: 150, source: 'Hermes' },
             usage: { settled, covered: 1, tokens: 126, input: 90, output: 36 },
           },
-    activity: vi.fn().mockResolvedValue([{ date: '2026-02-01', turns: 2, tokens: null }]),
+    activity: vi
+      .fn()
+      .mockResolvedValue({ days: [{ date: '2026-02-01', turns: 2, tokens: null }], routes: [] }),
     clearUsage: vi.fn(),
   };
   instance = mount(StatisticsOrganism, {

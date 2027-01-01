@@ -30,7 +30,7 @@ it('requires a current review, resolves once and never submits a replacement', a
       usage,
     })),
     configure: vi.fn(),
-    activity: vi.fn(async () => []),
+    activity: vi.fn(async () => ({ days: [], routes: [] })),
     resume: vi.fn(async () => state),
     cancel: vi.fn(),
     submit: vi.fn(),

@@ -23,6 +23,16 @@ pub fn models() -> Option<Vec<String>> {
     models_at("127.0.0.1:11434")
 }
 pub(super) fn models_at(addr: &str) -> Option<Vec<String>> {
+    inventory_at(addr).map(|rows| rows.into_keys().collect())
+}
+#[derive(Default)]
+pub(super) struct Details {
+    pub architecture: Option<String>,
+    pub context: Option<u32>,
+    pub size_mib: Option<u32>,
+}
+pub(super) type Inventory = std::collections::BTreeMap<String, Details>;
+pub(super) fn inventory_at(addr: &str) -> Option<Inventory> {
     let mut reply = agent().get(format!("http://{addr}/api/tags")).call().ok()?;
     let json: Value = reply
         .body_mut()
@@ -30,16 +40,34 @@ pub(super) fn models_at(addr: &str) -> Option<Vec<String>> {
         .limit(1024 * 1024)
         .read_json()
         .ok()?;
-    Some(
-        json["models"]
-            .as_array()?
-            .iter()
-            .filter(|v| v["remote_host"].is_null() && v["remote_model"].is_null())
-            .filter_map(|v| v["name"].as_str())
-            .filter(|s| local_name(s))
-            .map(str::to_owned)
-            .collect(),
-    )
+    let mut rows = Inventory::new();
+    for row in json["models"].as_array()? {
+        let Some(name) = row["name"].as_str().filter(|s| local_name(s)) else {
+            continue;
+        };
+        if !row["remote_host"].is_null() || !row["remote_model"].is_null() {
+            continue;
+        }
+        let meta = &row["details"];
+        rows.insert(
+            name.to_owned(),
+            Details {
+                architecture: meta["family"]
+                    .as_str()
+                    .filter(|s| !s.is_empty() && s.len() <= 80)
+                    .map(str::to_owned),
+                context: meta["context_length"]
+                    .as_u64()
+                    .filter(|n| *n > 0)
+                    .and_then(|n| n.try_into().ok()),
+                size_mib: row["size"]
+                    .as_u64()
+                    .filter(|n| *n > 0)
+                    .and_then(|n| n.div_ceil(1024 * 1024).try_into().ok()),
+            },
+        );
+    }
+    Some(rows)
 }
 
 pub fn validate(model: &str) -> Result<()> {

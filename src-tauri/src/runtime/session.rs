@@ -11,10 +11,12 @@ use serde_json::{json, Value};
 use std::path::Path;
 use uuid::Uuid;
 
+mod compression;
 mod context;
 pub(super) mod effort;
 mod image;
 mod library;
+mod renewal;
 mod skills;
 mod transition;
 const LOCAL: &str = "http://127.0.0.1:11434/v1";

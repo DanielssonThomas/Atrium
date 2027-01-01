@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
-import type { Limits, Subscription } from './wire';
-export type { Limits, Recognizer } from './wire';
+import type { Compression, Limits, Subscription } from './wire';
+export type { Compression, Limits, Recognizer } from './wire';
 import { playbackSource } from './output';
 import { listen } from '@tauri-apps/api/event';
 import { createRuntime, readMemory, speech } from './runtime';
@@ -8,6 +8,8 @@ export { labMode, type Runtime } from './runtime';
 import { workspace } from './workspace';
 export const services = {
   workspace,
+  compression: (profile: string, expected: string, percent?: number, previous?: number) =>
+    invoke<Compression>('compression_policy', { profile, expected, percent, previous }),
   server: {
     install: () => invoke<void>('install_hermes'),
     cloud: (expected: string) => invoke<Subscription>('subscription_models', { expected }),

@@ -40,6 +40,7 @@ fn main() {
         "reopen_session",
         "read_skills",
         "restart_session",
+        "compression_policy",
         "send_turn",
         "resolve_turn",
         "cancel_turn",

@@ -68,6 +68,7 @@
             "allow-reopen-session",
             "allow-read-skills",
             "allow-restart-session",
+            "allow-compression-policy",
             "allow-send-turn",
             "allow-resolve-turn",
             "allow-cancel-turn",

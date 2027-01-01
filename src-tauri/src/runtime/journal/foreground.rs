@@ -51,6 +51,18 @@ impl Journal {
         replacement: Option<(String, String)>,
         messages: usize,
     ) -> Result<()> {
+        self.commit_foreground(expected, next, create, replacement, messages, None)
+    }
+
+    pub(in crate::runtime) fn commit_foreground(
+        &self,
+        expected: &str,
+        next: &str,
+        create: Option<&str>,
+        replacement: Option<(String, String)>,
+        messages: usize,
+        handoff: Option<super::handoff::Checkpoint<'_>>,
+    ) -> Result<()> {
         if expected == next {
             return Err(CHANGED.into());
         }
@@ -115,6 +127,9 @@ impl Journal {
         if let Some(id) = request {
             tx.execute("INSERT INTO binding(key,value) VALUES ('request',?)", [id])
                 .map_err(storage)?;
+        }
+        if let Some(record) = handoff {
+            record.store(&tx, expected, next, create.ok_or(CHANGED)?)?;
         }
         tx.commit().map_err(storage)
     }

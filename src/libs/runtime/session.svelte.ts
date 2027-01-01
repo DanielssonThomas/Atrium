@@ -200,19 +200,21 @@ export class Conversation {
       this.operation = '';
     }
   }
-  async restart(expected: string, model?: string, provider: Provider = 'ollama') {
+  async restart(expected: string, model?: string, provider: Provider = 'ollama', note?: string) {
     const allowed = model
       ? this.settled &&
         this.available(model, provider) &&
         (model !== this.setup?.selected || provider !== this.setup.provider)
       : this.canSend;
-    if (!allowed || this.snapshot?.session !== expected)
+    if (!allowed || this.snapshot?.session !== expected || (note !== undefined && (!note.trim() || model)))
       throw new Error('Review the current conversation first.');
     this.busy = true;
     try {
-      const state = model
-        ? await this.api.restart(expected, model, provider)
-        : await this.api.restart(expected);
+      const state = note
+        ? await this.api.restart(expected, undefined, undefined, note)
+        : model
+          ? await this.api.restart(expected, model, provider)
+          : await this.api.restart(expected);
       if (model && this.setup && !this.disposed) {
         if (state.model !== model || state.session === expected)
           throw new Error('Review the model and reconnect.');

@@ -157,12 +157,34 @@ pub async fn reopen_session(
     .map_err(|_| "Reconnect to check the active conversation.")?
 }
 #[tauri::command]
+pub async fn compression_policy(
+    webview: Webview,
+    profile: String,
+    expected: String,
+    percent: Option<u8>,
+    previous: Option<f64>,
+) -> Result<wire::Compression> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let a = access(&webview, &profile)?;
+        let state = webview.state::<Broker>().viewer(&profile)?;
+        let mut slot = state.session.try_lock().map_err(|_| "Session is busy.")?;
+        let view = slot
+            .as_mut()
+            .ok_or("Reconnect before editing compression.")?;
+        view.compression(&a.root, &a.db, &expected, percent, previous)
+    })
+    .await
+    .map_err(|_| "Reconnect to check compression settings.")?
+}
+
+#[tauri::command]
 pub async fn restart_session(
     webview: Webview,
     profile: String,
     expected: String,
     model: Option<String>,
     provider: Option<wire::Provider>,
+    handoff: Option<String>,
 ) -> Result<Snapshot> {
     tauri::async_runtime::spawn_blocking(move || {
         let access = access(&webview, &profile)?;
@@ -171,7 +193,12 @@ pub async fn restart_session(
         let mut view = slot
             .take()
             .ok_or("Reconnect before starting a new conversation.")?;
-        let snapshot = if let Some(model) = model {
+        let snapshot = if let Some(note) = handoff {
+            if model.is_some() || provider.is_some() {
+                return Err(protocol::MISMATCH.into());
+            }
+            view.renew(&access.db, &expected, &note)?
+        } else if let Some(model) = model {
             let provider = provider.unwrap_or(wire::Provider::Ollama);
             provider.validate(&access.root, &model)?;
             view.switch_model(&access.root, &access.db, &expected, &model, provider)?

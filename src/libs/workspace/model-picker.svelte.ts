@@ -21,6 +21,13 @@ export function isSaved(model: ModelChoice, setup: Setup) {
   return model.name === setup.selected && model.provider === setup.provider;
 }
 
+export function unavailable(model: ModelChoice, setup: Setup) {
+  if (model.provider === 'chatgpt') return false;
+  if (model.file)
+    return setup.local.port ? !setup.local.models.includes(model.name) : !setup.local.installed;
+  return setup.online && !setup.models.includes(model.name);
+}
+
 export function modelStatus(
   row: ModelChoice,
   setup: Setup,
@@ -38,7 +45,7 @@ export function modelStatus(
   if (resident) return 'Loaded';
   if (!row.file) return setup.models.includes(row.name) ? '' : setup.online ? 'On disk only' : 'Offline';
   if (row.context != null && row.context < setup.min_context) return 'Short context';
-  if (setup.local.port && !setup.local.models.includes(row.name)) return 'Check preset';
+  if (setup.local.port && unavailable(row, setup)) return 'Check preset';
   return '';
 }
 

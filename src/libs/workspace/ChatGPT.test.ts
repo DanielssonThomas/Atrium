@@ -40,6 +40,7 @@ it.each([true, false])('routes a verified subscription through Hermes, signed in
   };
   const session = new Conversation(api as unknown as Runtime);
   const server = {
+    install: vi.fn(),
     cloud: vi.fn(async () =>
       signedIn
         ? { state: 'ready', models: ['account-model', 'other-model'] }
@@ -89,6 +90,8 @@ it.each([true, false])('routes a verified subscription through Hermes, signed in
     expect(api.configure).toHaveBeenCalledExactlyOnceWith('hermes', 'account-model', true, 'chatgpt');
     expect(session.canSend).toBe(true);
     expect(target.querySelector('[data-active="true"]')?.textContent).toContain('Connected');
+    expect(target.textContent).toContain('Text to ChatGPT');
+    expect(target.textContent).toContain('Audio stays on this PC');
     expect(api.reasoning).toHaveBeenCalledExactlyOnceWith('s', undefined);
     expect(target.querySelector('article select')?.textContent).toContain('high');
     const rows = target.querySelectorAll<HTMLButtonElement>('button.row');
@@ -96,6 +99,21 @@ it.each([true, false])('routes a verified subscription through Hermes, signed in
     await flush();
     expect(rows[0].textContent).toContain('Connected');
     expect(rows[1].textContent).toContain('Selected');
+    const initialSignIns = server.signIn.mock.calls.length;
+    signedIn = false;
+    await choose('Refresh and reconnect');
+    const header = () => target.querySelector('header')?.textContent;
+    expect(header()).toContain('Sign in again to reconnect account-model');
+    expect(target.querySelector('[data-active="true"]')).toBeNull();
+    expect(server.signIn).toHaveBeenCalledTimes(initialSignIns);
+    server.cloud.mockResolvedValueOnce({ state: 'ready', models: ['other-model'] });
+    await choose('Sign in with ChatGPT');
+    expect(header()).toContain('This account does not list account-model');
+    expect(session.setup?.selected).toBe('account-model');
+    await choose('Refresh and reconnect');
+    expect(header()).not.toContain('does not list');
+    expect(target.querySelector('[data-active="true"]')?.textContent).toContain('Connected');
+    expect(api.configure).toHaveBeenCalledOnce();
     expect(api.submit).not.toHaveBeenCalled();
     expect(server.startLocal).not.toHaveBeenCalled();
     expect(server.start).not.toHaveBeenCalled();

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack, onDestroy } from 'svelte';
   import { ModelConnection } from './model-connection.svelte';
+  import InstallationMolecule from './InstallationMolecule.svelte';
   import AccountMolecule from './AccountMolecule.svelte';
   import type { Conversation } from '../runtime';
   import { ModelPicker, key } from './model-picker.svelte';
@@ -33,6 +34,7 @@
   const connected = $derived(connection.connected);
   const picker = new ModelPicker();
   const busy = $derived(connection.busy);
+  const held = $derived(busy || session.active || !!session.snapshot?.uncertain || !!session.snapshot?.decisions);
   const rows = $derived(setup ? picker.visible(setup, cloud) : []);
   const selected = $derived(picker.selected(rows, setup));
 </script>
@@ -64,10 +66,7 @@
   {/if}
   {#if setup}
     {#if !setup.launcher}
-      <p>
-        Install Hermes for Windows or set HERMES_HOME to the directory containing bin\hermes.exe, then
-        refresh.
-      </p>
+      <InstallationMolecule disabled={held} install={server.install} refresh={() => session.connect()} />
     {/if}
 
     <div class="layout">
@@ -122,7 +121,7 @@
       </div>
     </div>
     <div class="services">
-      <LocalServiceMolecule {server} {setup} disabled={busy} refresh={() => session.connect()} />
+      <LocalServiceMolecule {server} {setup} disabled={held} refresh={() => session.connect()} />
       <details open={setup.provider === 'ollama' || selected?.provider === 'ollama'}>
         <summary>Ollama · {setup.online ? 'Online on 11434' : 'Optional'}</summary>
         <ServerMolecule
@@ -130,7 +129,7 @@
           online={setup.online}
           owns={server.owns}
           stop={server.stop}
-          disabled={busy || !!importer.pending}
+          disabled={held || !!importer.pending}
           refresh={() => void session.connect()}
         />
       </details>

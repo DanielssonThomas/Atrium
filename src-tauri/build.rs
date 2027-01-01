@@ -1,6 +1,7 @@
 fn main() {
     let manifest = tauri_build::AppManifest::new().commands(&[
         "place_views",
+        "install_hermes",
         "inspect_runtime",
         "locate_server",
         "start_server",
@@ -12,6 +13,7 @@ fn main() {
         "sign_in_chatgpt",
         "owns_server",
         "register_model",
+        "set_preference_sharing",
         "memory_report",
         "read_activity",
         "forget_counts",

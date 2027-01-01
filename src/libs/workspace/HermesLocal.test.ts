@@ -6,7 +6,7 @@ import type { Runtime, Setup, Snapshot } from '../native';
 import SetupOrganism from './SetupOrganism.svelte';
 import { ModelImport } from './model-import.svelte';
 
-it('defaults to the smallest compatible Hermes file and connects and stops with Ollama off', async () => {
+it.each([true, false])('connects the smallest compatible Hermes file, installed %s', async (installed) => {
   const file = {
     file: 'D:/models/simple.gguf',
     name: 'simple',
@@ -17,7 +17,7 @@ it('defaults to the smallest compatible Hermes file and connects and stops with 
     alias: 'optional:tag',
   };
   const setup: Setup = {
-    launcher: 'launcher',
+    launcher: installed ? 'launcher' : null,
     provider: 'hermes',
     online: false,
     selected: null,
@@ -33,6 +33,7 @@ it('defaults to the smallest compatible Hermes file and connects and stops with 
     ],
     local: { installed: true, port: null, models: [] },
   };
+  Object.assign(setup, { available_mib: 6000 });
   const configure = vi.fn(async () => {
     setup.selected = 'simple';
   });
@@ -53,6 +54,9 @@ it('defaults to the smallest compatible Hermes file and connects and stops with 
   } as unknown as Runtime;
   const session = new Conversation(api);
   const server = {
+    install: vi.fn(async () => {
+      setup.launcher = 'launcher';
+    }),
     cloud: vi.fn(async () => ({ state: 'signin', models: [] as string[] })),
     signIn: vi.fn(),
     loaded: vi.fn(async () => [] as string[]),
@@ -82,6 +86,16 @@ it('defaults to the smallest compatible Hermes file and connects and stops with 
   }
   try {
     await tick();
+    expect(server.install).not.toHaveBeenCalled();
+    if (!installed) {
+      await click('Review Hermes installation');
+      expect(server.install).not.toHaveBeenCalled();
+      expect(target.textContent).toContain('user PATH');
+      await click('Install Hermes');
+      await vi.waitFor(() => expect(session.setup?.launcher).toBe('launcher'));
+      expect(server.install).toHaveBeenCalledOnce();
+      expect(configure).not.toHaveBeenCalled();
+    }
     expect(target.querySelector('article h3')?.textContent).toBe('simple');
     expect(target.querySelector('article button.primary')?.textContent.trim()).toBe('Connect');
     expect(target.querySelector('[aria-pressed="true"]')?.textContent).toContain('Selected');
@@ -92,6 +106,19 @@ it('defaults to the smallest compatible Hermes file and connects and stops with 
     await click('Connect');
     expect(configure).toHaveBeenCalledExactlyOnceWith('launcher', 'simple', true, 'hermes');
     expect(session.canSend).toBe(true);
+    expect(target.textContent).toContain('Text to Hermes Local');
+    expect(target.textContent).toContain('Audio stays on this PC');
+    const original = session.snapshot;
+    if (!original) throw new Error('Missing session');
+    for (const work of [{ running: true }, { uncertain: true }, { decisions: 1 }]) {
+      session.snapshot = { ...original, ...work };
+      await tick();
+      await click('Stop Hermes Local');
+      expect(target.textContent).not.toContain('Confirm stop');
+      expect(server.stopLocal).not.toHaveBeenCalled();
+    }
+    session.snapshot = original;
+    await tick();
     await click('Stop Hermes Local');
     expect(server.stopLocal).not.toHaveBeenCalled();
     await click('Confirm stop');

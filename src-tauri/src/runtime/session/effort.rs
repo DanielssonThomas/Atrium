@@ -86,7 +86,7 @@ impl Session {
         let info = self
             .socket
             .rpc("session.info", json!({"session_id":self.id}), &mut |_| {})?;
-        self.check(&json!({"session_id":self.id,"info":info}))?;
+        self.check_info(&info)?;
         let current = current(&info);
         if requested.is_some() && requested != current.as_deref() {
             return Err(CHANGED.into());

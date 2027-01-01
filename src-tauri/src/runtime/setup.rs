@@ -1,3 +1,4 @@
+pub(super) mod installer;
 use super::{local, ollama, wire::Provider};
 fn legacy() -> Provider {
     Provider::Ollama
@@ -32,14 +33,50 @@ pub struct Binding {
     pub automatic: bool,
 }
 
+fn unique_launcher(roots: Vec<PathBuf>) -> Result<Option<PathBuf>> {
+    let mut selected: Option<PathBuf> = None;
+    for root in roots {
+        let path = root.join("bin/hermes.exe");
+        if !path.is_absolute() || !path.is_file() || !installer::discoverable(&root) {
+            continue;
+        }
+        if let Some(first) = &selected {
+            if path.canonicalize().map_err(|_| MISMATCH)?
+                != first.canonicalize().map_err(|_| MISMATCH)?
+            {
+                return Err("Hermes installation mismatch. Multiple launchers found. Select your installation with HERMES_HOME, then reopen Atrium.".into());
+            }
+        } else {
+            selected = Some(path);
+        }
+    }
+    Ok(selected)
+}
+fn discover() -> Result<Option<PathBuf>> {
+    let configured = super::catalog::configured_homes();
+    unique_launcher(if configured.is_empty() {
+        super::catalog::homes()
+    } else {
+        configured
+    })
+}
 pub(super) fn candidate() -> Option<PathBuf> {
-    super::catalog::homes()
-        .into_iter()
-        .map(|dir| dir.join("bin/hermes.exe"))
-        .find(|path| path.is_absolute() && path.is_file())
+    discover().ok().flatten()
+}
+
+fn available_mib() -> Option<u32> {
+    use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+    let mut status = MEMORYSTATUSEX {
+        dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32,
+        ..Default::default()
+    };
+    // SAFETY: status is initialized with the required size and lives through this synchronous call.
+    unsafe { GlobalMemoryStatusEx(&mut status) }.ok()?;
+    u32::try_from(status.ullAvailPhys / (1024 * 1024)).ok()
 }
 fn fingerprint(exe: &Path) -> Result<Vec<u8>> {
-    let data = fs::read(exe).map_err(|_| "Restore the approved Hermes launcher and retry.")?;
+    let data =
+        fs::read(exe).map_err(|_| "Restore the original approved Hermes launcher and retry.")?;
     Ok(Sha256::digest(data).to_vec())
 }
 pub fn binding(db: &Journal) -> Result<Option<Binding>> {
@@ -49,13 +86,20 @@ pub fn binding(db: &Journal) -> Result<Option<Binding>> {
 }
 pub fn inspect(db: &Journal, root: &Path) -> Result<Setup> {
     let saved = binding(db)?;
-    let exe = saved.as_ref().map(|b| b.exe.clone()).or_else(candidate);
+    let exe = match &saved {
+        Some(binding) => {
+            binding.verify()?;
+            Some(binding.exe.clone())
+        }
+        None => discover()?,
+    };
     let found = ollama::inventory_at("127.0.0.1:11434");
     let online = found.is_some();
     let found = found.unwrap_or_default();
     Ok(Setup {
         provider: saved.as_ref().map_or(Provider::Hermes, |b| b.provider),
         local: local::inspect(root, exe.as_deref()),
+        available_mib: available_mib(),
         min_context: ollama::MIN_CONTEXT as u32,
         catalog: super::catalog::discover(&found),
         launcher: exe.map(|p| p.to_string_lossy().into_owned()),
@@ -90,7 +134,7 @@ pub fn configure(
 impl Binding {
     pub fn verify(&self) -> Result<()> {
         if fingerprint(&self.exe)? != self.digest {
-            return Err(MISMATCH.into());
+            return Err("Hermes launcher mismatch. Restore the original approved installation and reconnect.".into());
         }
         Ok(())
     }
@@ -113,4 +157,59 @@ fn setup_includes_local_files_independently_of_the_running_server() {
             );
         }
     }
+}
+
+#[test]
+fn restored_binding_rejects_replaced_launcher_before_discovery() {
+    let dir = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    fs::create_dir(&dir).unwrap();
+    let exe = dir.join("hermes.exe");
+    fs::write(&exe, b"approved").unwrap();
+    let path = dir.join("journal.db");
+    let original = Binding {
+        provider: Provider::Hermes,
+        digest: fingerprint(&exe).unwrap(),
+        exe: exe.clone(),
+        model: "selected".into(),
+        automatic: true,
+    };
+    let encoded = serde_json::to_string(&original).unwrap();
+    Journal::open(&path)
+        .unwrap()
+        .bind("binding", &encoded)
+        .unwrap();
+    let db = Journal::open(&path).unwrap();
+    let restored = binding(&db).unwrap().unwrap();
+    assert!(restored.provider == Provider::Hermes);
+    assert_eq!(restored.model, "selected");
+    assert!(restored.automatic);
+    restored.verify().unwrap();
+    fs::write(&exe, b"unexpected").unwrap();
+    let result = inspect(&db, &dir);
+    assert_eq!(
+        db.get("binding").unwrap().as_deref(),
+        Some(encoded.as_str())
+    );
+    drop(db);
+    fs::remove_dir_all(dir).unwrap();
+    assert!(matches!(result, Err(message) if message.contains("launcher")));
+}
+
+#[test]
+fn discovery_rejects_multiple_distinct_installations() {
+    let dir = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let first = dir.join("first");
+    let other = dir.join("other");
+    for root in [&first, &other] {
+        fs::create_dir_all(root.join("bin")).unwrap();
+        fs::write(root.join("bin/hermes.exe"), b"same version").unwrap();
+    }
+    assert_eq!(
+        unique_launcher(vec![first.clone(), first.clone()]).unwrap(),
+        Some(first.join("bin/hermes.exe"))
+    );
+    assert!(unique_launcher(vec![first, other])
+        .unwrap_err()
+        .contains("Multiple launchers"));
+    fs::remove_dir_all(dir).unwrap();
 }

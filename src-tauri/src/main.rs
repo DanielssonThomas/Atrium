@@ -51,6 +51,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             lab_mode,
             place_views,
+            runtime::install_hermes,
             runtime::inspect_runtime,
             runtime::server::locate_server,
             runtime::server::start_server,
@@ -62,6 +63,7 @@ fn main() {
             runtime::subscription::sign_in_chatgpt,
             runtime::server::owns_server,
             runtime::server::import::register_model,
+            runtime::set_preference_sharing,
             runtime::memory_report,
             runtime::read_activity,
             runtime::forget_counts,

@@ -29,6 +29,8 @@ pub struct Activity {
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 pub struct MemoryReport {
+    #[cfg_attr(test, ts(optional = nullable))]
+    pub share_preferences: Option<bool>,
     pub historical: Vec<Observation>,
     pub observations: Vec<Observation>,
     pub days: Vec<Day>,
@@ -103,6 +105,9 @@ pub struct Subscription {
 pub struct Setup {
     pub provider: Provider,
     pub local: LocalService,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    pub available_mib: Option<u32>,
     pub min_context: u32,
     pub catalog: Vec<LocalModel>,
     pub launcher: Option<String>,
@@ -132,6 +137,8 @@ pub struct Snapshot {
     pub history: Vec<Line>,
     pub pending: Option<String>,
     pub running: bool,
+    #[cfg_attr(test, ts(optional = nullable))]
+    pub active_runs: Option<u32>,
     pub uncertain: bool,
     pub recovery: Option<String>,
     pub decisions: u32,

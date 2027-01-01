@@ -49,10 +49,35 @@ pub async fn read_activity(webview: Webview, profile: String) -> Result<wire::Ac
     .map_err(|_| "Activity unavailable.")?
 }
 #[tauri::command]
+pub async fn set_preference_sharing(
+    webview: Webview,
+    profile: String,
+    expected: String,
+    enabled: bool,
+) -> Result<()> {
+    tauri::async_runtime::spawn_blocking(move || {
+        memory::set_sharing(&access(&webview, &profile)?, &expected, enabled)
+    })
+    .await
+    .map_err(|_| "Preference update interrupted. Reopen Memory to check.")?
+}
+
+#[tauri::command]
 pub async fn memory_report(webview: Webview, profile: String) -> Result<wire::MemoryReport> {
     tauri::async_runtime::spawn_blocking(move || memory::read(&access(&webview, &profile)?))
         .await
         .map_err(|_| "Memory inspection interrupted.")?
+}
+
+#[tauri::command]
+pub async fn install_hermes(webview: Webview) -> Result<()> {
+    crate::trusted(&webview)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let _idle = scope::idle_for_shutdown(&webview)?;
+        setup::installer::run()
+    })
+    .await
+    .map_err(|_| "Hermes installation interrupted. Refresh to check progress.")?
 }
 
 #[tauri::command]
@@ -228,6 +253,7 @@ pub async fn send_turn(
                 session,
                 text,
                 guidance,
+                preferences: None,
                 updates,
             },
             &state.stop,

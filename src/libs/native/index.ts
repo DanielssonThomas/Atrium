@@ -7,6 +7,7 @@ import { createRuntime, readMemory, speech } from './runtime';
 export { labMode, type Runtime } from './runtime';
 export const services = {
   server: {
+    install: () => invoke<void>('install_hermes'),
     cloud: (expected: string) => invoke<Subscription>('subscription_models', { expected }),
     signIn: (expected: string) => invoke<void>('sign_in_chatgpt', { expected }),
     loaded: () => invoke<string[]>('loaded_models'),
@@ -30,6 +31,8 @@ export const services = {
   },
   createRuntime,
   readMemory,
+  setPreferenceSharing: (profile: string, expected: string, enabled: boolean) =>
+    invoke<void>('set_preference_sharing', { profile, expected, enabled }),
   readSkills: (profile: string, expected: string) => invoke<string[]>('read_skills', { profile, expected }),
   speech,
   playbackSource,

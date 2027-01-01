@@ -4,7 +4,7 @@
   import type { Conversation } from '../runtime';
   import { ButtonAtom } from '../ui/button';
   import { type ModelImport, footprint } from './model-import.svelte';
-  import { isSaved, type ModelChoice } from './model-picker.svelte';
+  import { isSaved, type ModelChoice, unavailable as isUnavailable } from './model-picker.svelte';
   import type { ModelConnection } from './model-connection.svelte';
   let {
     model,
@@ -35,13 +35,7 @@
   const current = $derived(isSaved(model, setup));
   const switching = $derived(!!setup.selected && !current);
   const short = $derived(!!model.file && model.context !== null && model.context < setup.min_context);
-  const unavailable = $derived(
-    model.file
-      ? !setup.local.port
-        ? !setup.local.installed
-        : !setup.local.models.includes(model.name)
-      : !cloud && setup.online && !setup.models.includes(model.name),
-  );
+  const unavailable = $derived(isUnavailable(model, setup));
   const blocked = $derived(
     switching && (!session.settled || !original || original !== session.snapshot?.session),
   );
@@ -75,6 +69,12 @@
     </p>
     {#if original && !session.active}{@render reasoning(original)}{/if}
   {:else}
+    {#if !cloud && model.size_mib != null && setup.available_mib != null && model.size_mib > setup.available_mib}
+      <p role="status">
+        This model exceeds the {setup.available_mib} MiB of RAM available at refresh. GPU memory may help.
+        Choose a smaller model or close other apps and refresh.
+      </p>
+    {/if}
     {#if short}
       <p>
         This file has a short context. Choose a model with at least {setup.min_context.toLocaleString(

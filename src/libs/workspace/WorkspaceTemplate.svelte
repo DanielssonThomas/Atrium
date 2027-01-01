@@ -165,11 +165,10 @@
       aria-label={voice.recording ? 'Finish dictation' : 'Dictate a message'}
       title="Dictate · Alt+V"
     >
-      {@render lotus(compact, preview && !desk.activity)}
     </button>
   {/snippet}
   {#snippet corner()}
-    {#if panel === 'History'}{@render dictate(true)}{:else}{@render lotus(true)}{/if}
+    {#if page}{@render lotus(true)}{:else}{@render dictate(true)}{/if}
   {/snippet}
   <ControlsOrganism
     corner={page || panel === 'History' ? corner : undefined}
@@ -180,6 +179,9 @@
     {toggle}
   />
   <WorkspaceCanvasMolecule {voice} {session} {drawer} page={!!page} {panel} {look} {toggle}>
+    <div class={['emblem', 'art', { compact, anchored: panel === 'History' }]}>
+      {@render lotus(compact, preview && !desk.activity)}
+    </div>
     {#if panel === 'History'}
       <HistoryOrganism {session} assistant={profiles.current.name} />
     {:else}
@@ -214,7 +216,10 @@
             provider={session.setup?.provider}
             profile={profiles.current.name}
             history={session.snapshot?.history}
+            waiting={session.phase === 'checking' || session.phase === 'connecting' || !!session.operation}
             read={() => services.readMemory(id)}
+            saveSharing={(enabled) =>
+              services.setPreferenceSharing(id, session.snapshot?.session ?? '', enabled)}
             forget={() => services.forgetCounts(id)}
           />
         {:else if page === 'Settings'}
@@ -271,6 +276,15 @@
     transform: none;
     width: 100%;
     height: 100%;
+  }
+  .art {
+    pointer-events: none;
+  }
+  .anchored {
+    position: fixed;
+    position-anchor: --lotus;
+    top: anchor(center, 39px);
+    left: anchor(center, 50%);
   }
   @media (prefers-reduced-motion: reduce) {
     .emblem {

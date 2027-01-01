@@ -28,9 +28,11 @@ export class Conversation {
   get retrySeconds() {
     return this.reconnect.seconds;
   }
+  private get shouldRefresh() {
+    return !this.snapshot?.uncertain && (this.active || !!this.snapshot?.decisions);
+  }
   wake() {
-    if (this.retrySeconds || (this.phase === 'ready' && this.active && !this.snapshot?.uncertain))
-      void this.connect();
+    if (this.retrySeconds || (this.phase === 'ready' && this.shouldRefresh)) void this.connect();
   }
   async clearUsage() {
     if (this.busy || this.operation) throw new Error('Wait for the current operation to finish.');
@@ -122,7 +124,7 @@ export class Conversation {
     this.partial = this.submitted = '';
     this.admitted = false;
     if (!s.pending && !s.running) this.stopping = false;
-    this.reconnect.restored(this.active && !s.uncertain);
+    this.reconnect.restored(this.shouldRefresh);
   }
   async connect() {
     if (this.disposed || this.busy || this.operation) return;
@@ -266,6 +268,7 @@ export class Conversation {
     try {
       await this.api.cancel(operation, !this.operation);
     } catch (error) {
+      if (this.disposed || operation !== this.stoppable) return;
       this.issue = String(error);
       this.stopping = false;
     }

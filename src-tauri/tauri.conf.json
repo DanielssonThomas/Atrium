@@ -29,6 +29,7 @@
           ],
           "permissions": [
             "allow-place-views",
+            "allow-install-hermes",
             "allow-inspect-runtime",
             "allow-locate-server",
             "allow-start-server",
@@ -40,6 +41,7 @@
             "allow-sign-in-chatgpt",
             "allow-owns-server",
             "allow-register-model",
+            "allow-set-preference-sharing",
             "allow-memory-report",
             "allow-read-activity",
             "allow-forget-counts",

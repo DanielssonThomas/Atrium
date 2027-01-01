@@ -17,6 +17,30 @@ mod library;
 mod skills;
 mod transition;
 const LOCAL: &str = "http://127.0.0.1:11434/v1";
+// The gateway running flag and a pending admission can describe the same work.
+// Steering transfers input to an existing turn without starting another run.
+fn active_runs(rows: &[Value], profile: &str, session: &str, running: bool) -> Option<u32> {
+    let mut ids = std::collections::HashSet::new();
+    for row in rows {
+        let id = check_receipt(row, profile, session, None).ok()?;
+        match row["status"].as_str()? {
+            "queued" => continue,
+            "started" => match &row["steering"] {
+                Value::Bool(true) => continue,
+                Value::Bool(false) | Value::Null => {
+                    ids.insert(id);
+                }
+                _ => return None,
+            },
+            _ => return None,
+        }
+    }
+    if running && ids.is_empty() {
+        return None;
+    }
+    ids.len().try_into().ok()
+}
+
 pub struct Session {
     pub socket: Socket,
     pub id: String,
@@ -62,10 +86,19 @@ impl Session {
         Ok((view, state))
     }
     fn check(&self, v: &Value) -> Result<()> {
-        let info = &v["info"];
-        let route = &info["launch_request"];
         if v["session_id"] != self.id
-            || info["profile_id"] != self.socket.profile
+            || v["messages_omitted"] == true
+            || !v["prompts"].is_array()
+            || !(v["open_requests"].is_null() || v["open_requests"].is_array())
+        {
+            return Err(MISMATCH.into());
+        }
+        self.check_info(&v["info"])
+    }
+
+    fn check_info(&self, info: &Value) -> Result<()> {
+        let route = &info["launch_request"];
+        if info["profile_id"] != self.socket.profile
             || info["desktop_protocol"] != PROTOCOL
             || route["model"] != self.model
             || !route["api_key"].is_null()
@@ -158,14 +191,16 @@ impl Session {
             .filter_map(|k| v[*k].as_array())
             .map(Vec::len)
             .sum::<usize>() as u32;
+        let running = v["running"].as_bool().ok_or(MISMATCH)?;
+        let rows = v["pending"].as_array().ok_or(MISMATCH)?;
         Ok(Snapshot {
             context: self.occupancy(db, &v, !history.is_empty())?,
             session: self.id.clone(),
             model: self.model.clone(),
             history,
             pending,
-            running: v["running"].as_bool().ok_or(MISMATCH)?
-                || !v["pending"].as_array().ok_or(MISMATCH)?.is_empty(),
+            running: running || !rows.is_empty(),
+            active_runs: active_runs(rows, &self.socket.profile, &self.id, running),
             uncertain,
             decisions: decisions + u32::from(!v["pending_connection"].is_null()),
             recovery,

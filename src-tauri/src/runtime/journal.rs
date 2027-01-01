@@ -42,6 +42,14 @@ impl Journal {
             .optional()
             .map_err(storage)
     }
+    pub(super) fn share_preferences(&self) -> Result<bool> {
+        Ok(self.get("share_preferences")?.as_deref() == Some("1"))
+    }
+    pub(super) fn set_sharing(&self, enabled: bool) -> Result<()> {
+        self.0.execute("INSERT INTO binding(key,value) VALUES ('share_preferences',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            [if enabled { "1" } else { "0" }]).map_err(storage)?;
+        Ok(())
+    }
     pub fn bind(&self, key: &str, value: &str) -> Result<()> {
         self.0
             .execute("INSERT OR IGNORE INTO binding VALUES(?,?)", [key, value])
